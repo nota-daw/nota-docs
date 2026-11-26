@@ -3,7 +3,7 @@ title: Mixer
 description: The Mixer window — a channel strip per track with inputs, sends, pan, volume, mute, solo, Cue and arm, returns, the master and the Cue strip.
 sidebar:
   order: 4
-updated: "0.60.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/MixerView.cs
@@ -12,6 +12,7 @@ sources:
   - src/managed/Nota.App/CueKey.cs
   - src/managed/Nota.App/MixerWindow.cs
   - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/MidiRoutesPanel.cs
   - src/managed/Nota.App/GroupFold.cs
   - src/managed/Nota.App/Controls/GroupBandsLayer.cs
   - src/managed/Nota.App/Controls/MeterFader.cs
@@ -92,6 +93,23 @@ A compact strip has everything a regular one has, in a narrower shape:
 - **Mute**, **Solo**, **Cue** and arm as buttons across the whole strip.
 
 MIDI Learn and automation recording work as on a regular strip.
+
+## MIDI routes
+
+**MIDI routes** in the Mixer's footer (or **View ▸ MIDI routes**) opens a panel beside the strips
+that shows every instrument track's MIDI in one list — handy when a live set has several
+controllers and instruments and something doesn't play. Each row is a track:
+
+- **In** — what it listens to: **All inputs** (with a channel, if it has one), or each port with its
+  channels, such as **Keys · Ch 3, 7, 11**;
+- **From** — the track it takes MIDI from, if any (a track that was removed reads **Removed track**);
+- **Out** — its instrument, or for an [External MIDI](../../devices/instruments/external-midi/) track
+  the port or role and its channel.
+
+A port, role or track that isn't there is marked — **not connected**, **listed twice**, **no output**
+— and stays in the list. Pick a source or a destination at the top to see only the tracks that use
+it; click a row to select its track. The panel only shows: opening, filtering or closing it changes
+nothing, and the strips stay usable next to it. Nota remembers whether it was open.
 
 ## Cue: your own mix
 

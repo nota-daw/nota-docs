@@ -3,7 +3,7 @@ title: Микшер
 description: Окно микшера — канал на каждый трек со входами, посылами, панорамой, громкостью, mute, solo, Cue и записью, возвраты, мастер и канал Cue.
 sidebar:
   order: 4
-updated: "0.60.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/MixerView.cs
@@ -12,6 +12,7 @@ sources:
   - src/managed/Nota.App/CueKey.cs
   - src/managed/Nota.App/MixerWindow.cs
   - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/MidiRoutesPanel.cs
   - src/managed/Nota.App/GroupFold.cs
   - src/managed/Nota.App/Controls/GroupBandsLayer.cs
   - src/managed/Nota.App/Controls/MeterFader.cs
@@ -93,6 +94,23 @@ import At from '@components/At.astro';
 - кнопки **Mute**, **Solo**, **Cue** и готовности к записи во всю ширину канала.
 
 MIDI Learn и запись автоматизации работают так же, как в обычном канале.
+
+## MIDI routes
+
+**MIDI routes** в нижней панели микшера (или **View ▸ MIDI routes**) открывает рядом с каналами панель,
+где MIDI всех треков инструментов собран в одном списке, — удобно, когда в лайв-сете несколько
+контроллеров и инструментов и что-то не играет. Каждая строка — трек:
+
+- **In** — что он слушает: **All inputs** (с каналом, если он задан) или каждый порт со своими
+  каналами, например **Keys · Ch 3, 7, 11**;
+- **From** — трек, с которого он берёт MIDI, если есть (удалённый трек читается как **Removed track**);
+- **Out** — его инструмент, а у трека с [External MIDI](../../devices/instruments/external-midi/) —
+  порт или роль и канал.
+
+Порт, роль или трек, которых нет, помечены — **not connected**, **listed twice**, **no output** — и
+остаются в списке. Выберите вверху источник или назначение, чтобы видеть только использующие его
+треки; щелчок по строке выделяет трек. Панель только показывает: открыть, отфильтровать или закрыть её
+ничего не меняет, а каналы рядом остаются доступны. Nota помнит, была ли панель открыта.
 
 ## Cue: ваш собственный микс
 

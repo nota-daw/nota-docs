@@ -1,0 +1,74 @@
+---
+title: "External MIDI"
+description: "Play a hardware synth, a drum machine or a software synth in another app from a track: what the track plays goes to a MIDI output instead of making sound."
+sidebar:
+  order: 17
+since: "0.61.1"
+updated: "0.61.1"
+status: draft
+sources:
+  - src/native/nota.engine/src/devices/instruments/ExternalMidi.h
+  - src/native/nota.engine/src/engine/MidiOutService.h
+  - src/managed/Nota.App/DeviceCards/Instruments/ExternalMidiInstrumentCard.cs
+  - src/managed/Nota.App/MidiRolesWindow.cs
+  - src/managed/Nota.Application/Midi/MidiOutputRoles.cs
+---
+
+External MIDI sits where a track's instrument goes, but makes no sound of its own: it sends what the
+track plays to a MIDI output — a hardware synth, a drum machine, a sound module, or a software synth
+in another app through a virtual MIDI port. Reach for it when the sound lives outside Nota.
+
+Add it like any instrument — from the browser (**Instruments ▸ External**), or with **Replace…** on a
+track's instrument (the clips and effects stay; **Undo** brings the old instrument back).
+
+**What it sends:** everything the track plays — clips in the Arrangement and in Session, and what you
+play live — **after the track's MIDI effects**, so Nota Arp or Nota Chord drive the synth; with the
+sustain pedal, the pitch wheel, pressure, other controllers and articulation keyswitches and program
+changes. Notes are timed to land together with Nota's own audio.
+
+## The card
+
+| Control | What it does |
+|---|---|
+| **Output** | The MIDI output it sends to. The menu lists the connected outputs, then **None**. A chosen output that isn't connected stays chosen, shown by its name as **not connected**. Above them: the project's [output roles](#output-roles) and **Manage roles…**. |
+| **Channel** | **Channel 1**–**Channel 16**: every message goes out on that channel. **Keep channels (MPE)**: each note gets its own channel (2–16, MPE style) with its own bend, pressure and slide; the pitch wheel, the pedal and other controllers go on channel 1. Use it for an MPE synth. |
+| Status | **Sending**, **Not connected** (nothing is sent until it's back) or **Choose an output…**. |
+
+## Notes always end
+
+Whatever ends a note in Nota ends it on the synth, at the output and on the channel it was sent to: a
+stop, a muted or soloed-out track, a Session clip stopping, deleting the track, choosing another output
+or channel, and **Undo**. Only the notes this track started end — another track playing the same synth
+keeps sounding.
+
+If the synth is unplugged while notes are held, Nota sends it nothing while it's gone. When it comes
+back, Nota first ends the notes it was holding, then sends **Sustain off** and **All Notes Off** on the
+channels the track used, so nothing hangs.
+
+Only the output you chose is ever used: a port with a similar name — or two ports listed under the same
+name — never stands in for it.
+
+An export or a bounce doesn't play the synth (render its audio by recording it back into Nota). An
+External MIDI track can't be frozen, and it isn't offered as an Instrument Rack chain.
+
+## Output roles
+
+A role is a name for a destination — **Stage Synth**, **Bass Module** — that tracks follow instead of
+naming the port themselves. Pick a role in the **Output** menu; the card shows it with its port, like
+**Stage Synth → USB MIDI 1**.
+
+**Manage roles…** adds, renames, binds and deletes roles. When your interface changes before a show,
+pick the new output for the role there: every track that follows it moves to it, each keeping its own
+channel, in one undo step. The tooltip lists the tracks that will move. Rebinding waits until the
+transport is stopped, and a role that tracks still follow can't be deleted — point them elsewhere first.
+
+Roles are saved with the project. To see which track goes where, open
+[MIDI routes](../../../views/mixer/#midi-routes) in the Mixer.
+
+## Tips
+
+- **Arpeggiate a hardware synth:** External MIDI on the track, Nota Arp in front of it, the synth's
+  channel on the card — then play or launch a clip.
+- **Several parts of one multitimbral module:** one External MIDI track per part, each on the part's
+  channel, all following the same role.
+- **Hear the synth in your mix:** route its audio back into an audio track and monitor it, or record it.
