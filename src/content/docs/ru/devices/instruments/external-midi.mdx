@@ -5,7 +5,7 @@ sidebar:
   order: 17
 since: "0.61.1"
 updated: "0.61.1"
-status: draft
+status: done
 sources:
   - src/native/nota.engine/src/devices/instruments/ExternalMidi.h
   - src/native/nota.engine/src/engine/MidiOutService.h
@@ -14,9 +14,13 @@ sources:
   - src/managed/Nota.Application/Midi/MidiOutputRoles.cs
 ---
 
+import Shot from '@components/Shot.astro';
+
 External MIDI стоит на месте инструмента трека, но сам не звучит: он отправляет то, что играет трек, на
 MIDI-выход — аппаратный синтезатор, драм-машину, звуковой модуль или синтезатор в другой программе через
 виртуальный MIDI-порт. Он нужен, когда звук живёт вне Nota.
+
+<Shot id="devices/instruments/external-midi/card" alt="External MIDI: выбор Output и Channel и строка статуса" />
 
 Добавьте его как любой инструмент — из браузера (**Instruments ▸ External**) или через **Replace…** на
 инструменте трека (клипы и эффекты остаются; **Undo** возвращает прежний инструмент).

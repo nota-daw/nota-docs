@@ -5,7 +5,7 @@ sidebar:
   order: 17
 since: "0.61.1"
 updated: "0.61.1"
-status: draft
+status: done
 sources:
   - src/native/nota.engine/src/devices/instruments/ExternalMidi.h
   - src/native/nota.engine/src/engine/MidiOutService.h
@@ -14,9 +14,13 @@ sources:
   - src/managed/Nota.Application/Midi/MidiOutputRoles.cs
 ---
 
+import Shot from '@components/Shot.astro';
+
 External MIDI sits where a track's instrument goes, but makes no sound of its own: it sends what the
 track plays to a MIDI output — a hardware synth, a drum machine, a sound module, or a software synth
 in another app through a virtual MIDI port. Reach for it when the sound lives outside Nota.
+
+<Shot id="devices/instruments/external-midi/card" alt="External MIDI: the Output and Channel pickers and the status line" />
 
 Add it like any instrument — from the browser (**Instruments ▸ External**), or with **Replace…** on a
 track's instrument (the clips and effects stay; **Undo** brings the old instrument back).

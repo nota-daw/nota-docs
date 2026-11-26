@@ -144,7 +144,7 @@ sections:
       - {kind: 15, name: Nota Consort,   page: devices/instruments/consort,   engine: Consort.h,        card: ConsortInstrumentCard.cs,   mockup: Nota Consort.html, status: done}
       - {kind: 16, name: Nota Keys,      page: devices/instruments/keys,      engine: Keys.h,           card: KeysInstrumentCard.cs,      mockup: Nota Keys.html, status: done}
       - {kind: 17, name: Nota Mosaic,    page: devices/instruments/mosaic,    engine: Mosaic.h,         card: MosaicInstrumentCard.cs,    mockup: Nota Mosaic.html, status: done}
-      - {kind: 19, name: External MIDI,  page: devices/instruments/external-midi, engine: ExternalMidi.h, card: ExternalMidiInstrumentCard.cs, status: draft}   # card screenshot pending (specs/115)
+      - {kind: 19, name: External MIDI,  page: devices/instruments/external-midi, engine: ExternalMidi.h, card: ExternalMidiInstrumentCard.cs, status: done}
     # Audio effects — engine builtinKind() id. Card: src/managed/Nota.App/DeviceCards/Bodies/<X>DeviceBody.cs
     audio-effects:
       - {kind: 0,  name: Nota EQ-8,         page: devices/audio-effects/eq-8,         engine: Eq.h,         card: EqDeviceBody.cs,         mockup: Nota EQ-8.html, status: done}
@@ -313,9 +313,3 @@ pending:
   - page: preferences/appearance
     change: "retake preferences/appearance (+ -themes): the Look and Clips rows (nota-daw/nota#572); the prefs scene needs the page-by-id harness from nota-docs#90 first"
     version: "0.59.2"
-  - page: devices/instruments/external-midi
-    change: "add devices/instruments/external-midi/card to shots/manifest.yml (scene: device, kind 19) and show it on the page; then status: done (nota-daw/nota#1103)"
-    version: "0.61.1"
-  - page: views/mixer
-    change: "a shot of the MIDI routes panel beside the strips (nota-daw/nota#1103)"
-    version: "0.61.1"
