@@ -1,26 +1,30 @@
 ---
 title: "Downloads"
-description: "Settings ▸ Downloads — free plug-ins, sample packs and AI models, installed with one click."
+description: "Settings ▸ Downloads — free plug-ins, sample packs, AI models and community themes, installed with one click."
 sidebar:
   order: 9
-updated: "0.50.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Downloads.cs
   - src/managed/Nota.App/PreferencesWindow.Store.cs
   - src/managed/Nota.App/PreferencesWindow.Samples.cs
   - src/managed/Nota.App/PreferencesWindow.Models.cs
+  - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.cs
 ---
 
 import Shot from '@components/Shot.astro';
 
-One page for three kinds of download, picked with the switch beside its title:
+**Downloads** has its own group in the Settings sidebar. One page holds four kinds of download,
+picked with the switch beside its title:
 
 | Side | What's there |
 |---|---|
 | **Plug-ins** | Open-source VST3 plug-ins from the Nota plug-in registry — see [Downloading plug-ins](../../plugins/get-plugins/) |
 | **Sample packs** | Free sample packs, licensed for any music — see [Sample packs](../../library/sample-packs/) |
 | **AI models** | htdemucs and basic-pitch — see [AI models](../../ai/models/) |
+| **Themes** | Community colour themes from the public theme registry — see [Themes](#themes) |
 
 <Shot id="preferences/downloads" alt="Settings ▸ Downloads ▸ Plug-ins" />
 
@@ -28,3 +32,20 @@ Everything downloads from its authors' own release, is checked against a pinned 
 then unpacked — installers are never run. Filters and search stay at the top while the list scrolls.
 A download keeps going after you close Settings: its progress moves to the main window's status line,
 with a × to cancel.
+
+## Themes
+
+**Themes** lists the community themes in the public
+[Nota theme registry](https://github.com/nota-daw/nota-themes-registry). Each shows the same
+preview card as in [Appearance](../appearance/), so you see the colours before you install. You
+don't need a GitHub account to browse or install.
+
+- **Install** saves the theme into your [themes folder](../appearance/#your-own-themes). The card
+  then says **Available in Appearance**; click **Appearance** at the top to go and wear it.
+- **A local theme uses this ID** means you already have a different theme with the same id. Nota
+  leaves your file alone.
+- **Refresh** reads the registry again. A registry file Nota can't load is skipped, and the page
+  says how many were.
+
+To share a theme you made, see
+[Submit a theme to the registry](../appearance/#submit-a-theme-to-the-registry).

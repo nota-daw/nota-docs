@@ -1,0 +1,46 @@
+---
+title: "Connections"
+description: "Settings ▸ Connections — connect your GitHub account for this session to submit your themes to the public theme registry."
+sidebar:
+  order: 14.5
+updated: "0.61.1"
+since: "0.61.1"
+status: draft
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Connections.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+---
+
+import At from '@components/At.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<At id="cmd:prefs.connections" /> **Connections** links your GitHub account to Nota so you can
+[submit your themes](../appearance/#submit-a-theme-to-the-registry) to the public theme registry.
+Browsing and installing themes in [Downloads ▸ Themes](../downloads/#themes) works without it.
+
+## Connect GitHub
+
+<Steps>
+
+1. Click **Connect GitHub**. Nota shows a short code beside **Open GitHub** and **Cancel**.
+
+2. Click **Open GitHub**, sign in if GitHub asks, and enter the code. GitHub asks you to allow
+   access to public repositories: Nota needs it to fork the registry and open a pull request
+   from your account.
+
+3. Back in Nota the page says **Connected as** and your GitHub login.
+
+</Steps>
+
+**Disconnect** forgets the account. If you decline on GitHub or the code expires, the page says
+**GitHub authorization was declined or expired.**; click **Connect GitHub** to start again.
+
+<Aside>
+The connection lasts for this session only: Nota keeps it in memory and never saves it to disk.
+After a restart, connect again before you submit a theme. To revoke Nota's access entirely, use
+**Settings ▸ Applications** on GitHub.
+</Aside>
+
+If the page says **GitHub sign-in is unavailable in this build.**, your copy of Nota was built
+without a GitHub app id (a local developer build, for example). Downloads still work.

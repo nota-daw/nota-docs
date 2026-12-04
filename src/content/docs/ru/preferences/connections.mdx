@@ -1,0 +1,48 @@
+---
+title: "Connections"
+description: "Settings ▸ Connections — подключите аккаунт GitHub на время сеанса, чтобы отправлять свои темы в публичный реестр тем."
+sidebar:
+  order: 14.5
+updated: "0.61.1"
+since: "0.61.1"
+status: draft
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Connections.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+---
+
+import At from '@components/At.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<At id="cmd:prefs.connections" /> **Connections** связывает Nota с вашим аккаунтом GitHub, чтобы
+можно было [отправлять свои темы](../appearance/#отправить-тему-в-реестр) в публичный реестр тем.
+Смотреть и устанавливать темы в [Downloads ▸ Themes](../downloads/#темы) можно и без этого.
+
+## Подключить GitHub
+
+<Steps>
+
+1. Нажмите **Connect GitHub**. Nota покажет короткий код рядом с кнопками **Open GitHub** и
+   **Cancel**.
+
+2. Нажмите **Open GitHub**, войдите, если GitHub попросит, и введите код. GitHub спросит доступ к
+   публичным репозиториям: без него Nota не сможет сделать форк реестра и открыть pull request от
+   вашего имени.
+
+3. Вернитесь в Nota — на странице будет **Connected as** и ваш логин на GitHub.
+
+</Steps>
+
+**Disconnect** забывает аккаунт. Если вы отказали на GitHub или код истёк, страница напишет
+**GitHub authorization was declined or expired.** — нажмите **Connect GitHub**, чтобы начать заново.
+
+<Aside>
+Подключение действует только до конца сеанса: Nota держит его в памяти и никогда не пишет на диск.
+После перезапуска подключитесь снова, прежде чем отправлять тему. Чтобы полностью отозвать доступ
+Nota, откройте **Settings ▸ Applications** на GitHub.
+</Aside>
+
+Если страница пишет **GitHub sign-in is unavailable in this build.**, ваша сборка Nota сделана без
+идентификатора приложения GitHub (например, локальная сборка разработчика). Загрузки при этом
+работают.
