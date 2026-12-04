@@ -1,59 +1,75 @@
 ---
 title: "Nota Dynamic EQ-8"
-description: "Eight-band EQ where each band can react to level — duck when it gets loud or lift when it gets quiet — keyed by itself or by another track."
+description: "Eight-band EQ where each band can react to level — duck when it gets loud or lift when it gets quiet — keyed by itself or by another track, with an automatic threshold, knee and lookahead."
 sidebar:
   order: 3
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
-  - src/native/nota.engine/src/DynamicEq.h
+  - src/native/nota.engine/modules/devices/src/effects/dynamic_eq/DynamicEq.h
+  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
   - src/managed/Nota.App/DeviceCards/Bodies/DynamicEqDeviceBody.cs
+  - src/managed/Nota.App/Controls/DynamicEqCurve.cs
+  - src/managed/Nota.App/Controls/EqBottomDock.cs
 ---
 
 import Shot from '@components/Shot.astro';
 import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
 
 <At id="ui:device.audio-effects.dynamic-eq" /> Nota Dynamic EQ-8 is an eight-band EQ in which every band can also behave like a small compressor
 or expander for just its frequencies. Tame sibilance only when it happens, dip the bass only when
 the kick hits, lift air only when a vocal goes quiet.
 
-<Shot id="devices/audio-effects/dynamic-eq/card" alt="Nota Dynamic EQ-8 with the response graph and the band panel" />
+<Shot id="devices/audio-effects/dynamic-eq/card" alt="Nota Dynamic EQ-8: the response graph, the band dock under it and the band panel on the right" />
 
-**Layout:** the response graph fills the card with the eight band chips over it and the Dynamic
-switch and the output under it; the right panel edits the selected band. The **S / L** switch in
-the header folds the card to **S**: the band chips over the graph and the selected band's
+**Layout:** the same as [EQ-8](../eq-8/) — the response graph with the analyzer bar over it, the
+two-row band dock under it, and on the right the selected band's settings. The **S / L** switch in
+the header folds the card to **S**: the graph with eight small band slots, and the selected band's
 **Freq**, **Gain** and **Q** and the **Output**.
 
 **XL:** pick **XL** in the same switch to open the whole editor in a large panel above the device
-chain, as wide as the chain, with the graph stretched to fill it. The card stays in the chain as a
-small one that says **Open in XL above**. A track has one device in XL: picking XL on another moves
-the panel to it. The panel follows the selected track and comes back with the project. **Shrink**
-in the panel's header (or **Esc**) returns the device to **L**. Drag the Devices panel's top edge to
-make the XL panel taller. The **pop-out** button next to the switch opens the editor in a window of
-its own instead — see [Devices](/devices/).
+chain, as wide as the chain, with the graph stretched to fill it; there the timing and engine
+controls sit in the right panel instead of behind **Timing**, next to the **Sidechain** source and
+the **Meters**. The card stays in the chain as a small one that says **Open in XL above**. A track has
+one device in XL: picking XL on another moves the panel to it. The panel follows the selected track
+and comes back with the project. **Shrink** in the panel's header (or **Esc**) returns the device to
+**L**. Drag the Devices panel's top edge to make the XL panel taller. The **pop-out** button next to
+the switch opens the same editor in a window of its own instead — see [Devices](/devices/).
 
-## A band
+## The graph and the bands
 
-The static half is the same as [EQ-8](../eq-8/): type, **Freq**, **Gain**, **Q**. The dynamic half:
+The static half of each band works as in EQ-8: the graph's gestures, the analyzer, **Shape**,
+**Slope** (6 to 96 dB per octave and **Brickwall** on the cuts), **Channel** (**Stereo**, **Mid**,
+**Side**, **Left**, **Right**, with **Split mid / side** and **Split L / R**), labels, **Listen**,
+**Freq**, **Gain** (±30 dB) and **Q** (0.025 to 40) — see [EQ-8](../eq-8/#the-graph). A band on a
+**Mid**, **Side** or single channel also listens to that channel for its dynamics.
+
+On the graph the live response is the orange curve and the static one a dashed grey line. A dynamic
+band's node has a whisker out to its range; drag it, or <Kbd>⌥</Kbd>-drag the node
+(<Kbd>⌥</Kbd>-wheel over it), to set the range. Each band card in the dock has a bar that shows how
+much of its range the dynamics use now.
+
+## The dynamics
 
 | Control | What it does |
 |---|---|
-| Mode | **Static** — a plain EQ band; **Duck** — acts as the band gets louder than the threshold; **Lift** — acts as it falls below |
-| **Thresh** | The level where it starts to act; the band's current level is marked on it |
-| **Range** | How many dB at full action — negative cuts, positive boosts (a Duck that boosts is upward expansion) |
-| **Attack** · **Release** | How fast it acts and lets go |
-| **Key** | **Self** (the band's own signal) or **Ext** (another track — the device's sidechain source) |
-| **Solo** | Hear only this band |
+| Mode | **Static** — a plain EQ band; **Duck** — acts as the band's level rises above the threshold; **Lift** — acts as it falls below it (a boost by default) |
+| **Thresh** | The level where it starts to act, −60 to +6 dB; the grey mark is the band's level now. **Auto** makes the threshold follow the band's incoming level |
+| **Range** | How far the gain moves at full action, ±30 dB. The arrow flips cut ↔ boost: a Duck that boosts is upward expansion, a Lift that cuts is downward expansion |
+| **Attack** · **Release** | How fast the band moves toward its range, and back to its static gain |
+| **Knee** | From 0 dB (a hard start) to 18 dB (a smooth one) |
+| **Key** | **Self** — the band listens to this track; **Ext** — to the key track (click **Ext** again to pick it). The **SC** button over the graph picks it too, and then shows its name |
+| **3 ms** | A 3 ms lookahead, so the band reacts before a transient instead of after it. Nota compensates the delay on the other tracks |
+| **Phase** | **Zero latency** or **Natural phase** (processed at twice the sample rate), as in EQ-8 |
 
-Only shelves and bells take dynamic gain. Full action is reached 6 dB past the threshold. The band
-chips above the graph light up with each band's activity. On the graph the live response is the
-orange curve and the static one a dashed grey line; the selected band's frequency, gain — for a
-dynamic band also the gain it has now — and Q are lit on the frequency strip under it.
+In **L**, **Attack**, **Release**, **Knee**, **Key**, **Phase** and the lookahead are behind the
+**Timing** button in the right panel.
 
-## Global
+## The device's controls
 
-**Dynamic** switches all dynamics off at once — an instant A/B of what they do. **Out** trims the
-output.
+**Dynamic** switches all dynamics off at once and parks every band on its static gain — an instant
+A/B of what they do. **Output** sets the level after the EQ, ±18 dB.
 
 ## Presets
 
@@ -69,4 +85,7 @@ Smoother**, **Upward Air**, **Hiss Dip**).
 
 - **Make room for the vocal:** on a pad, a Duck bell around 2–3 kHz keyed **Ext** from the vocal
   track.
-- **Kick and bass:** on the bass, a Duck low shelf keyed from the kick (**Kick Ducks Bass**).
+- **Kick and bass:** on the bass, a Duck low shelf keyed from the kick (**Kick Ducks Bass**); turn
+  on **3 ms** so the dip is there on the attack.
+- **Not sure where to set the threshold?** **Auto** follows the material, so the band acts only on
+  what stands out.
