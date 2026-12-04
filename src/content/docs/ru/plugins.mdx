@@ -1,9 +1,9 @@
 ---
 title: "Плагины"
-description: "Плагины VST3 и AU в Nota — как добавлять их на треки и в рэки, их карточка и окно редактора, состояние, задержка и автоматизация."
+description: "Плагины VST3, VST2 и AU в Nota — как добавлять их на треки и в рэки, их карточка и окно редактора, состояние, задержка и автоматизация."
 sidebar:
   order: 1
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/DeviceCards/PluginCard.cs
@@ -15,14 +15,15 @@ sources:
 import { Aside } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
-Nota загружает плагины **VST3** на macOS, Windows и Linux и **AU** (Audio Units) на macOS — и
+Nota загружает плагины **VST3** и **VST2** на macOS, Windows и Linux и **AU** (Audio Units) на macOS — и
 инструменты, и эффекты. Они стоят в цепочке трека или внутри рэка так же, как устройства Nota.
 
 ## Как добавить плагин
 
 <At id="ui:browser.tab.instruments" /> Просканированные плагины появляются во вкладках браузера **Instruments** и **Audio effects** в
 разделе **Plug-ins**, после встроенных устройств. Метка справа называет формат и производителя —
-так видно, где AU, а где VST3-версия одного плагина. Двойной щелчок или перетаскивание — как со
+так видно, где VST3-, VST2- и AU-версии одного плагина, — или спрячьте лишние в
+[Settings ▸ Plug-ins](../preferences/plugins/#дубли-форматов). Двойной щелчок или перетаскивание — как со
 встроенным устройством. Окно плагина открывается сразу, как только он добавлен; отключить это можно в
 **Settings ▸ Plug-ins ▸ Open plug-in window on insert**. При открытии проекта, отмене и вставке
 окно не открывается.

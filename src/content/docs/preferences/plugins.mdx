@@ -1,24 +1,46 @@
 ---
 title: "Plug-ins"
-description: "Settings ▸ Plug-ins — folders Nota scans for VST3 plug-ins, and Rescan."
+description: "Settings ▸ Plug-ins — folders Nota scans for VST3 and VST2 plug-ins, Rescan, which plug-ins are offered, and which format wins when you have two."
 sidebar:
   order: 8
-updated: "0.56.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
   - src/managed/Nota.App/PluginScan.cs
+  - src/managed/Nota.App/PreferencesWindow.Plugins.cs
+  - src/managed/Nota.App/PreferencesWindow.PluginManagement.cs
 ---
 
 import Shot from '@components/Shot.astro';
 
 <Shot id="preferences/plugins" alt="Settings ▸ Plug-ins" />
 
-- **Plugin scan folders** — extra folders to search for VST3 plug-ins, besides the system's standard
-  ones and the folder Nota installs registry plug-ins into. **Add folder…** and **Remove**. AU plug-ins
-  come from the system registry.
+- **Plugin scan folders** — extra folders to search for plug-ins, besides the system's standard ones
+  and Nota's own plug-in folders. The **VST3 | VST2** switch picks the format whose folders the list
+  shows: each format has its own list. **Add folder…** and **Remove**. AU plug-ins come from the
+  system registry.
 - **Rescan plugins** — loads every plug-in that isn't in the catalogue yet, counting them as it goes
   (**Scanning plugins · 312 of 1,000 · …**), then reports how many plug-ins Nota knows and how many
   couldn't be loaded. It also retries the plug-ins that failed before, which ordinary scans skip.
 
 See [Scanning plug-ins](../../plugins/scanning/).
+
+## Detected plug-ins
+
+Every plug-in the scan found is a row: **Enabled**, **Name**, **Vendor**, **Format** and **Type**
+(instrument or effect). Clear **Enabled** to hide a plug-in from the browser and the other places
+you add devices from — tick it again to bring it back. The choice survives rescans and restarts.
+Projects that already use a hidden plug-in still load it, with its state.
+
+## Duplicate formats
+
+Many plug-ins install as both VST3 and VST2 (and AU on macOS), so the browser lists them twice.
+**Format priority** ranks the formats — VST3 first by default; **Move up** and **Move down** change
+the order.
+
+**Review duplicates** shows what would change: for each plug-in that you have in more than one
+enabled format, from the same vendor, the best-ranked format is marked **Keep** and the others
+**Deactivate**. Nothing has changed yet: **Deactivate duplicates** applies the list in one go, and
+**Cancel** leaves every checkbox as it was. A plug-in with no vendor, or with two builds in the same
+format, is left for you to sort out by hand.

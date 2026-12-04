@@ -1,9 +1,9 @@
 ---
 title: "Plug-ins"
-description: "Using VST3 and AU plug-ins in Nota — adding them to tracks and racks, their card and editor window, state, latency and automation."
+description: "Using VST3, VST2 and AU plug-ins in Nota — adding them to tracks and racks, their card and editor window, state, latency and automation."
 sidebar:
   order: 1
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/DeviceCards/PluginCard.cs
@@ -15,7 +15,7 @@ sources:
 import { Aside } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
-Nota hosts **VST3** plug-ins on macOS, Windows and Linux, and **AU** (Audio Units) on macOS —
+Nota hosts **VST3** and **VST2** plug-ins on macOS, Windows and Linux, and **AU** (Audio Units) on macOS —
 instruments and effects alike. They sit in a track's chain or inside a rack like Nota's own
 devices.
 
@@ -23,7 +23,8 @@ devices.
 
 <At id="ui:browser.tab.instruments" /> Scanned plug-ins appear in the browser's **Instruments** and **Audio effects** tabs, under
 **Plug-ins**, after Nota's built-in devices. The tag at the right edge names the format and vendor,
-which tells the AU and VST3 builds of one plug-in apart. Double-click or drag one in, exactly as with
+which tells the VST3, VST2 and AU builds of one plug-in apart — or hide the ones you don't use in
+[Settings ▸ Plug-ins](../preferences/plugins/#duplicate-formats). Double-click or drag one in, exactly as with
 a built-in device. The plug-in's window opens as soon as it lands; turn that off in
 **Settings ▸ Plug-ins ▸ Open plug-in window on insert**. Loading a project, undo and paste never
 open it.
