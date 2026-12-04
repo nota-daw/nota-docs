@@ -144,6 +144,8 @@ shots:
   - { id: preferences/mcp, source: app, scene: prefs, args: {id: "MCP"} }
   - { id: preferences/plugins, source: app, scene: prefs, args: {id: "Plug-ins"} }
   - { id: preferences/downloads, source: app, scene: prefs, args: {id: "Downloads"} }
+  - { id: preferences/downloads-themes, source: app, scene: prefs, args: {id: "Downloads", tab: "Themes"} }
+  - { id: preferences/connections, source: app, scene: prefs, args: {id: "Connections"} }
   - { id: preferences/appearance, source: app, scene: prefs, args: {id: "Appearance"} }
   - { id: preferences/appearance-themes, source: app, scene: prefs, args: {id: "Appearance", themes: true, scrollTo: "Ember Graphite"} }
   - { id: preferences/graphics, source: app, scene: prefs, args: {id: "Graphics"} }
