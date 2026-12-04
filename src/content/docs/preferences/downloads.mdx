@@ -11,7 +11,7 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Samples.cs
   - src/managed/Nota.App/PreferencesWindow.Models.cs
   - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
-  - src/managed/Nota.App/Theme/GitHubThemeRegistry.cs
+  - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -44,8 +44,8 @@ don't need a GitHub account to browse or install.
   then says **Available in Appearance**; click **Appearance** at the top to go and wear it.
 - **A local theme uses this ID** means you already have a different theme with the same id. Nota
   leaves your file alone.
-- **Refresh** reads the registry again. A registry file Nota can't load is skipped, and the page
-  says how many were.
+- **Refresh** reads the registry again. Otherwise Nota keeps the list for a day and uses it when
+  you're offline. A theme Nota can't load is skipped, and the page says how many were.
 
 To share a theme you made, see
 [Submit a theme to the registry](../appearance/#submit-a-theme-to-the-registry).

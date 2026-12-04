@@ -1,6 +1,6 @@
 ---
 title: "Connections"
-description: "Settings ▸ Connections — connect your GitHub account for this session to submit your themes to the public theme registry."
+description: "Settings ▸ Connections — connect your GitHub account to submit your themes to the public theme registry."
 sidebar:
   order: 14.5
 updated: "0.61.1"
@@ -10,6 +10,7 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Connections.cs
   - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
   - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+  - src/managed/Nota.Infrastructure/Secrets/SecretStore.cs
 ---
 
 import At from '@components/At.astro';
@@ -36,10 +37,23 @@ Browsing and installing themes in [Downloads ▸ Themes](../downloads/#themes) w
 **Disconnect** forgets the account. If you decline on GitHub or the code expires, the page says
 **GitHub authorization was declined or expired.**; click **Connect GitHub** to start again.
 
+Nota remembers the connection until you click **Disconnect**. It keeps it in your system's
+password store, never in its settings files:
+
+| System | Where |
+|---|---|
+| Windows | Credential Manager ▸ Windows Credentials, as `Nota:github` |
+| macOS | The login keychain, as `Nota` |
+| Linux | The Secret Service (GNOME Keyring, KWallet) through `secret-tool` |
+
+When you open Connections after a restart, Nota checks the saved connection with GitHub
+(**Checking your GitHub connection…**). If you revoked it on GitHub, Nota forgets it and shows
+**Connect GitHub** again.
+
 <Aside>
-The connection lasts for this session only: Nota keeps it in memory and never saves it to disk.
-After a restart, connect again before you submit a theme. To revoke Nota's access entirely, use
-**Settings ▸ Applications** on GitHub.
+On Linux without `secret-tool`, Nota has nowhere safe to keep the connection, so it lasts for the
+session only; the page says so. To revoke Nota's access entirely, use **Settings ▸ Applications**
+on GitHub.
 </Aside>
 
 If the page says **GitHub sign-in is unavailable in this build.**, your copy of Nota was built

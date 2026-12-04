@@ -11,7 +11,7 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Samples.cs
   - src/managed/Nota.App/PreferencesWindow.Models.cs
   - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
-  - src/managed/Nota.App/Theme/GitHubThemeRegistry.cs
+  - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -43,7 +43,7 @@ import Shot from '@components/Shot.astro';
 - **Install** сохраняет тему в вашу [папку тем](../appearance/#свои-темы). На карточке появится
   **Available in Appearance** — нажмите **Appearance** сверху, чтобы перейти и надеть её.
 - **A local theme uses this ID** — у вас уже есть другая тема с тем же id. Ваш файл Nota не трогает.
-- **Refresh** заново читает реестр. Файлы, которые Nota не может загрузить, пропускаются, а
-  страница пишет, сколько их было.
+- **Refresh** заново читает реестр. Без этого Nota держит список сутки и пользуется им без сети.
+  Темы, которые Nota не может загрузить, пропускаются, а страница пишет, сколько их было.
 
 Как поделиться своей темой — см. [Отправить тему в реестр](../appearance/#отправить-тему-в-реестр).

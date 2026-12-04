@@ -1,6 +1,6 @@
 ---
 title: "Connections"
-description: "Settings ▸ Connections — подключите аккаунт GitHub на время сеанса, чтобы отправлять свои темы в публичный реестр тем."
+description: "Settings ▸ Connections — подключите аккаунт GitHub, чтобы отправлять свои темы в публичный реестр тем."
 sidebar:
   order: 14.5
 updated: "0.61.1"
@@ -10,6 +10,7 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Connections.cs
   - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
   - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+  - src/managed/Nota.Infrastructure/Secrets/SecretStore.cs
 ---
 
 import At from '@components/At.astro';
@@ -37,10 +38,23 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 **Disconnect** забывает аккаунт. Если вы отказали на GitHub или код истёк, страница напишет
 **GitHub authorization was declined or expired.** — нажмите **Connect GitHub**, чтобы начать заново.
 
+Nota помнит подключение, пока вы не нажмёте **Disconnect**. Хранит она его в системном хранилище
+паролей, а не в своих файлах настроек:
+
+| Система | Где |
+|---|---|
+| Windows | Credential Manager ▸ Windows Credentials, запись `Nota:github` |
+| macOS | Связка ключей входа, запись `Nota` |
+| Linux | Secret Service (GNOME Keyring, KWallet) через `secret-tool` |
+
+Когда вы открываете Connections после перезапуска, Nota сверяет сохранённое подключение с GitHub
+(**Checking your GitHub connection…**). Если вы отозвали доступ на GitHub, Nota забудет подключение
+и снова покажет **Connect GitHub**.
+
 <Aside>
-Подключение действует только до конца сеанса: Nota держит его в памяти и никогда не пишет на диск.
-После перезапуска подключитесь снова, прежде чем отправлять тему. Чтобы полностью отозвать доступ
-Nota, откройте **Settings ▸ Applications** на GitHub.
+В Linux без `secret-tool` Nota негде надёжно хранить подключение, поэтому оно действует только до
+конца сеанса — страница об этом скажет. Чтобы полностью отозвать доступ Nota, откройте
+**Settings ▸ Applications** на GitHub.
 </Aside>
 
 Если страница пишет **GitHub sign-in is unavailable in this build.**, ваша сборка Nota сделана без
