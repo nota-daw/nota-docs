@@ -3,7 +3,7 @@ title: "Горячие клавиши"
 description: "Все сочетания клавиш и жесты мыши в Nota, по группам, как на странице Settings ▸ Shortcuts."
 sidebar:
   order: 1
-updated: "0.60.4"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.Application/Input/ShortcutLayout.cs
@@ -101,7 +101,13 @@ import Kbd from '@components/Kbd.astro';
 | <Kbd keys="⌥ →" /> | Nudge the selected clips right by a 64th |
 | <Kbd keys="⌥ ↑" /> | Move the selected clips to the track above |
 | <Kbd keys="⌥ ↓" /> | Move the selected clips to the track below |
+| Ctrl + drag a beat or bar in the master Tempo lane | Align the musical grid to audio. Hold Alt to bypass snapping or press Escape to cancel. |
 | Drag below the last track | Move the clips to a new track like their own · one per source track |
+| ⌘ + drag clip body | Place independent copies of the selected clips |
+| ⌘⇧ + drag clip body | Place linked copies of the selected clips |
+| Drag bottom-right clip corner | Repeat the clip source to the new end |
+| ⌥ + drag looped clip body | Slip the loop source without moving the clip |
+| ⌘⌥ + wheel | Resize the track under a header, or scale all tracks elsewhere in Arrangement |
 | ⇧-click · ⌘-click | Select a range of tracks / add or remove one track |
 
 ## Сетка
@@ -114,13 +120,19 @@ import Kbd from '@components/Kbd.astro';
 | <Kbd keys="⌘ 4" /> | Toggle snap to grid |
 | <Kbd keys="⌘ 5" /> | Toggle adaptive grid |
 | ⌥ while dragging | Move freely, ignoring the grid |
+| Drag a time signature marker | Move the meter change to an empty bar |
+| Right-click the time signature track | Add or edit a time signature at the nearest bar |
+| Double-click empty space in the time signature track | Open the time signature editor at the nearest bar |
 | Audio clip editor on ADSR or an unwarped clip | ⌘1–⌘5 act on the Arrangement · that view follows no grid |
 
 ## Session
 
 | Клавиши | Действие |
 |---|---|
+| <Kbd keys="⌘ Return" /> | Launch scene |
+| <Kbd keys="⌘ ⇧ Return" /> | Stop all clips |
 | <Kbd keys="⌘ I" /> | Insert scene |
+| <Kbd keys="⇧ Return" /> | Stop the selected track's clip |
 | <Kbd keys="Return" /> | Launch the selected clip or scene |
 | <Kbd keys="F2" /> | Rename the selected clip or scene |
 | <Kbd keys="← → ↑ ↓" /> | Move the selection between slots and scenes |
@@ -135,10 +147,13 @@ import Kbd from '@components/Kbd.astro';
 
 | Клавиши | Действие |
 |---|---|
+| <Kbd keys="Q" /> | Quantize notes |
 | <Kbd keys="⇧ ↑" /> | Transpose notes up an octave |
 | <Kbd keys="⇧ ↓" /> | Transpose notes down an octave |
 | <Kbd keys="⇧ F" /> | Fit to notes |
 | <Kbd keys="⌥ ⇧ F" /> | Fold the piano roll |
+| <Kbd keys="I" /> | Split selected notes at playhead |
+| <Kbd keys="N" /> | Join selected notes |
 | <Kbd keys="←" /> | Move notes left by the grid |
 | <Kbd keys="→" /> | Move notes right by the grid |
 | <Kbd keys="↑" /> | Transpose up a semitone |
@@ -150,7 +165,12 @@ import Kbd from '@components/Kbd.astro';
 | <Kbd keys="⌥ ⇧ ↑" /> | Velocity +1 |
 | <Kbd keys="⌥ ⇧ ↓" /> | Velocity −1 |
 | ⇧ + wheel over a note | Change its velocity · the whole selection's when the note is selected · elsewhere scroll sideways |
-| Double-click empty grid | Add a note with the length and velocity of the last note touched · on a note, delete it |
+| Cmd/Ctrl + drag the center of a note | Move copies of the selected notes. Press Escape to cancel. |
+| Middle-button drag | Pan the Piano Roll in time and pitch. |
+| Drag the upper part of a note | Adjust velocity across the selection. Press Escape to cancel. |
+| Alt/Option + drag a note edge | Stretch from either end of the selection. The opposite note start stays fixed. Hold Shift to bypass snap. |
+| Drag a clip boundary in the Piano Roll ruler | Resize the active Arrangement MIDI clip. Hold Alt or Option to bypass snapping. Press Escape to cancel. |
+| Click empty grid | Add a note with the length and velocity of the last note touched · double-click a note to delete it |
 | Double-click and hold, drag | Shape the new note: move it · ⇧ set its length · ⌘ drag up / down for velocity |
 | Drag note edge | Change the note's start or end |
 | Click · drag the ruler | Move the playhead there · drag to scrub, snapped to the grid · ⌥ off the grid |
@@ -183,6 +203,13 @@ import Kbd from '@components/Kbd.astro';
 | Drag a selected device's header | Move the selected devices of that section together |
 | Drag a device onto a track | Move it there (out of the panel, onto a track row or Session column) · the instrument replaces that track's and its own track goes |
 | ⌥-drag a device onto a track | Copy it there |
+| Double-click EQ graph | Add smart band on empty space, or bypass an existing band |
+| ⌘/Ctrl-drag · wheel | Adjust band Q (wheel or drag vertically on node) |
+| ⇧-drag | Fine frequency / gain adjustment on EQ graph |
+| ⌥-wheel · ⌥-drag | Adjust dynamic range on Dynamic EQ-8 (or drag whisker handle) |
+| ⇧-click · drag empty | Multi-select EQ bands (Shift+click or drag marquee) |
+| Drag hovered spectrum peak | Create a narrow bell cut anchored onto the spectral peak |
+| ⌫ / ⌦ (EQ focused) | Disable selected EQ band when graph is focused |
 
 ## Modular
 
@@ -191,6 +218,13 @@ import Kbd from '@components/Kbd.astro';
 | <Kbd keys="F" /> | Fit every node on screen |
 | <Kbd keys="B" /> | Bypass the selected device |
 | Hold Space + drag | Pan the canvas |
+| Drag a Global track output to an audio input | Replace the source track’s main audio destination |
+| Global: drag output to sidechain input | Connect matching audio or MIDI; select the cable to change its source, part or tap |
+| Global: drag MIDI output to MIDI In | Add an internal source; select its cable to reconnect or disconnect |
+| Drag the Global Send port to a Return input | Add a parallel post-fader send |
+| Drag a CV output to a CV input | Connect a modulator or parameter to a device parameter |
+| Parameter context menu → Expose as CV output | Expose an effect parameter as a CV source |
+| Click a Global routing cable | Inspect, reconnect or disconnect main, send, MIDI, sidechain or CV routes |
 
 ## Браузер · файлы
 
@@ -294,7 +328,7 @@ import Kbd from '@components/Kbd.astro';
 | Double-click a track header | Open its devices in the detail panel · a plug-in's own window is Open editor on its card |
 | Double-click a browser instrument | Swap it onto the selected instrument track · clips and effects stay · no track selected starts one |
 | ⌥ + double-click a browser instrument | Always start a new track with it |
-| Right-click the metronome | Count-in before Play / Record: off · 1 · 2 · 4 bars |
+| Right-click the metronome | Open Click pattern and Options for the metronome and count-in |
 | Drag an audio clip's ADSR handle | Shape attack · decay + sustain · release (top corners and the dot on hover) · ⌥-click types the stage · double-click resets it |
 | ⇧-click track header | Add the track to the selection · again to remove it |
 | Click a group's Link key | Link the group's tracks: arming one arms them all, and clip edits act on the clips at the same place on each |

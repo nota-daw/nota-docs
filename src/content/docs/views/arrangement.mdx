@@ -52,6 +52,9 @@ default.
 | <Kbd>⌘</Kbd>-click | Add or remove a clip from the selection |
 | Drag across empty space | Select every clip the rectangle touches |
 | <Kbd>⌘ A</Kbd> | Select all clips |
+| <Kbd>⌘</Kbd>-drag a clip's body | Place independent copies of the selected clips — see [Copies and linked clips](#copies-and-linked-clips) |
+| <Kbd>⌘ ⇧</Kbd>-drag a clip's body | Place linked copies |
+| Drag a clip's bottom-right corner | Repeat the clip — see [Looping a clip](#looping-a-clip) |
 
 Clips snap to the [snap grid](../../basics/transport/#the-snap-grid) while you drag them —
 in **Auto** it follows the zoom, so they land on the lines you see — and the edges of
@@ -69,6 +72,43 @@ Right-click a clip for **Split here**, **Duplicate**, **Delete**, **Deactivate c
 selection**, **Copy to Session** / **Copy to scene**, and — on audio — **Separate stems…** and
 **Convert** ([Convert audio to MIDI](../../editing/midi-tools/)). Most of these work on the
 whole selection at once.
+
+### Copies and linked clips
+
+Hold <Kbd>⌘</Kbd> (<Kbd>Ctrl</Kbd> on Windows and Linux) and drag a clip's body: a preview shows
+where the copies will land, and on release the selected clips are copied there — audio and MIDI
+alike, on several tracks at once, keeping their distance in time and between tracks. Each copy
+lands on a track that can hold it; if any can't, nothing is placed. The copies are independent:
+edit one and the others stay as they were.
+
+Add <Kbd>⇧</Kbd> as you start the drag to place **linked** copies instead. Linked MIDI clips share
+their notes — edit the notes of one and every linked copy follows — while each keeps its own place
+and length. A small link mark on the clip shows it's linked, and the link is saved with the project.
+
+From a linked clip's right-click menu:
+
+- **Make unique** — unlinks this clip, so its notes can go their own way.
+- **Select all linked clips** — selects every clip that shares its source.
+- **Make all unique** — unlinks the whole group.
+
+Each is one undo step.
+
+### Looping a clip
+
+Drag a clip's **bottom-right corner** to repeat its content to the new end — a two-bar drum loop
+across a whole verse. The repeats are marked on the clip, and the last one can stop part-way. They
+are repeats of one source, not copies: edit the notes and every repeat changes. The loop is saved
+with the project.
+
+- **Make this repeat unique** in the clip's menu turns the repeat you clicked into a clip of its
+  own, to vary that one bar.
+- <Kbd>⌥</Kbd>-drag the body of a looped clip to **slip** its content inside the loop without
+  moving the clip; **Reset loop offset** puts it back to the start.
+- **Loop settings…** sets the loop exactly: **Source start** and **Source end** (in beats), the
+  **Playback offset**, and a **Repeat count** — or **Keep current clip length**; then **Apply**.
+- **Set loop from time selection** takes the loop from the [time range](#time-ranges) you
+  selected.
+- **Consolidate loops** writes a looped MIDI clip's repeats out as ordinary notes.
 
 <Aside type="tip">
 <Kbd>0</Kbd> deactivates the selected clips: they stay in place, greyed out, and play
@@ -216,6 +256,8 @@ the project, and each part of the song keeps its own
 | The same with several tracks selected | Resize them all together |
 | <Kbd>⌥</Kbd> + drag a bottom edge | Resize every track at once |
 | Double-click a bottom edge | Go back to the standard height |
+| <Kbd>⌘ ⌥</Kbd> + wheel over a track header | Make that track taller or shorter |
+| <Kbd>⌘ ⌥</Kbd> + wheel anywhere else in the Arrangement | Scale every track's height together, keeping their proportions; the track under the pointer stays in place |
 | Right-click a track ▸ **Track height** | Pick **Compact**, **Standard** or **Large** for the selection, or for all tracks |
 | Drag the seam between the track headers and the lanes | Widen or narrow the headers (160–480 px); double-click it to reset |
 
