@@ -4,7 +4,7 @@ description: "Играйте с трека на аппаратном синте�
 sidebar:
   order: 17
 since: "0.61.1"
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/src/devices/instruments/ExternalMidi.h
@@ -15,6 +15,7 @@ sources:
 ---
 
 import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
 
 External MIDI стоит на месте инструмента трека, но сам не звучит: он отправляет то, что играет трек, на
 MIDI-выход — аппаратный синтезатор, драм-машину, звуковой модуль или синтезатор в другой программе через
@@ -57,7 +58,7 @@ Notes Off** на каналах, которые использовал трек,
 
 ## Роли выходов
 
-Роль — это имя для назначения, например **Stage Synth** или **Bass Module**, за которым следуют треки,
+<At id="ui:device.instruments.external-midi" /> Роль — это имя для назначения, например **Stage Synth** или **Bass Module**, за которым следуют треки,
 вместо того чтобы указывать порт сами. Выберите роль в меню **Output**; карточка покажет её вместе с
 портом: **Stage Synth → USB MIDI 1**.
 

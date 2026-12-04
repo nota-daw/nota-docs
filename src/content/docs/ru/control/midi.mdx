@@ -3,7 +3,7 @@ title: "MIDI-контроллеры"
 description: "Как играть на Nota с MIDI-клавиатуры или клавиатуры компьютера, выбрать MIDI-входы и записать сыгранное."
 sidebar:
   order: 1
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
@@ -17,6 +17,7 @@ sources:
 
 import Shot from '@components/Shot.astro';
 import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
 
 Подключите MIDI-клавиатуру или контроллер и играйте: по умолчанию Nota слушает все подключённые
 MIDI-входы. Ноты идут на выбранный трек инструмента; подготовьте трек и нажмите Record, чтобы их
@@ -38,7 +39,7 @@ Nota слушает **16 MIDI-входов**. Вход, включённый с�
 
 ## Какие входы слушает трек
 
-Подготовленный к записи трек инструмента играет — и записывает — то, что пропускает его **MIDI input**.
+<At id="ui:arrangement" /> Подготовленный к записи трек инструмента играет — и записывает — то, что пропускает его **MIDI input**.
 Выберите его в меню **MIDI input** трека (в заголовке трека, в строке I/O микшера или в контекстном
 меню трека):
 

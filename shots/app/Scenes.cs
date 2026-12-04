@@ -469,6 +469,13 @@ public sealed class Scenes
             if (shot.Str("fold") is string fold) Fold(mw, id, fold, true);
         }
         else Invoke(mw, "OnCloseDetail", null, new RoutedEventArgs());
+        // Modular's Global scope: the whole project's routing instead of one track's chain.
+        if (view == "modular" && shot.Bool("global"))
+        {
+            var modular = (ModularView)typeof(MainWindow).GetField("_modular", Private)!.GetValue(mw)!;
+            modular.ShowGlobal();
+            Pump(30);
+        }
         if (shot.Str("controllers") is not null) { TickControllers(); Pump(20); TickControllers(); }   // the knob markers follow the device just shown
         if (shot.Str("clip") is string clipTrack)
         {

@@ -4,7 +4,7 @@ description: "Play a hardware synth, a drum machine or a software synth in anoth
 sidebar:
   order: 17
 since: "0.61.1"
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/src/devices/instruments/ExternalMidi.h
@@ -15,6 +15,7 @@ sources:
 ---
 
 import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
 
 External MIDI sits where a track's instrument goes, but makes no sound of its own: it sends what the
 track plays to a MIDI output — a hardware synth, a drum machine, a sound module, or a software synth
@@ -57,7 +58,7 @@ External MIDI track can't be frozen, and it isn't offered as an Instrument Rack 
 
 ## Output roles
 
-A role is a name for a destination — **Stage Synth**, **Bass Module** — that tracks follow instead of
+<At id="ui:device.instruments.external-midi" /> A role is a name for a destination — **Stage Synth**, **Bass Module** — that tracks follow instead of
 naming the port themselves. Pick a role in the **Output** menu; the card shows it with its port, like
 **Stage Synth → USB MIDI 1**.
 

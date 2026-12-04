@@ -3,7 +3,7 @@ title: Modular
 description: A track's devices as a signal graph, and CV modulation — patch LFOs, envelopes, MIDI and macros into any parameter.
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/managed/Nota.App/ModularView.cs
@@ -121,7 +121,7 @@ the parameters you exposed as CV outputs.
 
 ## Global routing
 
-**Global** is a map of where every signal goes. Each device of each track — MIDI effects,
+<At id="ui:modular" /> **Global** is a map of where every signal goes. Each device of each track — MIDI effects,
 instrument, audio effects, the chains inside racks — is a node with the track's colour in its
 header, and so are the track's ends: its input, its **Main · 1/2** output and its **Send · 1/2**
 port. The status line counts the devices and connections.

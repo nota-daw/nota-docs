@@ -3,7 +3,7 @@ title: "Nota EQ-8"
 description: "Eight-band parametric EQ — ten filter shapes, slopes up to 96 dB/oct and brickwall, stereo / mid / side / left / right per band, zero-latency, natural or linear phase, an analyzer with sidechain collision, EQ Match, scale and auto gain."
 sidebar:
   order: 1
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/effects/eq/Eq.h
@@ -83,7 +83,7 @@ The analyzer settings change only the display, never the sound, and are saved wi
 
 ## A band
 
-The band dock under the graph has eight band cards: each shows its shape, frequency and channel.
+<At id="ui:device.audio-effects.eq-8" /> The band dock under the graph has eight band cards: each shows its shape, frequency and channel.
 Click a card to select the band (<Kbd>⇧</Kbd>-click adds to the selection); double-click it to
 turn the band on or off. The row under the cards and the right panel set up the selected band:
 
@@ -137,7 +137,7 @@ the two crowd each other — where a cut on one would make room for the other.
 
 ## EQ Match
 
-**Match** opens **EQ match**: Nota compares two spectra and fits up to eight bands so this track's
+<At id="ui:device.audio-effects.eq-8" /> **Match** opens **EQ match**: Nota compares two spectra and fits up to eight bands so this track's
 tone moves towards the target.
 
 1. **Capture ref** while the reference plays — another track, a reference mix — or pick the
