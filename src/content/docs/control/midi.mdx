@@ -3,7 +3,7 @@ title: "MIDI controllers"
 description: "Playing Nota from a MIDI keyboard or the computer keyboard, choosing which MIDI inputs Nota listens to, and recording what you play."
 sidebar:
   order: 1
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
@@ -17,6 +17,7 @@ sources:
 
 import Shot from '@components/Shot.astro';
 import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
 
 Plug in a MIDI keyboard or controller and play: Nota listens to every connected MIDI input by
 default. Notes go to the selected instrument track; arm the track and press Record to
@@ -37,7 +38,7 @@ marks it **not connected**, and it sends nothing until you switch another one of
 
 ## Which inputs a track listens to
 
-An armed instrument track plays — and records — what its **MIDI input** lets through. Pick it in the
+<At id="ui:arrangement" /> An armed instrument track plays — and records — what its **MIDI input** lets through. Pick it in the
 track's **MIDI input** menu (the track header, the Mixer's I/O row, or the track's right-click menu):
 
 - **All inputs** — every device, the computer keyboard, a gamepad and Nota Remote, on all channels or
