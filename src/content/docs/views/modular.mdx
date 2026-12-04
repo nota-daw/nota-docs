@@ -3,7 +3,7 @@ title: Modular
 description: A track's devices as a signal graph, and CV modulation — patch LFOs, envelopes, MIDI and macros into any parameter.
 sidebar:
   order: 3
-updated: "0.60.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/ModularView.cs
@@ -15,6 +15,13 @@ sources:
   - src/managed/Nota.App/ModularView.Cards.cs
   - src/managed/Nota.App/ModularView.Picker.cs
   - src/managed/Nota.App/Controls/ParamPickerPanel.cs
+  - src/managed/Nota.App/ModularView.Global.cs
+  - src/managed/Nota.App/ModularView.GlobalRouting.cs
+  - src/managed/Nota.App/ModularView.GlobalMidi.cs
+  - src/managed/Nota.App/ModularView.GlobalSidechain.cs
+  - src/managed/Nota.App/ModularView.GlobalCv.cs
+  - src/managed/Nota.App/ModularGlobalGraph.cs
+  - src/managed/Nota.App/ModularWindow.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -35,8 +42,9 @@ with **Modular** in the transport bar.
   reorder — on the side **View ▸ Track headers on the right** picks. Click a header to see that
   track's graph. A group's header shows the group's own effects: **Tracks in** → its effects →
   output; patch them like any track's.
-- **Global** shows every track as an island, with the connections between tracks; the headers
-  step aside.
+- **Global** shows the whole project's routing — every track, group, return and the master,
+  with their devices and rack chains, and the cables between them; the headers step aside. See
+  [Global routing](#global-routing).
 
 To open a track here from the arrangement or the Session view, right-click its header ▸ **Show
 in Modular**.
@@ -44,6 +52,9 @@ in Modular**.
 Move around the canvas with <Kbd>Space</Kbd> + drag, zoom with <Kbd>⌘</Kbd> + scroll, and press
 <Kbd>F</Kbd> (or **Fit**) to fit everything on screen. Node positions and sizes are saved with the
 project.
+
+The window button at the right of Modular's bar (**Open in a window**) moves Modular into a window
+of its own — for a second screen, say; the same button there docks it back.
 
 ## Nodes
 
@@ -107,6 +118,52 @@ the canvas: the same panel lists that track's parameters under each device's nam
 search covers them all. Or right-click a knob ▸ **Modulate from another track…**, which lists
 the other tracks' modulators by track. **Modulate from a parameter…** works the same way for
 the parameters you exposed as CV outputs.
+
+## Global routing
+
+**Global** is a map of where every signal goes. Each device of each track — MIDI effects,
+instrument, audio effects, the chains inside racks — is a node with the track's colour in its
+header, and so are the track's ends: its input, its **Main · 1/2** output and its **Send · 1/2**
+port. The status line counts the devices and connections.
+
+A device node's header has a switch that turns the device on or bypasses it, and a chevron that
+opens its parameters (with **Find a parameter…**). Double-click a node to open its track in
+**Track**.
+
+The bar above the canvas helps on a big project:
+
+- **Find a device or track…** jumps to the first node whose name or track matches.
+- **Audio**, **MIDI** and **CV** show or hide the cables, and nodes, of that signal.
+- **Selected paths** keeps only what feeds the selected node and what it feeds.
+- **Arrange nodes** forgets where you put the nodes and lays the graph out again.
+
+Dragging nodes changes only the picture: a track's audio effects still run in the order the
+Devices panel shows. Global patches what runs *between* tracks, not the order inside a chain.
+
+### Patching between tracks
+
+Drag from a port onto a matching input. A cable that can't go there is refused, and the status
+line says why.
+
+- **Main** — drag a track's **Main · 1/2** onto another track's audio input (a group or a return,
+  say) to send the track's main output there. A connection that would feed back into itself is
+  refused.
+- **Send** — drag **Send · 1/2** onto a return track to add a parallel post-fader send.
+- **MIDI** — drag a track's MIDI output (after its MIDI effects) onto another instrument's
+  **MIDI In** to add it as a source. An instrument can take several MIDI tracks at once as well as
+  its own hardware inputs. The sustain pedal is shared between them; disconnecting one source ends
+  only the notes and controllers that came from it. The receiving track can record the routed
+  notes with their expression.
+- **Sidechain** — drag audio onto a device's audio sidechain input, or MIDI onto its **MIDI key**
+  input.
+- **CV** — drag a modulator's or an exposed parameter's CV output onto a device parameter, as in
+  [Patching](#patching), on any track.
+
+**Click a cable** to see what it carries and change it: a send's level and its return; a
+sidechain's **Source**, **Source part**, tap (**Post fader** or **Pre effects**) and detector gain,
+then **Apply route**; another target for a CV cable. Each one can also disconnect the cable. Every
+routing edit is one undo step. Sidechain and send activity shows on the cables as the signal
+flows — live input too, with the transport stopped.
 
 ## Move a knob with another track's loudness
 
