@@ -3,7 +3,7 @@ title: Нижняя панель и окна устройств
 description: Панель под видом — Devices, Pattern и Clip, — её отдельное окно для второго экрана и окна устройств для цепочек рэков.
 sidebar:
   order: 5
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Editing.cs
@@ -14,6 +14,7 @@ sources:
   - src/managed/Nota.App/ArrangementView.cs
   - src/managed/Nota.App/MainWindow.Browser.cs
   - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/ClipEditorView.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -68,6 +69,10 @@ Nota компенсирует автоматически.
 ⧉ выносит панель в отдельное окно — удобно на втором экране. В нём сразу видны **редактор клипа
 сверху и цепочка устройств снизу**, с разделителем между ними. Закройте окно — панель вернётся
 под вид.
+
+Переключатель **Devices** в редакторе клипа этого окна прячет цепочку устройств, чтобы ноты и
+полоса velocity заняли всё окно, и показывает её снова. Окно помнит свою настройку отдельно от
+панели внизу — она же есть в [Settings ▸ Editing](../../preferences/editing/).
 
 ## Окна устройств
 
