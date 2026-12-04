@@ -1,0 +1,82 @@
+---
+title: "Graphics"
+description: "Settings ▸ Graphics — how Nota draws its windows: on the graphics card or the CPU, which graphics card and how frames reach the screen; applies after a restart."
+sidebar:
+  order: 10.5
+updated: "0.61.1"
+since: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Graphics.cs
+  - src/managed/Nota.App/GraphicsStartup.cs
+  - src/managed/Nota.App/GraphicsInUse.cs
+  - src/managed/Nota.Application/Graphics/GraphicsChoice.cs
+  - src/managed/Nota.Application/Graphics/GraphicsStartMarker.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/graphics" alt="Settings ▸ Graphics" />
+
+<At id="cmd:prefs.graphics" /> Chooses how Nota draws its windows. You rarely need it: **Automatic**
+works on most computers. Come here when the window stays black or flickers, when Nota closes as it
+starts, or when the playhead and meters stutter.
+
+## Rendering
+
+One list: **Automatic**, the ways your system can draw on the graphics card, and **CPU**.
+
+| System  | Choices |
+|---------|---------|
+| Windows | **Automatic**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (experimental)**, **CPU** |
+| macOS   | **Automatic**, **Metal**, **OpenGL**, **CPU** |
+| Linux   | **Automatic**, **EGL**, **GLX**, **Vulkan (experimental)**, **CPU** |
+
+- **Automatic** draws on the graphics card the usual way for your system and falls back to the CPU
+  when that can't start.
+- A named method is tried first. If it can't start on your computer, Nota quietly goes on to the
+  usual methods and, last of all, the CPU — so a choice your driver doesn't support never leaves
+  you without a window.
+- **CPU** draws without the graphics card. It works everywhere, but large views and fast meters
+  cost more processor time. Pick it if the window stays black or Nota closes when it starts.
+
+## Graphics card and frame presentation (Windows)
+
+- **Graphics card** — on a laptop with two graphics cards: **Power saving** (the built-in one, for
+  battery life) or **High performance** (the separate, faster one). **Automatic** leaves the choice
+  to Windows. The card can be picked only with **Automatic** or **ANGLE (Direct3D)** rendering; with
+  the other methods the list is greyed out and a line under it says why.
+- **Frame presentation** — how finished frames reach the screen. **Low latency** can steady the
+  playhead and meters; **Compatibility** suits older drivers and screen-recording programs that
+  show a black window. **Automatic** is right for most computers.
+
+## Applying a change
+
+How Nota draws is fixed when it starts, so each choice is saved at once and takes effect after a
+restart. Once the settings differ from those Nota is running with, the page says **Applies after
+restart**, with a small **Restart** button that closes Nota the usual way (asking first about
+unsaved changes) and opens it again. Set everything back and the note goes away. A copy of Nota
+that can't start itself again says **Applies the next time Nota starts** instead.
+
+## In use
+
+**Drawing with** says what this run really draws with, and on which graphics card when Nota can
+tell — for example **ANGLE (Direct3D) · NVIDIA GeForce RTX 3060** or **CPU**, or **Not known** when
+Nota can't find out. It can differ from the choice above: a line under it explains when the chosen
+method couldn't start here, when the last start failed, or when Nota runs in safe graphics mode.
+
+## If Nota doesn't open after a change
+
+Nota notices when a start with your graphics settings never showed its window. The next time it
+starts it uses **Automatic** instead, sets the page back to **Automatic** and tells you so in a
+**Graphics reset** message, with a button to open these settings. Nothing else in your settings
+changes.
+
+<Aside title="Safe graphics mode">
+To start Nota with CPU drawing once, whatever is chosen here, start it with `--safe-graphics` on
+the command line, or with the environment variable `NOTA_SAFE_GRAPHICS=1`. Your saved choice
+stays as it is, so you can open this page and change it. See
+[Troubleshooting](../../reference/troubleshooting/#the-window-is-black-flickers-or-nota-closes-at-start).
+</Aside>
