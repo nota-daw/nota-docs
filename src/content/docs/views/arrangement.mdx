@@ -3,7 +3,7 @@ title: Arrangement
 description: The song on a timeline — moving and trimming clips, selecting, zooming, the overview strip, sections, clip names and which side the track headers sit on.
 sidebar:
   order: 1
-updated: "0.60.2"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/ArrangementView.cs
@@ -11,6 +11,7 @@ sources:
   - src/managed/Nota.App/ArrangementView.ClipDrag.cs
   - src/managed/Nota.App/ArrangementView.Overview.cs
   - src/managed/Nota.App/ArrangementView.Sections.cs
+  - src/managed/Nota.App/ArrangementView.Meter.cs
   - src/managed/Nota.App/ArrangementView.Sizing.cs
   - src/managed/Nota.App/ArrangementView.Sends.cs
   - src/managed/Nota.Application/Engine/SectionNames.cs
@@ -27,7 +28,8 @@ ruler. It is where a song gets its final shape.
 
 <Shot id="views/arrangement-timeline" alt="The Arrangement with the whole demo song in view: the Rhythm group, Keys, Lead and Texture" />
 
-From top to bottom: the **Overview** strip, the **Sections** lane, the ruler with the
+From top to bottom: the **Overview** strip, the **Sections** lane, the [time signature
+track](#time-signature-track) when it is shown, the ruler with the
 **Zoom** buttons, the tracks, and — pinned at the bottom — the return tracks and the master.
 
 ## Clips
@@ -173,6 +175,36 @@ A section that overlaps another can't take its music along — whose is the shar
 drag moves only the marker and the menu items are off; move its edge so the sections no longer
 overlap.
 </Aside>
+
+## Time signature track
+
+When a song changes meter — a 3/4 bridge in a 4/4 song, a single 7/8 bar — mark each change
+on the **Time signature** track. It sits under **Sections** and is hidden until you show it
+with **View ▸ Toggle time signature track** or its button in the transport bar. Hiding it
+again keeps the changes playing.
+
+<Shot id="views/arrangement-time-signature-track" alt="The Time signature track under Sections, with 4/4 at bar 1 and 3/4 at bar 5" />
+
+Each change is a marker at the start of a bar, and it lasts until the next one. Bar lines,
+bar numbers, the clip editors' grids, the metronome and the count-in all follow it, and the
+transport's [time signature](../../basics/transport/#tempo-time-signature-and-key) shows the
+meter under the playhead.
+
+- **+ Add**, on the right of the track's header, adds a change at the playhead's bar — or
+  edits the one already there.
+- Double-click empty space on the track, or right-click it, to add or edit a change at the
+  nearest bar.
+- Click a marker to edit it. Drag it to move the change to another bar; the first marker
+  stays at bar 1.
+
+<Shot id="views/arrangement-time-signature-editor" alt="The time signature editor: Bar 5, Meter 3 / 4, Delete and Apply" />
+
+The editor takes the **Bar** and the **Meter**, typed the way the transport shows it:
+**3 / 4**. The lower number steps through powers of two. **Apply** (or <Kbd>Return</Kbd>) sets
+it; **Delete**, shown for a change that already exists after bar 1, removes it. A bar that
+already has a change can't take a second one — the editor says so. Changes are saved with
+the project, and each part of the song keeps its own
+[click pattern and grid accents](../../basics/transport/#metronome-and-count-in).
 
 ## Track sizes
 
