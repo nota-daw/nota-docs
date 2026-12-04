@@ -39,7 +39,7 @@ namespace NotaDocsShots;
 ///   palette   the command palette (⌘⇧P) over the main window: view, select (track), card (index of
 ///             an audio effect to select in Devices), query, down (rows to move), mods (alt | cmd | shift),
 ///             origin (devices: the Devices panel had the focus), crop (true: just the palette card)
-///   mixer     width, height, group, fold, compact, select
+///   mixer     width, height, group, fold, compact, select, routes
 ///             cue ("Track,Track": a pretend 4-output device with Cue on 3/4 and the click to Cue, these
 ///             demo tracks in Cue), mute (a demo track to mute), cueMissing (the device shrinks to 2
 ///             outputs after, so the Cue pair is missing)
@@ -758,6 +758,8 @@ public sealed class Scenes
         view.Refresh();
         Pump(20);
         if (shot.Bool("fold") && fold is not null && groupId > 0) { foldType!.GetMethod("Toggle")!.Invoke(fold, new object[] { groupId }); Pump(10); }
+        // routes: true opens the MIDI routes panel beside the strips (nota specs/115, app 0.61+).
+        if (shot.Bool("routes")) { typeof(MixerView).GetProperty("MidiRoutesVisible")?.SetValue(view, true); Pump(20); }
         if (shot.Str("select") is string sel)
         {
             int id = sel == shot.Str("group")?.Split(':')[0] ? groupId : _demo.Track(sel);

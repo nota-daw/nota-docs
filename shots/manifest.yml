@@ -70,6 +70,7 @@ shots:
   - { id: views/session-across, source: app, scene: main, args: {view: "session", sessionGrid: "across"} }
   - { id: views/modular, source: app, scene: main, args: {view: "modular", select: "Keys", tab: 9} }
   - { id: views/mixer, source: app, scene: mixer }
+  - { id: views/mixer-midi-routes, source: app, scene: mixer, args: {routes: true, width: 1400} }
   - { id: views/mixer-groups, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", select: "Drums", width: 1600} }
   - { id: views/mixer-group-folded, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", fold: true, select: "Drums", width: 1200} }
   - { id: views/mixer-compact, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", compact: true, width: 1200} }
@@ -171,6 +172,7 @@ shots:
   - { id: devices/instruments/consort/card, source: app, scene: device, args: {instrument: 15} }
   - { id: devices/instruments/keys/card, source: app, scene: device, args: {instrument: 16} }
   - { id: devices/instruments/mosaic/card, source: app, scene: device, args: {instrument: 17, preset: "mosaic/Felt Piano"} }
+  - { id: devices/instruments/external-midi/card, source: app, scene: device, args: {instrument: 19} }
 
   # ── Audio effects
   - { id: devices/audio-effects/eq-8/card, source: app, scene: device, args: {effect: 0} }

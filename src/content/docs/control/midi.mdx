@@ -3,15 +3,16 @@ title: "MIDI controllers"
 description: "Playing Nota from a MIDI keyboard or the computer keyboard, choosing which MIDI inputs Nota listens to, and recording what you play."
 sidebar:
   order: 1
-updated: "0.56.1"
+updated: "0.61.1"
 status: done
 sources:
-  - src/native/nota.engine/src/MidiClip.h
-  - src/native/nota.engine/src/MidiInput.h
+  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
+  - src/native/nota.engine/modules/io/include/nota/io/midi/IMidiInput.h
   - src/managed/Nota.App/MainWindow.Input.cs
   - src/managed/Nota.App/PreferencesWindow.cs
-  - src/native/nota.engine/src/MpeInput.h
-  - src/native/nota.engine/src/NoteExpression.h
+  - src/native/nota.engine/modules/io/include/nota/io/midi/MpeInput.h
+  - src/managed/Nota.App/MidiInputPick.cs
+  - src/managed/Nota.App/MidiInputPortsWindow.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -30,6 +31,33 @@ devices are on by default. Plug a controller in while Settings is open and reope
 
 The **MIDI** button in the transport bar has a dot that flashes when a controller sends something —
 handy for checking a controller that's connected but silent.
+
+Nota listens to **16 MIDI inputs**. An input switched on past the sixteenth isn't connected: Settings
+marks it **not connected**, and it sends nothing until you switch another one off.
+
+## Which inputs a track listens to
+
+An armed instrument track plays — and records — what its **MIDI input** lets through. Pick it in the
+track's **MIDI input** menu (the track header, the Mixer's I/O row, or the track's right-click menu):
+
+- **All inputs** — every device, the computer keyboard, a gamepad and Nota Remote, on all channels or
+  one **Channel**.
+- **One device** and a **Channel** (all, or 1–16).
+- **Ports and channels…** — any set of channels on as many ports as you like. Each row is a port with
+  sixteen channel keys; switch on the ones this track plays. Two keyboards can play one instrument
+  (Port A on 3, Port B on 7), or one controller's zones can go to different tracks (channels 3, 7 and
+  11 here, 4 on another track). Channel 7 on one port is a separate choice from channel 7 on another.
+
+What the track records is exactly what it plays. Take a port or a channel off while you hold notes
+and those notes (and that input's sustain pedal) end at once — the rest keep sounding. The same key
+held on two listed ports sounds once and ends when the last one lets go. A port that isn't connected
+keeps its place in the list, shown by its name as **not connected**, and plays again when it's back.
+With several tracks armed, each records its own take from its own inputs.
+
+## Playing an external synth
+
+To play a hardware synth, a drum machine or a software synth in another app from a track, put
+[External MIDI](../../devices/instruments/external-midi/) on the track instead of an instrument.
 
 ## Pitch wheel, aftertouch and MPE
 
