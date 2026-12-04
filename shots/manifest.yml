@@ -6,7 +6,7 @@
 #                         tab (text of a tab/segment to click, e.g. "Filter", "L"), card (index), kit
 #   scene: main     args: view (arrangement | session | modular), select (demo track: Rhythm, Drums,
 #                         Bass, Keys, Lead, Texture, Reverb), element (x:Name to crop to), width, height,
-#                         rows (every track row at this height, px)
+#                         rows (every track row at this height, px), global (view: modular — the Global scope)
 #                         automation (lanes on), masterLane: "tempo" (a ritardando + jump on the master Tempo lane)
 #                         meterTrack (the time signature track shown), meters ("1:4/4,9:3/4" — bar : meter markers),
 #                         meterEditor (bar: its time signature editor open from + Add), metronome (tab: the
