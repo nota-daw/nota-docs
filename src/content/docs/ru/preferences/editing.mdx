@@ -3,11 +3,12 @@ title: "Editing"
 description: "Settings ▸ Editing — названия нот в пианоролле, фейды при разрезе аудиоклипов, направление сетки Session и то, открывает ли выделение нижнюю панель."
 sidebar:
   order: 12
-updated: "0.61.0"
+updated: "0.61.1"
 since: "0.59.2"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/ClipEditorView.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -18,6 +19,7 @@ import At from '@components/At.astro';
 | Настройка | Что делает |
 |---|---|
 | <At id="cmd:prefs.editing" /> **Label every note in the piano roll** | Выключено по умолчанию: в колонке клавиш [пианоролла](../../editing/piano-roll/) подписаны только ноты C. Включено: подписана каждая нота (C, C#, D …) — удобно, пока вы учите их названия. На очень низких рядах остаются только C, чтобы подписи читались |
+| **Show devices in the detached clip editor** | Включено по умолчанию. Выключено: [нижняя панель в отдельном окне](../../views/detail-panel/#панель-в-отдельном-окне) показывает только редактор клипа. Переключатель **Devices** в этом окне меняет ту же настройку |
 | **Fade audio clips when splitting** | Включено по умолчанию. Разрез [аудиоклипа](../../editing/audio-clips/) пишет фейд 4 ms на разрезе, чтобы не было щелчка. Потяните угловые ручки клипа, чтобы сделать его длиннее или короче. Клипы MIDI не меняются |
 | **Session grid** | **Scenes down** (по умолчанию): сцена — строка, трек — столбец. **Scenes across**: сцена — столбец, трек — строка. Открытый [вид Session](../../views/session/#повернуть-сетку) поворачивается сразу; кнопка поворота на его панели меняет ту же настройку |
 | **Open the detail panel when you select a track or clip** | Выключено (по умолчанию): щелчок только выделяет, а [нижнюю панель](../../views/detail-panel/) открывает двойной щелчок; открытая панель следует за выделением. Включено: панель открывается при любом выделении |
