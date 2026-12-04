@@ -1,100 +1,153 @@
 ---
 title: "Nota EQ-8"
-description: "Eight-band parametric EQ — cuts, shelves, bells and notches with selectable slope, mid / side and left / right per band, a live analyzer, scale and auto gain."
+description: "Eight-band parametric EQ — ten filter shapes, slopes up to 96 dB/oct and brickwall, stereo / mid / side / left / right per band, zero-latency, natural or linear phase, an analyzer with sidechain collision, EQ Match, scale and auto gain."
 sidebar:
   order: 1
-updated: "0.59.2"
+updated: "0.62.1"
 status: done
 sources:
-  - src/native/nota.engine/src/devices/effects/Eq.h
+  - src/native/nota.engine/modules/devices/src/effects/eq/Eq.h
+  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
+  - src/native/nota.engine/modules/devices/src/common/EqLinearPhase.h
+  - src/native/nota.engine/modules/dsp/include/nota/dsp/primitives/SpectrumAnalyzer.h
   - src/managed/Nota.App/DeviceCards/Bodies/EqDeviceBody.cs
-  - src/native/nota.engine/src/dsp/primitives/SpectrumAnalyzer.h
+  - src/managed/Nota.App/Controls/EqBottomDock.cs
+  - src/managed/Nota.App/Controls/Eq8Views.cs
+  - src/managed/Nota.App/Controls/Eq8MatchHelper.cs
 ---
 
 import Shot from '@components/Shot.astro';
 import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
 
-<At id="ui:device.audio-effects.eq-8" /> Nota EQ-8 is a mixing-console equalizer with eight bands. Use it to clean up mud, cut rumble,
-add air, carve space for one sound around another — on the stereo pair, the mid or the side.
+<At id="ui:device.audio-effects.eq-8" /> Nota EQ-8 is an eight-band equalizer for mixing and mastering. Use it to clean up mud, cut
+rumble, add air, carve space for one sound around another — on the stereo pair, the mid, the
+side or one channel — and, with **EQ Match**, to make one sound's tone follow another's.
 
-<Shot id="devices/audio-effects/eq-8/card" alt="Nota EQ-8 with the band chips, the response graph and the band panel" />
+<Shot id="devices/audio-effects/eq-8/card" alt="Nota EQ-8: the response graph with the analyzer, the band dock under it and the panel on the right" />
 
-**Layout:** the band chips over the response graph fill the card; the right panel edits the
-selected band and holds the global controls. The **S / L** switch in the header folds the card to
-**S**: the band chips over the graph and the selected band's **Freq**, **Gain** and **Q** and the
-**Output**.
+**Layout:** the response graph fills the card, with the analyzer controls floating at its top
+left and **Match** at its top right. Under it, the two-row **band dock** picks the bands and sets
+their channel, label and **Listen**; the panel on the right edits the selected band — **On**,
+**Freq**, **Gain**, **Q**, **Shape** and **Slope** — and holds **Phase** and the device's own
+controls. The **S / L** switch in the header folds the card to **S**: the graph with
+eight small band slots, and the selected band's **Freq**, **Gain** and **Q** and the **Output**.
 
 **XL:** pick **XL** in the same switch to open the whole editor in a large panel above the device
-chain, as wide as the chain, with the graph stretched to fill it. The card stays in the chain as a
-small one that says **Open in XL above**. A track has one device in XL: picking XL on another moves
-the panel to it. The panel follows the selected track and comes back with the project. **Shrink**
-in the panel's header (or **Esc**) returns the device to **L**. Drag the Devices panel's top edge to
-make the XL panel taller. The **pop-out** button next to the switch opens the editor in a window of
-its own instead — see [Devices](/devices/).
+chain, as wide as the chain, with the graph stretched to fill it. The right panel there also shows
+the **Sidechain** source, the **Meters** and EQ Match. The card stays in the chain
+as a small one that says **Open in XL above**. A track has one device in XL: picking XL on another
+moves the panel to it. The panel follows the selected track and comes back with the project.
+**Shrink** in the panel's header (or **Esc**) returns the device to **L**. Drag the Devices panel's
+top edge to make the XL panel taller. The **pop-out** button next to the switch opens the same
+editor in a window of its own instead — see [Devices](/devices/).
 
 ## The graph
 
-Each band is a numbered node on the response curve — drag it: sideways for frequency, up and
-down for gain. The band chips above the graph switch bands on and off and select one for the
-panel on the right. The selected band's frequency, gain and Q (and a cut's slope) are lit on the
-frequency strip under the graph, so nothing covers the curve.
+Each band is a numbered node on the response curve, in its channel's colour.
 
-## The analyzer
+- **Drag a node** sideways for frequency, up and down for gain. <Kbd>⇧</Kbd>-drag moves it finely;
+  <Kbd>⌘</Kbd>-drag (<Kbd>Ctrl</Kbd>-drag on Windows and Linux) or the wheel over the node changes
+  its **Q**.
+- **Double-click** empty space to add a band there — Nota picks a sensible shape for where you
+  click — or double-click a node to bypass that band.
+- **Select several bands** with <Kbd>⇧</Kbd>-click or by dragging a box over empty space, and move
+  them together. <Kbd>⌫</Kbd> / <Kbd>⌦</Kbd> disables the selected bands while the graph has focus.
+- **Spectrum Grab:** hover the analyzer's spectrum and drag one of its peaks to put a narrow bell
+  cut right on it.
+- **Right-click a node** for its **Shape**, **Slope** and **Channel**, **Split mid / side** and
+  **Split L / R** (the band is copied into a free band slot, one for each side), **Bypass band**,
+  **Solo band**, **Reset band** and **Disable band**.
 
-Behind the curve, the spectrum shows where the energy of the sound sits. **Analyzer** in the
-corner picks what it shows:
+Hovering the graph shows the frequency and gain under the pointer at its bottom right. These
+gestures are also listed in [Settings ▸ Shortcuts](../../../preferences/shortcuts/).
 
-- **Post** (the default): the sound after the EQ as a filled shape, with the sound going in as a
-  dim line over it, so the EQ's effect reads as the gap between the two.
-- **Pre**: the sound going in, filled.
-- **Off**: nothing, and no analysis runs.
+## The analyzer and the graph's tools
 
-Each point reads a sixth of an octave, so a steady tone shows at its own level and pink noise
-reads flat. The shape rises at once on a hit and falls back over about a third of a second.
+The bar at the top left of the graph holds:
 
-- **60 / 90 / 120** sets the range: the graph's bottom edge is that many dB below 0 dBFS (90 by
-  default). The EQ curve's own ±dB scale stays the same.
-- **Peak** adds a thin line at each frequency's highest level of the last moments. It holds for
-  1.5 seconds, then falls.
+- **Pre / Post / Off** — what the analyzer shows: the sound going in; the sound after the EQ over a
+  dimmer line of the input, so the EQ's effect reads as the gap between them; or nothing (and no
+  analysis runs).
+- **Freeze** — holds the spectrum still so you can study it; the sound goes on.
+- The **dB scale** of the curve, from ±3 to ±30 dB — a small scale for gentle mastering moves.
+- **Piano ruler** — piano keys along the frequency axis; dragged nodes snap to semitones, so a band
+  lands exactly on a note.
+- **Analyzer options** — **Peak hold** (a thin line at each frequency's recent peak), **Sidechain
+  collision** (highlights where this track and the [sidechain source](#sidechain-and-collision)
+  fight over the same frequencies), **Band labels**, **Analyzer tilt** (0 to 6 dB per octave; at
+  the default 4.5 dB/oct a balanced mix reads roughly flat), **Analyzer floor**, **Analyzer speed**
+  (**Slow**, **Medium**, **Fast**) and **Reset peaks**.
 
-Range and Peak are saved with the device and in its presets. They change only the display,
-never the sound.
+The analyzer settings change only the display, never the sound, and are saved with the device.
 
 ## A band
 
-| Control | What it does |
-|---|---|
-| Type | **Low cut**, **Low shelf**, **Bell**, **Notch**, **High shelf**, **High cut** |
-| **Freq** · **Gain** · **Q** | Where, how much, how wide (on the cuts, **Reso**) |
-| **Slope** | For the cuts: 12, 24 or 48 dB per octave |
-| **Channel** | **St** (both channels), **Mid**, **Side**, **L** or **R** — so a band can brighten only the sides, or tame one channel |
-
-## Band labels and notes
-
-<At id="ui:device.audio-effects.eq-8" /> Give a band a name so its purpose shows at a glance: select it and type into **Label** at the top
-of the band panel (up to 24 characters). The name appears next to the band's node in the graph,
-follows the node as you drag it, and replaces the band type on its chip.
-
-For the longer story, click the label in the graph, or **Note** next to the Label field. A box
-opens with the label and a note of up to 2000 characters, line breaks included. Click outside,
-press **Esc** or **⌘ Enter** (**Ctrl+Enter** on Windows and Linux) to close it; the text is kept.
-A band with a note shows a small dot on its label, and hovering the label shows the note.
-
-- Labels that would overlap are moved apart, with a thin line back to their node.
-- **Labels** in the analyzer bar hides all labels and note dots in the graph (the chips and the
-  band panel still show them). It is saved with the device.
-- Labels and notes are saved with the project and in your own presets, and come along when you
-  duplicate the device or the track. Each edit is one undo step. A factory preset or **Init**
-  clears them, and double-clicking empty space for a new bell starts that band without a label.
-- They never change the sound, and can't be automated.
-
-## Global
+<At id="ui:device.audio-effects.eq-8" /> The band dock under the graph has eight band cards: each shows its shape, frequency and channel.
+Click a card to select the band (<Kbd>⇧</Kbd>-click adds to the selection); double-click it to
+turn the band on or off. The row under the cards and the right panel set up the selected band:
 
 | Control | What it does |
 |---|---|
-| **Scale** | Multiplies every shelf and bell gain at once, 0–200 % — 50 % halves the whole curve |
-| **Output** | Output trim |
-| **Auto gain** | Compensates the average level change of the shelves and bells, so you judge an edit at the same loudness |
+| **On** | The band in or out of the signal (double-clicking its node does the same) |
+| **Freq** · **Gain** · **Q** | Where, how much (±30 dB) and how wide (0.025 to 40; on the cuts, **Reso**) |
+| Shape | **Low cut**, **Low shelf**, **Bell**, **Notch**, **High shelf**, **High cut**, **Band pass**, **Tilt shelf**, **Flat tilt**, **All pass** |
+| Slope | How steep: 6 to 96 dB per octave on the cuts, plus **Brickwall**; 6 to 48 dB per octave on shelves and bells |
+| Channel | In the dock: **Stereo**, **Mid**, **Side**, **Left** or **Right** — a band can brighten only the sides, or tame one channel. Its colour marks the band's node and curve |
+| Label | In the dock: a short name for the band (up to 24 characters), shown next to its node — see below |
+| **Listen** | In the dock: solo the band's frequency region, to hear exactly what it is working on |
+
+**Adaptive Q** narrows a bell as its gain grows, the way many analog consoles behave.
+
+## Band labels
+
+Give a band a name so its purpose shows at a glance: select it and type into the label box in the
+dock. The name appears next to the band's node, follows it as you drag, and can be clicked in the
+graph to edit it. Labels that would overlap are moved apart, with a thin line back to their node;
+**Band labels** in the analyzer options hides them all. Labels are saved with the project and in
+your own presets, never change the sound and can't be automated.
+
+## Phase
+
+**Phase** picks how the filters are computed:
+
+- **Zero latency** — analog-matched filters that keep their shape right up to the top of the
+  spectrum, with no delay.
+- **Natural phase** — processed at twice the sample rate, for an even more faithful high end, still
+  with no delay.
+- **Linear phase** — no phase shift at all, at the cost of latency; its quality — **Low**, **Med**,
+  **High**, **Max** — trades a sharper low end for more delay. Nota compensates the delay on the
+  other tracks.
+
+## The device's controls
+
+| Control | What it does |
+|---|---|
+| **Scale** | Multiplies every active gain at once, 0–200 % — 50 % halves the whole curve |
+| **Saturation** | Subtle analog-console saturation |
+| **A** (auto gain) | Compensates the change in loudness of the active bands, so you judge an edit at the same level; it shows the gain it applies |
+| **Output** | The level after the EQ, ±24 dB |
+
+## Sidechain and collision
+
+**SC** in the graph's bar (**Sidechain** in XL and the pop-out window) picks another track as the
+device's external source; the button then shows its name.
+The analyzer then shows that track too, and **Sidechain collision** highlights the frequencies where
+the two crowd each other — where a cut on one would make room for the other.
+
+## EQ Match
+
+<At id="ui:device.audio-effects.eq-8" /> **Match** opens **EQ match**: Nota compares two spectra and fits up to eight bands so this track's
+tone moves towards the target.
+
+1. **Capture ref** while the reference plays — another track, a reference mix — or pick the
+   sidechain as the target (**Match sidechain**), or use **Pink −4.5 dB** for a balanced, natural
+   tilt. A captured reference is shared, so an EQ-8 on another track can match to it.
+2. **Capture source** while this track plays. Capturing averages several moments, not one frame.
+3. Choose the fit: **Balanced** (eight broad, musical bands) or **Adaptive** (follows the target's
+   peaks and dips), and the **Amount** (0–200 %). **Ref curve** shows the target as a dashed line.
+4. **Apply 8-band match** writes the bands. It is one undo step, and the bands stay ordinary bands
+   you can edit. **Clear** forgets the captures.
 
 ## Presets
 
@@ -108,6 +161,8 @@ and colour (**Telephone**, **Lo-Fi Radio**, **Band Pass**).
 
 ## Tips
 
-- **Cut narrow, boost wide:** find a harsh frequency with a narrow, boosted bell, then flip it
-  to a cut.
-- **Mono lows:** a low cut on the **Side** band around 120 Hz keeps the bass centred.
+- **Cut narrow, boost wide:** find a harsh frequency with a narrow, boosted bell and **Listen**,
+  then flip it to a cut — or just Spectrum Grab the peak.
+- **Mono lows:** a low cut on a **Side** band around 120 Hz keeps the bass centred.
+- **Make room:** pick the competing track with **SC**, turn on **Sidechain collision**, and
+  cut where it lights up.

@@ -39,7 +39,7 @@ namespace NotaDocsShots;
 ///   palette   the command palette (⌘⇧P) over the main window: view, select (track), card (index of
 ///             an audio effect to select in Devices), query, down (rows to move), mods (alt | cmd | shift),
 ///             origin (devices: the Devices panel had the focus), crop (true: just the palette card)
-///   mixer     width, height, group, fold, compact, select
+///   mixer     width, height, group, fold, compact, select, routes
 ///             cue ("Track,Track": a pretend 4-output device with Cue on 3/4 and the click to Cue, these
 ///             demo tracks in Cue), mute (a demo track to mute), cueMissing (the device shrinks to 2
 ///             outputs after, so the Cue pair is missing)
@@ -469,6 +469,13 @@ public sealed class Scenes
             if (shot.Str("fold") is string fold) Fold(mw, id, fold, true);
         }
         else Invoke(mw, "OnCloseDetail", null, new RoutedEventArgs());
+        // Modular's Global scope: the whole project's routing instead of one track's chain.
+        if (view == "modular" && shot.Bool("global"))
+        {
+            var modular = (ModularView)typeof(MainWindow).GetField("_modular", Private)!.GetValue(mw)!;
+            modular.ShowGlobal();
+            Pump(30);
+        }
         if (shot.Str("controllers") is not null) { TickControllers(); Pump(20); TickControllers(); }   // the knob markers follow the device just shown
         if (shot.Str("clip") is string clipTrack)
         {
@@ -527,8 +534,13 @@ public sealed class Scenes
         Pump(20);
         if (shot.Str("update") is string stage) FakeUpdate(stage);
         else HideUpdate();
+        var undoMeters = MeterScene(shot, tl);
+        var popover = PopoverScene(shot, mw, tl);
         var element = shot.Str("element") is string el ? mw.FindControl<Control>(el) ?? throw new ArgumentException($"no control '{el}'") : null;
-        Save(mw, shot.Id, element);
+        if (popover is { } pop) SavePopover(mw, shot.Id, pop.Anchor, pop.Popup);
+        else Save(mw, shot.Id, element);
+        if (popover is { } open) { open.Popup.IsOpen = false; Pump(5); }
+        undoMeters?.Invoke();
         files?.Invoke();   // the Files tab back to one folder, the tree, nothing marked
         // The demo song is shared by every shot: back to standard rows, open the folded cards again.
         if (shot.Int("rows") is not null) Invoke(tl, "SetAllTrackHeights", 64.0);
@@ -753,6 +765,8 @@ public sealed class Scenes
         view.Refresh();
         Pump(20);
         if (shot.Bool("fold") && fold is not null && groupId > 0) { foldType!.GetMethod("Toggle")!.Invoke(fold, new object[] { groupId }); Pump(10); }
+        // routes: true opens the MIDI routes panel beside the strips (nota specs/115, app 0.61+).
+        if (shot.Bool("routes")) { typeof(MixerView).GetProperty("MidiRoutesVisible")?.SetValue(view, true); Pump(20); }
         if (shot.Str("select") is string sel)
         {
             int id = sel == shot.Str("group")?.Split(':')[0] ? groupId : _demo.Track(sel);
@@ -1242,7 +1256,7 @@ public sealed class Scenes
 
     /// <summary>Click the control that shows <paramref name="text"/> — a tab, segment or button.
     /// "text#n" clicks the n-th control showing that text, for a label that also shows elsewhere.</summary>
-    private static void ClickText(Window win, string text)
+    private static void ClickText(Visual win, string text)
     {
         int nth = 1, hash = text.LastIndexOf('#');
         if (hash > 0 && int.TryParse(text[(hash + 1)..], out int n) && n >= 1) { nth = n; text = text[..hash]; }
@@ -1268,6 +1282,139 @@ public sealed class Scenes
         target.RaiseEvent(new PointerReleasedEventArgs(target, Mouse, target, p, 0,
             new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
         Pump();
+    }
+
+    // ── Time signature track and popovers (main: meterTrack, meters, meterEditor, metronome)
+
+    /// <summary>`meterTrack: true` shows the time signature track; `meters: "1:4/4,9:3/4"` sets its
+    /// markers (bar, 1-based : meter). Returns what puts the demo song back.</summary>
+    private Action? MeterScene(Shot shot, ArrangementView tl)
+    {
+        if (!shot.Bool("meterTrack")) return null;
+        var field = typeof(ArrangementView).GetField("_meterMarkers", Private)!;
+        var commit = typeof(ArrangementView).GetMethod("CommitMeters", Private)!;
+        var before = (MeterMarker[])field.GetValue(tl)!;
+        tl.ShowMeterTrack = true;
+        if (shot.Str("meters") is string spec)
+        {
+            var markers = spec.Split(',').Select(part =>
+            {
+                var bm = part.Split(':');
+                var nd = bm[1].Split('/');
+                return new MeterMarker(int.Parse(bm[0]) - 1, int.Parse(nd[0]), int.Parse(nd[1]));
+            }).ToArray();
+            if (!(bool)commit.Invoke(tl, new object[] { markers })!) throw new InvalidOperationException($"meters '{spec}' refused");
+        }
+        Pump(20);
+        return () =>
+        {
+            commit.Invoke(tl, new object[] { before });
+            tl.ShowMeterTrack = false;
+            Pump(10);
+        };
+    }
+
+    private static Popup? _lastPopup;
+    private static bool _popupHook;
+
+    /// <summary>Open a popover: `meterEditor: <bar>` — the time signature editor at that bar (from
+    /// the track's + Add); `metronome: "<tab>"` — the metronome popover (right-click the
+    /// metronome) on that tab. Returns its anchor and popup, or null.</summary>
+    private (Control Anchor, Popup Popup)? PopoverScene(Shot shot, MainWindow mw, ArrangementView tl)
+    {
+        if (!_popupHook)
+        {
+            Popup.IsOpenProperty.Changed.AddClassHandler<Popup>((p, e) => { if (e.NewValue is true) _lastPopup = p; });
+            _popupHook = true;
+        }
+        _lastPopup = null;
+        Control anchor;
+        string? tab = null;
+        if (shot.Int("meterEditor") is int bar)
+        {
+            var add = Loc.T("arrangement.meter.add_button");
+            anchor = tl.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Content as string == add)
+                     ?? throw new ArgumentException("no + Add on the time signature track (meterTrack: true?)");
+            var grid = typeof(ArrangementView).GetField("_meterGrid", Private)!.GetValue(tl);
+            double beat = grid?.GetType().GetMethod("BeatAtBar")?.Invoke(grid, new object[] { bar - 1 }) is double b0 ? b0 : (bar - 1) * 4.0;
+            Invoke(tl, "EditMeterAtBeat", anchor, beat, false);
+        }
+        else if (shot.Str("metronome") is string t)
+        {
+            anchor = mw.FindControl<Control>("MetronomeBtn") ?? throw new ArgumentException("no MetronomeBtn");
+            Invoke(mw, "ShowMetronomeEditor");
+            tab = t;
+        }
+        else return null;
+        Pump(20);
+        var popup = _lastPopup ?? throw new InvalidOperationException("no popover opened");
+        if (tab != null) { ClickText(popup.Child!, tab); Pump(20); }
+        // Headless puts popups in the window's overlay layer, outside the LayoutTransform that
+        // renders the window at 2×: scale the popover's host too, and place it under the anchor,
+        // centred, as the flyout does.
+        if (popup.Child!.GetVisualAncestors().OfType<Control>().FirstOrDefault(c => c.GetVisualParent() is OverlayLayer) is { } host)
+        {
+            var a0 = anchor.TranslatePoint(new Point(0, 0), mw)!.Value;
+            var a1 = anchor.TranslatePoint(new Point(anchor.Bounds.Width, anchor.Bounds.Height), mw)!.Value;
+            host.RenderTransformOrigin = RelativePoint.TopLeft;
+            host.RenderTransform = new ScaleTransform(2, 2);
+            double w = host.Bounds.Width * 2;
+            Canvas.SetLeft(host, Math.Clamp((a0.X + a1.X) / 2 - w / 2, 16, mw.Bounds.Width - w - 16));
+            Canvas.SetTop(host, a1.Y + 8);
+            Pump(20);
+        }
+        return (anchor, popup);
+    }
+
+    /// <summary>Save the window with the popover under its anchor, cropped to both.</summary>
+    private void SavePopover(Window win, string id, Control anchor, Popup popup)
+    {
+        Pump(5);
+        _redactor.Apply(win, null);
+        Pump(3);
+        var child = popup.Child ?? throw new InvalidOperationException("popover has no content");
+        var root = TopLevel.GetTopLevel(child);
+        if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null) Console.WriteLine($"popover root: {root?.GetType().Name}");
+        using var main = Decode(win.CaptureRenderedFrame() ?? throw new InvalidOperationException("no frame rendered"));
+        var a0 = anchor.TranslatePoint(new Point(0, 0), win)!.Value;
+        var a1 = anchor.TranslatePoint(new Point(anchor.Bounds.Width, anchor.Bounds.Height), win)!.Value;
+        SKRectI box;
+        if (root is null || root == win)
+        {
+            // An overlay popup: already in the window's frame.
+            var p0 = child.TranslatePoint(new Point(0, 0), win)!.Value;
+            var p1 = child.TranslatePoint(new Point(child.Bounds.Width, child.Bounds.Height), win)!.Value;
+            box = new SKRectI((int)p0.X, (int)p0.Y, (int)p1.X, (int)p1.Y);
+        }
+        else
+        {
+            // Its own top level: draw it under the anchor, centred, as the flyout places it.
+            using var pop = Decode(root.CaptureRenderedFrame() ?? throw new InvalidOperationException("no popover frame"));
+            int x = (int)Math.Clamp((a0.X + a1.X) / 2 - pop.Width / 2.0, 16, main.Width - pop.Width - 16);
+            int y = (int)a1.Y + 8;
+            using (var canvas = new SKCanvas(main)) canvas.DrawBitmap(pop, x, y);
+            box = new SKRectI(x, y, x + pop.Width, y + pop.Height);
+        }
+        const int pad = 48;
+        var rect = SKRectI.Union(new SKRectI((int)a0.X, (int)a0.Y, (int)a1.X, (int)a1.Y), box);
+        rect.Inflate(pad, pad);
+        rect.Intersect(new SKRectI(0, 0, main.Width, main.Height));
+        using var part = new SKBitmap();
+        if (!main.ExtractSubset(part, rect)) throw new InvalidOperationException($"bad crop {rect}");
+        var path = Path.Combine(_out, id + ".png");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var img = SKImage.FromBitmap(part);
+        using var data = img.Encode(SKEncodedImageFormat.Png, 100);
+        using var fs = File.Create(path);
+        data.SaveTo(fs);
+    }
+
+    private static SKBitmap Decode(Avalonia.Media.Imaging.Bitmap frame)
+    {
+        using var ms = new MemoryStream();
+        frame.Save(ms);
+        ms.Position = 0;
+        return SKBitmap.Decode(ms);
     }
 
     /// <summary>Capture the window and save it (or just <paramref name="crop"/>'s area) as PNG.</summary>

@@ -3,7 +3,7 @@ title: "MIDI Learn"
 description: "Map any knob, fader, pad or button — on a MIDI controller, a gamepad or your phone — to almost any control in Nota, and edit the mappings in the MIDI map."
 sidebar:
   order: 2
-updated: "0.61.0"
+updated: "0.62.1"
 status: done
 sources:
   - src/managed/Nota.App/MidiLearn.cs
@@ -11,7 +11,7 @@ sources:
   - src/managed/Nota.App/MidiLearnService.cs
   - src/managed/Nota.App/MidiMapView.cs
   - src/managed/Nota.App/SessionView.Grid.cs
-  - src/managed/Nota.Application/Controllers/SessionLaunch.cs
+  - src/managed/Nota.Application/Editing/SessionLaunchKey.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -54,7 +54,7 @@ a phone running [Nota Remote](../nota-remote/) — all in one table.
 
 ## Session clips and scenes
 
-With MIDI Learn on, the [Session](../../views/session/) grid's launch buttons light up: each clip's
+<At id="ui:transport.midi-learn" /> With MIDI Learn on, the [Session](../../views/session/) grid's launch buttons light up: each clip's
 **▶**, an empty slot's stop / record button, and each scene's **▶**. Click one, then hit a pad, a key
 or a button. The pad then does what a click on that button does, whether the Session is showing or
 not:

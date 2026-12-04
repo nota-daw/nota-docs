@@ -1,0 +1,62 @@
+---
+title: "Connections"
+description: "Settings ▸ Connections — подключите аккаунт GitHub, чтобы отправлять свои темы в публичный реестр тем."
+sidebar:
+  order: 14.5
+updated: "0.62.1"
+since: "0.61.1"
+status: draft
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Connections.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+  - src/managed/Nota.Infrastructure/Secrets/SecretStore.cs
+---
+
+import At from '@components/At.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<At id="cmd:prefs.connections" /> **Connections** связывает Nota с вашим аккаунтом GitHub, чтобы
+можно было [отправлять свои темы](../appearance/#отправить-тему-в-реестр) в публичный реестр тем.
+Смотреть и устанавливать темы в [Downloads ▸ Themes](../downloads/#темы) можно и без этого.
+
+## Подключить GitHub
+
+<Steps>
+
+1. <At id="cmd:prefs.connections" /> Нажмите **Connect GitHub**. Nota покажет короткий код рядом с кнопками **Copy**, **Open GitHub**
+   и **Cancel**.
+
+2. Нажмите **Copy**, затем **Open GitHub**; войдите, если GitHub попросит, и вставьте код. GitHub спросит доступ к
+   публичным репозиториям: без него Nota не сможет сделать форк реестра и открыть pull request от
+   вашего имени.
+
+3. Вернитесь в Nota — на странице будет **Connected as** и ваш логин на GitHub.
+
+</Steps>
+
+**Disconnect** забывает аккаунт. Если вы отказали на GitHub или код истёк, страница напишет
+**GitHub authorization was declined or expired.** — нажмите **Connect GitHub**, чтобы начать заново.
+
+Nota помнит подключение, пока вы не нажмёте **Disconnect**. Хранит она его в системном хранилище
+паролей, а не в своих файлах настроек:
+
+| Система | Где |
+|---|---|
+| Windows | Credential Manager ▸ Windows Credentials, запись `Nota:github` |
+| macOS | Связка ключей входа, запись `Nota` |
+| Linux | Secret Service (GNOME Keyring, KWallet) через `secret-tool` |
+
+Когда вы открываете Connections после перезапуска, Nota сверяет сохранённое подключение с GitHub
+(**Checking your GitHub connection…**). Если вы отозвали доступ на GitHub, Nota забудет подключение
+и снова покажет **Connect GitHub**.
+
+<Aside>
+В Linux без `secret-tool` Nota негде надёжно хранить подключение, поэтому оно действует только до
+конца сеанса — страница об этом скажет. Чтобы полностью отозвать доступ Nota, откройте
+**Settings ▸ Applications** на GitHub.
+</Aside>
+
+Если страница пишет **GitHub sign-in is unavailable in this build.**, ваша сборка Nota сделана без
+идентификатора приложения GitHub (например, локальная сборка разработчика). Загрузки при этом
+работают.

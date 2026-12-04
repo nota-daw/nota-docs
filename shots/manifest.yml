@@ -6,8 +6,11 @@
 #                         tab (text of a tab/segment to click, e.g. "Filter", "L"), card (index), kit
 #   scene: main     args: view (arrangement | session | modular), select (demo track: Rhythm, Drums,
 #                         Bass, Keys, Lead, Texture, Reverb), element (x:Name to crop to), width, height,
-#                         rows (every track row at this height, px)
+#                         rows (every track row at this height, px), global (view: modular — the Global scope)
 #                         automation (lanes on), masterLane: "tempo" (a ritardando + jump on the master Tempo lane)
+#                         meterTrack (the time signature track shown), meters ("1:4/4,9:3/4" — bar : meter markers),
+#                         meterEditor (bar: its time signature editor open from + Add), metronome (tab: the
+#                         metronome popover open on it) — a popover shot is cropped to the popover and its anchor
 #   scene: palette  args: select (demo track), card (audio effect index to select), origin: "devices",
 #                         query, down (rows), mods (alt | cmd | shift), crop (true: just the palette)
 #   scene: mixer (args: group "Name:Track,Track", fold, compact, select, width, height,
@@ -49,6 +52,9 @@ shots:
   - { id: start-here/update-notice, source: app, scene: main, args: {view: "arrangement", update: "available", element: "UpdateHost"} }
   - { id: basics/unsaved-dialog, source: app, scene: unsaved }
   - { id: basics/transport-bar, source: app, scene: main, args: {view: "arrangement", element: "TransportBar"} }
+  - { id: basics/metronome-pattern, source: app, scene: main, args: {view: "arrangement", metronome: "Click pattern"} }
+  - { id: basics/metronome-sounds, source: app, scene: main, args: {view: "arrangement", metronome: "Sounds"} }
+  - { id: basics/metronome-options, source: app, scene: main, args: {view: "arrangement", metronome: "Options"} }
   - { id: basics/command-palette, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "тёплый пэд", crop: true} }
   - { id: basics/command-palette-replace, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "reverb for vocals", mods: "alt", crop: true} }
   - { id: basics/assistant, source: app, scene: assistant, args: {query: "how do I record several takes"} }
@@ -64,6 +70,7 @@ shots:
   - { id: views/session-across, source: app, scene: main, args: {view: "session", sessionGrid: "across"} }
   - { id: views/modular, source: app, scene: main, args: {view: "modular", select: "Keys", tab: 9} }
   - { id: views/mixer, source: app, scene: mixer }
+  - { id: views/mixer-midi-routes, source: app, scene: mixer, args: {routes: true, width: 1400} }
   - { id: views/mixer-groups, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", select: "Drums", width: 1600} }
   - { id: views/mixer-group-folded, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", fold: true, select: "Drums", width: 1200} }
   - { id: views/mixer-compact, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", compact: true, width: 1200} }
@@ -85,6 +92,8 @@ shots:
   - { id: editing/automation-tempo, source: app, scene: main, args: {view: "arrangement", automation: true, masterLane: "tempo", fit: true, element: "Timeline", height: 760} }
   - { id: views/arrangement-track-sends, source: app, scene: main, args: {view: "arrangement", rows: 128, element: "Timeline", width: 1100, height: 780} }
   - { id: views/arrangement-timeline, source: app, scene: main, args: {view: "arrangement", fit: true, element: "Timeline", height: 760} }
+  - { id: views/arrangement-time-signature-track, source: app, scene: main, args: {view: "arrangement", meterTrack: true, meters: "1:4/4,5:3/4,7:4/4", element: "Timeline", width: 1200, height: 520} }
+  - { id: views/arrangement-time-signature-editor, source: app, scene: main, args: {view: "arrangement", meterTrack: true, meters: "1:4/4,5:3/4,7:4/4", meterEditor: 5} }
 
   # ── Library
   - { id: library/browser, source: app, scene: main, args: {view: "arrangement", element: "Browser"} }
@@ -135,8 +144,11 @@ shots:
   - { id: preferences/mcp, source: app, scene: prefs, args: {id: "MCP"} }
   - { id: preferences/plugins, source: app, scene: prefs, args: {id: "Plug-ins"} }
   - { id: preferences/downloads, source: app, scene: prefs, args: {id: "Downloads"} }
+  - { id: preferences/downloads-themes, source: app, scene: prefs, args: {id: "Downloads", tab: "Themes"} }
+  - { id: preferences/connections, source: app, scene: prefs, args: {id: "Connections"} }
   - { id: preferences/appearance, source: app, scene: prefs, args: {id: "Appearance"} }
   - { id: preferences/appearance-themes, source: app, scene: prefs, args: {id: "Appearance", themes: true, scrollTo: "Ember Graphite"} }
+  - { id: preferences/graphics, source: app, scene: prefs, args: {id: "Graphics"} }
   - { id: preferences/language, source: app, scene: prefs, args: {id: "Language"} }
   - { id: preferences/editing, source: app, scene: prefs, args: {id: "Editing"} }
   - { id: preferences/library, source: app, scene: prefs, args: {id: "Library"} }
@@ -162,6 +174,7 @@ shots:
   - { id: devices/instruments/consort/card, source: app, scene: device, args: {instrument: 15} }
   - { id: devices/instruments/keys/card, source: app, scene: device, args: {instrument: 16} }
   - { id: devices/instruments/mosaic/card, source: app, scene: device, args: {instrument: 17, preset: "mosaic/Felt Piano"} }
+  - { id: devices/instruments/external-midi/card, source: app, scene: device, args: {instrument: 19} }
 
   # ── Audio effects
   - { id: devices/audio-effects/eq-8/card, source: app, scene: device, args: {effect: 0} }

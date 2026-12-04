@@ -3,10 +3,10 @@ title: Piano roll
 description: Editing MIDI clips — drawing and moving notes, velocity, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
-updated: "0.59.1"
+updated: "0.61.1"
 status: done
 sources:
-  - src/native/nota.engine/src/MidiClip.h
+  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
   - src/managed/Nota.Application/Editing/VelocityReset.cs
   - src/managed/Nota.App/PianoRollView.Expression.cs
@@ -25,6 +25,8 @@ sources:
   - src/managed/Nota.Application/Midi/MidiToolCatalog.cs
   - src/managed/Nota.Application/Midi/MidiGenerators.cs
   - src/managed/Nota.Application/Midi/MidiTransforms.cs
+  - src/managed/Nota.App/PianoRollView.Articulations.cs
+  - src/managed/Nota.App/SnapChip.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -41,16 +43,22 @@ tab of the panel at the bottom.
 
 | Do this | To |
 |---|---|
-| <At id="ui:clip-editor" /> Double-click empty grid | Add a note, with the length and velocity of the note you last clicked, moved, resized or changed the velocity of |
-| Double-click empty grid, keep the button down and drag | Move the new note, in time and pitch |
+| <At id="ui:clip-editor" /> Click empty grid | Add a note, with the length and velocity of the note you last clicked, moved, resized or changed the velocity of (<Kbd>⌥</Kbd>-click: off the grid) |
+| Click again, keep the button down and drag | Move the new note, in time and pitch |
 | … and hold <Kbd>⇧</Kbd> | Set its length — the end follows the pointer |
 | … and hold <Kbd>⌘</Kbd> | Set its velocity — drag up for louder, down for quieter |
 | Double-click a note | Delete it |
 | Drag a note | Move it in time and pitch |
+| <Kbd>⌘</Kbd>-drag the middle of a note | Move copies of the selected notes, leaving the originals (<Kbd>Esc</Kbd> cancels) |
+| Drag the upper part of a note | Change the velocity of the selected notes together (<Kbd>Esc</Kbd> cancels) |
 | Drag with <Kbd>⌥</Kbd> | Ignore the grid for this drag |
 | Drag a note's edge | Change where it starts or ends |
+| <Kbd>⌥</Kbd>-drag a note's edge | Stretch the selection in time from that end: the starts and lengths scale, the far end stays put (<Kbd>⇧</Kbd> — off the grid) |
 | Click a note · <Kbd>⇧</Kbd>-click | Select it · add it to the selection |
 | Drag across empty grid | Select the notes in the rectangle |
+| <Kbd>Q</Kbd> | Move the selected notes' starts onto the [Quantize](#the-settings-strip) step, even with snapping off |
+| <Kbd>I</Kbd> · <Kbd>N</Kbd> | Split the selected notes at the playhead · join the selected notes into one (they must touch or overlap, in one clip, with the same pitch and velocity and no recorded expression) |
+| Right-click a note | **Split note here** (at the pointer), **Join selected notes**, **Mute notes** / **Unmute notes** |
 | <Kbd>⌘ A</Kbd> | Select all notes |
 | <Kbd>←</Kbd> <Kbd>→</Kbd> | Move the selection by the grid |
 | <Kbd>↑</Kbd> <Kbd>↓</Kbd> · <Kbd>⇧ ↑</Kbd> <Kbd>⇧ ↓</Kbd> | Transpose by a semitone · an octave |
@@ -60,8 +68,8 @@ tab of the panel at the bottom.
 | Click the ruler · drag along it | Move the playhead there · scrub, snapped to the grid (<Kbd>⌥</Kbd> — freely) |
 | Drag the playhead line | Scrub, on the ruler or over empty grid — a click on it stays a click |
 
-Drag right after the double-click that adds a note and the note is shaped in the same gesture,
-without letting go. Nota reads <Kbd>⇧</Kbd> and <Kbd>⌘</Kbd> as you drag, so you can switch
+Click a new note a second time and drag without letting go, and the note is shaped in the same
+gesture. Nota reads <Kbd>⇧</Kbd> and <Kbd>⌘</Kbd> as you drag, so you can switch
 between moving, lengthening and setting velocity mid-drag; the note carries on from where it is, and
 <Kbd>⌘</Kbd> wins if both are held. Moving and lengthening follow the grid, and <Kbd>⌥</Kbd> ignores it.
 Velocity changes one MIDI step per 2 pixels, from 1 to 127. Let go without moving and you get a plain
@@ -69,12 +77,26 @@ new note. The shaped note counts as the one you last touched, so the next note y
 length and velocity. In a clip in the Arrangement, adding and shaping the note is one undo step; in a
 Session slot, the drag is a second step.
 
+A **muted** note is drawn grey and doesn't play, but stays editable; muting is saved with the
+project. Split, join and quantize are rebindable in [Settings ▸ Shortcuts](../../preferences/shortcuts/).
+
 Edits play straight away — drag a note while the loop runs and you hear it move. The playhead
 shows in the piano roll whether the transport is playing or stopped, so you can see where
 playback starts. The ruler reads where the clip sits in the Arrangement — a clip at bar 9
 starts at 9 — and switches to time with the transport's position readout. A clip in a Session
 slot plays on its own loop clock, so its ruler counts from the slot's start and doesn't move
 the playhead.
+
+## Clip boundaries
+
+<At id="ui:clip-editor" /> For a clip in the Arrangement, the ruler marks where the clip starts and ends. Drag either
+boundary to make the clip longer or shorter right here — on the grid, or freely with <Kbd>⌥</Kbd>;
+<Kbd>Esc</Kbd> cancels.
+
+Scroll left past the clip's start to draw notes before it. With **Auto expand** on in the
+[settings strip](#the-settings-strip), a note placed or stretched beyond the clip's start or end
+grows the clip to hold it; adding the note and growing the clip undo together. With it off, the
+clip keeps its size.
 
 ## Hearing notes
 
@@ -128,6 +150,9 @@ stem, or right-click it and choose **Reset velocity**. When the note is selected
 selection is reset. A single undo brings the old velocities back, even though the double-click
 also clicked the stem. A note already at the default is left alone, and so are the notes of a
 locked reference clip. The default is fixed: it does not follow the note you touched last.
+
+Drag the upper part of a note to change the velocity of the selected notes together, right on the
+grid.
 
 You can also change velocity from the grid: with the pointer over a note, <Kbd>⇧</Kbd> + wheel
 raises or lowers it one MIDI step per notch, from 1 to 127. If the note is selected, the whole
@@ -252,6 +277,7 @@ says which mode you're in, and Nota remembers it between sessions — **Clip** i
 | Drag up or down on the keys | Taller (down) or shorter (up) rows |
 | <Kbd>⌥</Kbd> + pinch on a trackpad | Taller or shorter rows |
 | <Kbd>⇧ F</Kbd> or **Fit** in the header | Fit to notes |
+| Drag with the middle mouse button | Pan in time and pitch |
 
 Rows run from 6 to 36 pixels high. Zoom in to hit a note precisely, or out to see the whole
 keyboard: at the smallest, all 88 keys fit on screen. The pitch under the pointer stays where
@@ -268,21 +294,24 @@ standard row height, centred on its notes.
 left to right:
 
 - **Clip** — the **Clip | Track** switch (see [Track mode](#track-mode)), **Start** and
-  **Length**, and **Loop** with the loop length.
+  **Length**, **Loop** with the loop length, and — for an Arrangement clip — **Auto expand** (see
+  [Clip boundaries](#clip-boundaries)).
 - **Quantize** — its own step (1/32 to 1/2, triplets too; 1/16 by default), which doesn't
   change with the zoom. **Quantize** pulls the notes onto it, as far as the **Strength** bar
   next to it says — 100 % is rigid, less keeps some of the feel. Drag the bar, or double-click
   it to go back to 80 %. The clip tools use the same step.
 
 Notes snap to the piano roll's [snap grid](../../basics/transport/#the-snap-grid): the chip
-in the clip editor's header shows the step (**Auto · 1/16**) and opens the grid menu. In
-**Auto** it follows the zoom, like the Arrangement's, but the two have separate settings (the
+in the clip editor's header shows the step (**Auto · 1/16**) and opens the grid menu, which
+also offers **Dotted divisions**. In **Auto** it follows the zoom, like the Arrangement's, but the two have separate settings (the
 audio clip editor shares the piano roll's).
 The arrows move the selection by that step.
 - **Transpose** — **−** and **+** move the clip's notes a semitone at a time; the value
   between them shows how far you've moved them.
 - **Selection** — the selected note's pitch, start, length and velocity, or the pitch and
-  velocity range of several.
+  velocity range of several. Click a value to type an exact one; with several notes, a new pitch
+  or velocity applies to all of them. The wheel over the velocity readout moves the selected
+  notes one step (with <Kbd>⇧</Kbd>, ten), keeping the differences between them.
 
 ## Scale
 

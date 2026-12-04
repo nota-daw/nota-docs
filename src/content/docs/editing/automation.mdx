@@ -3,14 +3,15 @@ title: Automation
 description: Drawing and recording automation lanes for volume, pan, tempo and any device parameter; overriding and re-enabling; editing points and ranges.
 sidebar:
   order: 4
-updated: "0.60.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/managed/Nota.App/ArrangementView.Automation.cs
   - src/managed/Nota.App/ArrangementView.AutoEditor.cs
-  - src/native/nota.engine/src/engine/Automation.h
+  - src/native/nota.engine/modules/engine/include/nota/engine/Automation.h
   - src/managed/Nota.App/ArrangementView.Controls.cs
-  - src/native/nota.engine/src/engine/TempoMap.h
+  - src/native/nota.engine/modules/engine/src/core/TempoMap.h
+  - src/managed/Nota.App/ArrangementView.TempoMapping.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -69,7 +70,7 @@ playback.
 
 ## Tempo
 
-Tempo changes are automation on the master: pick **Tempo** in the Master row's pill and draw
+<At id="ui:arrangement" /> Tempo changes are automation on the master: pick **Tempo** in the Master row's pill and draw
 the tempo like any other lane. The lane reads in BPM:
 
 <Shot id="editing/automation-tempo" alt="The Master row's Tempo lane: a steady tempo easing down into a ritardando, then an instant jump to a faster tempo; the bars above widen through the slow-down" />
@@ -84,6 +85,20 @@ Playback, the grid, the metronome, MIDI, warped audio, freezing, bouncing and ex
 the drawn tempo, and you hear an edit while the song plays. Audio that isn't warped keeps its
 place in time. While the Tempo lane has points the transport's **BPM** shows the tempo under
 the playhead and can't be typed into — delete the points to set one fixed tempo again.
+
+### Align the grid with a recording
+
+When a recording was played without a click, make the grid follow it instead of the other way
+round. Hold <Kbd>Ctrl</Kbd> (on the Mac too) and drag a bar line — or, zoomed in, a beat line — in
+the master **Tempo** lane onto the hit it belongs to. A guide shows the line's new place, and the
+readout gives the bar and the tempo before and after. Let go, and Nota writes the tempo points that
+put the line there.
+
+- The drag snaps to the grid; hold <Kbd>⌥</Kbd> to place it freely. <Kbd>Esc</Kbd> cancels.
+- **Audio keeps its timing**: recordings stay exactly where they were in seconds, so the grid now
+  lines up with them. **MIDI follows the tempo map**, staying on its beats.
+- Line up one bar after another, from the start of the song onward, until the grid matches the
+  whole performance.
 
 Moving or deleting a section of the song, or inserting time, leaves the tempo where it is.
 Projects made with the earlier tempo track open with the same timing, their tempo moved onto

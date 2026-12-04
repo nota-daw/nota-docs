@@ -3,7 +3,7 @@ title: Transport
 description: Play, stop and record; tempo, time signature and project key; loop, metronome, count-in, grid and follow.
 sidebar:
   order: 3
-updated: "0.60.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Outputs.cs
@@ -13,6 +13,7 @@ sources:
   - src/managed/Nota.App/ArrangementView.Controls.cs
   - src/managed/Nota.App/SnapChip.cs
   - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+  - src/managed/Nota.App/MainWindow.Metronome.cs
   - src/managed/Nota.Application/Editing/SnapGrid.cs
   - src/managed/Nota.Presentation/ViewModels/TransportViewModel.cs
 ---
@@ -59,6 +60,9 @@ readout does.
   (2, 4, 8, 16). The upper number is the beats in a bar: the metronome, the count-in and every
   view that counts bars follow it — the Arrangement's bar lines and numbers, the clip editors'
   grids and rulers, the position readout, and the bar.beat fields of the clip panel and Export.
+  Once the song has meter changes on the
+  [time signature track](../../views/arrangement/#time-signature-track), this cell shows the
+  meter under the playhead and can't be dragged: edit the changes on the track.
 - <At id="ui:transport.key" /> **Key** — the project key, saved with the project. Click it to pick a key: choose
   **Major** or **Minor**, then click the key's note on the keyboard (switching between Major
   and Minor keeps the note); the picker names the key and its relative. **No key** clears it.
@@ -93,10 +97,46 @@ loop combines from pass to pass — see [Recording over a loop](../../editing/re
 
 <At id="ui:transport.metronome" /> The metronome button (<Kbd>⌘ M</Kbd>) clicks on every beat while you play or record.
 
-**Right-click** it to choose a **count-in**: off, 1, 2 or 4 bars of clicks before Play and
-Record from stop, and before a Session slot records from stop. The count-in sounds even with the metronome off, the position readout counts
-the bars before the start (−2.1, −1.4 …), and the clicks are never recorded. Stop cancels a
-count-in. Nota remembers the setting.
+**Right-click** it to open the **Metronome** popover. Its header names the part of the song it
+edits — the meter under the playhead, such as **Bar 1 · 4/4** — so with
+[meter changes](../../views/arrangement/#time-signature-track) each part keeps its own pattern
+and grid accents. It has three tabs.
+
+### Click pattern
+
+<Shot id="basics/metronome-pattern" alt="The Metronome popover on its Click pattern tab: a Pattern list, the number of clicks and a strip of beats" />
+
+- **Pattern** — **Default** (a strong click on the first beat, normal ones after it), a
+  built-in pattern for an odd or compound meter (**3/4 · Waltz**, **6/8 · 3+3**,
+  **7/8 · 2+2+3** …) or one you saved. It shows **Custom** once you change a beat.
+- **Clicks** — how many clicks a bar has, 1 to 32.
+- The **beat strip** under it has one cell per click; the taller the bar, the stronger the
+  click: a tall orange bar is **Strong**, a half-height one **Normal**, a grey stub **Muted**.
+  Click a beat to step it strong → normal → muted, or right-click it to pick a level. While
+  you play, the click that is sounding lights up.
+- **Preset name** and **Save preset** keep the pattern under a name of your own, so it
+  appears in the Pattern list; <Kbd>Return</Kbd> saves too.
+
+### Sounds
+
+<Shot id="basics/metronome-sounds" alt="The Sounds tab: Strong and Normal rows, each with the sound's name and a Choose… button" />
+
+**Strong** and **Normal** each play the **Built-in click** until you **Choose…** a short audio
+file (up to 2 seconds) for them. The row then shows the file's name and a **×** that goes back
+to the built-in click.
+
+### Options
+
+<Shot id="basics/metronome-options" alt="The Options tab: Count-in, and Grid accents with Subdivisions and numbered chips" />
+
+- **Count-in** — off, 1, 2 or 4 bars of clicks before Play and Record from stop, and before a
+  Session slot records from stop. The count-in sounds even with the metronome off, the
+  position readout counts the bars before the start (−2.1, −1.4 …), and the clicks are never
+  recorded. Stop cancels a count-in. Nota remembers the setting.
+- **Grid accents** — **Subdivisions** splits the bar (1 to 32), and each numbered chip you
+  pick draws a stronger grid line at that subdivision in the Arrangement and the piano roll,
+  say on 1 and 3 of a 4/4 bar. **Clear** appears once something is picked and removes them
+  all.
 
 With a second output pair you can keep the click out of the audience's ears: **Click** in
 [Settings ▸ Outputs](../../preferences/outputs/#output-pairs) sends the metronome and the

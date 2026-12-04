@@ -3,7 +3,7 @@ title: "Appearance"
 description: "Settings ▸ Appearance — the look (New or Classic) and how clips draw, the colour theme (Dark, Light or Follow system, with Studio and Ember themes and your own), the accent colour, how waveforms draw, which side the track headers sit on, the interface scale and the text size."
 sidebar:
   order: 10
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -160,6 +160,31 @@ built-ins.
 
 To design a theme together with an AI assistant — it can render previews of every part of Nota
 in your colours before you save — see [AI control over MCP](../../ai/mcp/#design-a-theme).
+
+Themes other people made are in [Downloads ▸ Themes](../downloads/#themes).
+
+### Submit a theme to the registry
+
+Share one of your themes through the public
+[Nota theme registry](https://github.com/nota-daw/nota-themes-registry). You need a GitHub
+account; you don't need write access to the registry.
+
+<Steps>
+
+1. Connect GitHub in [Connections](../connections/).
+
+2. Right-click your theme's card ▸ **Submit to theme registry…**. The menu item is on your own
+   themes only. Without a connected account, the item opens Connections instead.
+
+3. Click **Create pull request**. Nota adds the theme to a branch of your fork of the registry
+   (it creates the fork if you have none) and opens a pull request for review.
+
+4. Click **View pull request** to follow the review on GitHub.
+
+</Steps>
+
+If a theme with the same id is already in the registry, Nota says so and opens nothing.
+Submitting the same theme again shows the pull request that is already open.
 
 ## Accent colour
 
