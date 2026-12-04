@@ -3,7 +3,7 @@ title: "Troubleshooting"
 description: "Fixes for the common problems — Nota won't open, no sound, crackles, a controller or plug-in not showing up, a phone that can't connect."
 sidebar:
   order: 3
-updated: "0.59.2"
+updated: "0.61.1"
 status: done
 sources:
   - README.md
@@ -22,6 +22,19 @@ import At from '@components/At.astro';
 - **Linux** — make the AppImage executable (`chmod +x`). If it still doesn't appear, run it from a
   terminal to see why, and look in `~/.config/nota/logs/`. Since 0.58 Nota opens even when no audio
   output works; the status line then says it runs without sound — pick a device in **Settings ▸ Outputs**.
+
+## The window is black, flickers or Nota closes at start
+
+Usually the graphics driver. Nota can draw with the CPU instead:
+
+1. Start Nota once in safe graphics mode — with `--safe-graphics` on the command line, or with the
+   environment variable `NOTA_SAFE_GRAPHICS=1`. It draws with the CPU, whatever is saved.
+2. <At id="cmd:prefs.graphics" /> In **[Settings ▸ Graphics](../../preferences/graphics/)**, set
+   **Rendering** to **CPU** (or try another method), then restart normally.
+
+If a start with your graphics settings never shows its window, the next start goes back to
+**Automatic** by itself and says so. Stuttering playhead or meters on Windows? Try **Frame
+presentation ▸ Low latency** on the same page. Updating the graphics driver often helps too.
 
 ## Linux: Open / Save does nothing, or files won't drop in
 

@@ -137,6 +137,7 @@ shots:
   - { id: preferences/downloads, source: app, scene: prefs, args: {id: "Downloads"} }
   - { id: preferences/appearance, source: app, scene: prefs, args: {id: "Appearance"} }
   - { id: preferences/appearance-themes, source: app, scene: prefs, args: {id: "Appearance", themes: true, scrollTo: "Ember Graphite"} }
+  - { id: preferences/graphics, source: app, scene: prefs, args: {id: "Graphics"} }
   - { id: preferences/language, source: app, scene: prefs, args: {id: "Language"} }
   - { id: preferences/editing, source: app, scene: prefs, args: {id: "Editing"} }
   - { id: preferences/library, source: app, scene: prefs, args: {id: "Library"} }
