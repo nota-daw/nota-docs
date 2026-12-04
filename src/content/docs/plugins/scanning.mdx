@@ -1,15 +1,16 @@
 ---
 title: "Scanning plug-ins"
-description: "Where Nota looks for VST3 and AU plug-ins, adding your own folders and rescanning."
+description: "Where Nota looks for VST3, VST2 and AU plug-ins, adding your own folders and rescanning."
 sidebar:
   order: 2
-updated: "0.56.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PluginScan.cs
   - src/managed/Nota.App/PreferencesWindow.cs
   - src/managed/Nota.App/PreferencesWindow.Store.cs
-  - src/native/nota.engine/pluginhost/scanner/abi_pluginscanner.cpp
+  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
+  - src/managed/Nota.App/PreferencesWindow.Plugins.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -25,6 +26,13 @@ first scan of a big collection takes a while.
   `/Library/Audio/Plug-Ins/VST3`; on Windows `C:\Program Files\Common Files\VST3`; on Linux `~/.vst3`,
   `/usr/lib/vst3` and `/usr/local/lib/vst3` — plus the folder Nota installs registry plug-ins into, and
   any folder you add.
+- **VST2** — on macOS `~/Library/Audio/Plug-Ins/VST` and `/Library/Audio/Plug-Ins/VST`; on Windows the
+  VST folder set in the registry, `C:\Program Files\Steinberg\VstPlugins`, `C:\Program Files\VstPlugins` and
+  `C:\Program Files\Common Files\VST2`; on Linux `~/.vst`, `/usr/lib/vst` and `/usr/local/lib/vst`; plus
+  the folders in the `VST_PATH` environment variable and any folder you add. Shell plug-ins that hold
+  several plug-ins in one file are listed one by one.
+- Nota's own **plugins** folder in its data folder, with a `VST3` and a `VST2` folder inside — drop
+  a plug-in there and rescan.
 - **AU** (macOS) — the system's Audio Unit registry.
 
 ## Adding a folder and rescanning
@@ -32,7 +40,8 @@ first scan of a big collection takes a while.
 <Shot id="preferences/plugins" alt="Settings ▸ Plug-ins: scan folders and Rescan" />
 
 1. <At id="cmd:prefs.plugins" /> Open **Settings ▸ Plug-ins**.
-2. **Add folder…** adds a folder to search for VST3 plug-ins; **Remove** takes one away.
+2. Pick **VST3** or **VST2** above the folder list. **Add folder…** adds a folder to search for that
+   format; **Remove** takes one away.
 3. **Rescan plugins** looks through every folder and loads the plug-ins it hasn't seen yet. While it
    runs, the status line counts them, e.g. **Scanning plugins · 312 of 1,000 · …**. When it's done,
    it says how many plug-ins Nota knows and how many couldn't be loaded.
@@ -50,6 +59,9 @@ folder they go into, so installing one doesn't rescan your whole collection.
 - A plug-in that crashes, hangs or turns out to contain nothing is remembered and skipped by later
   scans, so it doesn't cost time again. It's tried again when its file changes (you update it) or when
   you press **Rescan plugins**.
+
+To keep the browser tidy when a plug-in is installed in several formats, see
+[Detected plug-ins](../../preferences/plugins/#detected-plug-ins).
 
 ## The scan log
 
