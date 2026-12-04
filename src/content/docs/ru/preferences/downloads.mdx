@@ -1,26 +1,30 @@
 ---
 title: "Downloads"
-description: "Settings ▸ Downloads — бесплатные плагины, сэмпл-паки и ИИ-модели в один щелчок."
+description: "Settings ▸ Downloads — бесплатные плагины, сэмпл-паки, ИИ-модели и темы сообщества в один щелчок."
 sidebar:
   order: 9
-updated: "0.50.1"
+updated: "0.61.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Downloads.cs
   - src/managed/Nota.App/PreferencesWindow.Store.cs
   - src/managed/Nota.App/PreferencesWindow.Samples.cs
   - src/managed/Nota.App/PreferencesWindow.Models.cs
+  - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
+  - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
 ---
 
 import Shot from '@components/Shot.astro';
 
-Одна страница для трёх видов загрузок, выбираемых переключателем рядом с заголовком:
+У **Downloads** своя группа в боковой панели Settings. На одной странице четыре вида загрузок,
+выбираемых переключателем рядом с заголовком:
 
 | Раздел | Что там |
 |---|---|
 | **Plug-ins** | VST3-плагины с открытым кодом из реестра Nota — см. [Загрузка плагинов](../../plugins/get-plugins/) |
 | **Sample packs** | Бесплатные сэмпл-паки с лицензией для любой музыки — см. [Сэмпл-паки](../../library/sample-packs/) |
 | **AI models** | htdemucs и basic-pitch — см. [ИИ-модели](../../ai/models/) |
+| **Themes** | Цветовые темы сообщества из публичного реестра тем — см. [Темы](#темы) |
 
 <Shot id="preferences/downloads" alt="Settings ▸ Downloads ▸ Plug-ins" />
 
@@ -28,3 +32,18 @@ import Shot from '@components/Shot.astro';
 потом распаковывается — установщики не запускаются никогда. Фильтры и поиск остаются наверху при
 прокрутке списка. Загрузка продолжается и после закрытия Settings: прогресс переезжает в строку
 состояния главного окна, с × для отмены.
+
+## Темы
+
+В разделе **Themes** — темы сообщества из публичного
+[реестра тем Nota](https://github.com/nota-daw/nota-themes-registry). Каждая показана той же
+карточкой-превью, что и в [Appearance](../appearance/), так что цвета видны ещё до установки.
+Аккаунт GitHub, чтобы смотреть и устанавливать темы, не нужен.
+
+- **Install** сохраняет тему в вашу [папку тем](../appearance/#свои-темы). На карточке появится
+  **Available in Appearance** — нажмите **Appearance** сверху, чтобы перейти и надеть её.
+- **A local theme uses this ID** — у вас уже есть другая тема с тем же id. Ваш файл Nota не трогает.
+- **Refresh** заново читает реестр. Без этого Nota держит список сутки и пользуется им без сети.
+  Темы, которые Nota не может загрузить, пропускаются, а страница пишет, сколько их было.
+
+Как поделиться своей темой — см. [Отправить тему в реестр](../appearance/#отправить-тему-в-реестр).
