@@ -32,14 +32,16 @@ const walk = (dir) =>
       )
     : [];
 
+// A Windows checkout (core.autocrlf) has CRLF line endings: accept both.
 const frontmatter = (file) => {
-  const m = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/);
+  const m = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
   return m ? (YAML.parse(m[1]) ?? {}) : {};
 };
 
 // ── pages ───────────────────────────────────────────────────────────────────────────
 const pages = walk(docs).filter((f) => /\.mdx?$/.test(f));
-const slugOf = (f) => path.relative(docs, f).replace(/\.mdx?$/, '');
+// Slugs use '/' on every OS (Windows paths come back with '\').
+const slugOf = (f) => path.relative(docs, f).split(path.sep).join('/').replace(/\.mdx?$/, '');
 const en = new Map();
 const ru = new Map();
 const fr = new Map();
