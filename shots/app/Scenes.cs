@@ -494,7 +494,7 @@ public sealed class Scenes
             }
             Invoke(timeline, "OnClipDoubleClicked", _demo.Track(clipTrack), shot.Int("clipIndex") ?? 0, !shot.Bool("audio"));
         }
-        // The clip's Pattern tab (the step sequencer, specs/122) instead of its piano roll.
+        // The clip's Pattern tab (the step sequencer, specs/123) instead of its piano roll.
         if (shot.Bool("pattern"))
         {
             var patTl = mw.FindControl<ArrangementView>("Timeline")!;
