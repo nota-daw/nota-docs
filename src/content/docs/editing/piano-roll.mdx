@@ -3,11 +3,13 @@ title: Piano roll
 description: Editing MIDI clips — drawing and moving notes, velocity, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
-updated: "0.61.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
+  - src/managed/Nota.App/Pattern/PatternView.cs
+  - src/managed/Nota.App/Pattern/PatternLane.cs
   - src/managed/Nota.Application/Editing/VelocityReset.cs
   - src/managed/Nota.App/PianoRollView.Expression.cs
   - src/managed/Nota.App/PianoRollView.Controllers.cs
@@ -375,6 +377,42 @@ swaps them; **Reroll** tries another **Seed**, **Revert** goes back.
 | **Time Warp** | Bends the time axis so a phrase accelerates, drags or breathes |
 | **Velocity Shaper** | Draws a curve through the velocities instead of editing them one by one |
 
-<Aside type="tip">
-A clip on a Drum Rack track also has a **Pattern** tab: a step grid with a row per pad.
-</Aside>
+## Pattern
+
+Every MIDI clip also has a **Pattern** tab in the detail panel, between **Devices** and **Clip**: a
+step grid with one row per note. It is not a copy of the clip — the grid *is* the clip, so steps you
+set here are notes in the piano roll, and notes drawn there light up as steps.
+
+<Shot id="editing/pattern" alt="The Pattern tab: three rows named by their notes, each with its step count and resolution chip, and steps whose fill height shows the velocity" />
+
+**Rows.** On a [Drum Rack](../../devices/racks/drum-rack/) track the rows are its loaded pads. On any
+other instrument track (a built-in instrument, a plug-in, or a track that feeds another) the rows
+start from the notes already in the clip, or from a starter drum set (kick, snare, clap, hats, tom,
+crash, ride) when the clip is empty. **Add row** adds one, and the right-click menu of a row header
+renames it, moves it a semitone or an octave (**Pitch**), or removes it with its notes. Double-click
+a header to rename the row. A name you give a Drum Rack row shows only here; the pad keeps its own.
+Hold a row header to hear its note. If the clip has notes on pitches without a row, the header says
+so and **Add rows** adds them.
+
+**Step size per row.** The chip on each row (**1/16 ▾**) picks that row's step size: 1/4, 1/8, 1/16
+or 1/32, straight or triplet. Every row spans the whole clip, so in a bar of 4/4 a 1/16 row has 16
+steps, a 1/8 triplet row 12 and a 1/4 row 4 — enough for polyrhythms. When you open a clip, each row
+takes the coarsest step size its notes sit on; **Detect from notes** in the chip's menu does it
+again for one row, **Apply to all rows** copies the size to the others, and **All rows** in the
+header sets every row at once. A note between steps shows as a small mark in the step it falls in
+and is never moved by a size change.
+
+**Painting.** Click a step to place or clear a hit. Drag across steps to paint — the first step
+decides whether the drag turns steps on or off, across rows.
+
+**Velocity** is the fill height of each lit step, on every row at once:
+
+- <Kbd>⇧</Kbd>-drag up or down on a step sets its velocity; on an empty step a <Kbd>⇧</Kbd>-click
+  places a note at the height you clicked.
+- <Kbd>⇧</Kbd>-drag sideways along a row brushes that velocity over the lit steps you pass.
+- <Kbd>⇧</Kbd>-click a lit step switches its accent on or off.
+- <Kbd>⌘</Kbd> + wheel over a step nudges its velocity.
+
+**Rows** in the header makes the rows **Compact**, **Normal** or **Tall**; **Normal** fits eight rows
+in the docked panel. Long clips page by bars, and **Clear** removes the notes of the rows only —
+notes on other pitches stay. Row names and step sizes are saved with the project.

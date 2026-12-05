@@ -494,6 +494,14 @@ public sealed class Scenes
             }
             Invoke(timeline, "OnClipDoubleClicked", _demo.Track(clipTrack), shot.Int("clipIndex") ?? 0, !shot.Bool("audio"));
         }
+        // The clip's Pattern tab (the step sequencer, specs/122) instead of its piano roll.
+        if (shot.Bool("pattern"))
+        {
+            var patTl = mw.FindControl<ArrangementView>("Timeline")!;
+            if (shot.Str("clip") is string pt) Invoke(patTl, "Select", _demo.Track(pt), shot.Int("clipIndex") ?? 0, false, true);   // the tab steps the selected clip
+            Invoke(mw, "OnDetailPattern", null, new RoutedEventArgs());
+            Pump(20);
+        }
         // Automation lanes on or off, as the transport's automation button sets them.
         if (mw.FindControl<ToggleButton>("AutomationToggle") is { } autoBtn)
         {
