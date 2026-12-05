@@ -501,6 +501,14 @@ public sealed class Scenes
             if (shot.Str("clip") is string pt) Invoke(patTl, "Select", _demo.Track(pt), shot.Int("clipIndex") ?? 0, false, true);   // the tab steps the selected clip
             Invoke(mw, "OnDetailPattern", null, new RoutedEventArgs());
             Pump(20);
+            // A scale on the Pattern rows ("root:mode", e.g. "9:1" = A natural minor) folds the rest away.
+            if (shot.Str("patternScale") is string ps && mw.FindControl<ContentControl>("DetailBody")?.Content is { } pv)
+            {
+                var rm = ps.Split(':');
+                var scale = Activator.CreateInstance(Type.GetType("Nota.Presentation.Pattern.PatternScale, Nota.Presentation")!, int.Parse(rm[0]), int.Parse(rm[1]));
+                pv.GetType().GetMethod("SetScale", Private)!.Invoke(pv, new[] { scale });
+                Pump(20);
+            }
         }
         // Automation lanes on or off, as the transport's automation button sets them.
         if (mw.FindControl<ToggleButton>("AutomationToggle") is { } autoBtn)
