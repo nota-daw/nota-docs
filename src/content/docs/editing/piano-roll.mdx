@@ -3,7 +3,7 @@ title: Piano roll
 description: Editing MIDI clips — drawing and moving notes, velocity, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
-updated: "0.61.1"
+updated: "0.62.2"
 status: done
 sources:
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
@@ -93,7 +93,8 @@ the playhead.
 boundary to make the clip longer or shorter right here — on the grid, or freely with <Kbd>⌥</Kbd>;
 <Kbd>Esc</Kbd> cancels.
 
-Scroll left past the clip's start to draw notes before it. With **Auto expand** on in the
+Scroll past either end of the clip to draw notes before or after it; zooming near an edge keeps
+the beat under the pointer in place. With **Auto expand** on in the
 [settings strip](#the-settings-strip), a note placed or stretched beyond the clip's start or end
 grows the clip to hold it; adding the note and growing the clip undo together. With it off, the
 clip keeps its size.
@@ -234,8 +235,10 @@ are quieter but just as editable.
 - The **clip strip** under the ruler shows the open clips. Click one to make it active (a
   click on a note of another clip does the same); click its lock to keep it as a dimmed
   **reference** that you can see and hear but not change. The active clip can't be locked.
-- While the **Clip** tab is open it follows the Arrangement: select more clips and they
-  appear together, select one and it shows on its own.
+- While the **Clip** tab is open, other MIDI clips you select in the Arrangement show as
+  **ghost notes**: dimmed, in their track's colour and read-only, so you can write against them.
+  Double-click or **Edit selected clips together** to edit them. The eye on a track in the clip
+  strip hides or shows that track's ghost notes and velocity markers.
 - <Kbd>⌘ D</Kbd> copies that run past a clip's end carry on into the next open clip;
   copies with no clip to land in are left out.
 

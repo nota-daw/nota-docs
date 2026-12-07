@@ -3,7 +3,7 @@ title: Transport
 description: Play, stop and record; tempo, time signature and project key; loop, metronome, count-in, grid and follow.
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.62.2"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Outputs.cs
@@ -151,8 +151,9 @@ exported.
   [The snap grid](#the-snap-grid).
 - <At id="ui:transport.snap" /> **Snap** (the magnet) — clips snap to the grid while you drag them (<Kbd>⌘ 4</Kbd>). Hold
   <Kbd>⌥</Kbd> while dragging to place a clip freely just this once.
-- <At id="ui:transport.follow" /> **Follow** — the Arrangement scrolls to keep the playhead in view. Also in **View ▸ Follow
-  playhead**. Scroll away while it plays and Follow pauses so you can look around: the button
+- <At id="ui:transport.follow" /> **Follow** — the Arrangement scrolls to keep the playhead in view, and so does the piano roll
+  for a clip in the Arrangement (while recording, on into empty time past the last clip). Also in
+  **View ▸ Follow playhead**. Scroll away while it plays and Follow pauses so you can look around: the button
   turns into an outline, and <Kbd>P</Kbd>, a click on the button or the next Play picks it up
   again. It never scrolls under a clip you are dragging.
 - **Show playhead** — <Kbd>P</Kbd> (or **View ▸ Show playhead**) scrolls the Arrangement to the
