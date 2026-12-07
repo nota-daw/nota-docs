@@ -216,7 +216,22 @@ public sealed class Scenes
             track = _engine.AddInstrumentTrack();
             int kind = shot.Int("instrument") ?? 0;
             _engine.SetTrackBuiltinInstrument(track, kind);
-            if (kind == 1) _engine.SetTrackSamplerSample(track, _demo.Sample("pad"), 60);
+            if (kind == 1)
+            {
+                _engine.SetTrackSamplerSample(track, _demo.Sample("pad"), 60);
+                if (shot.Bool("samplerSlice") && _engine.TryGetSamplerInfo(track, out var sampler) &&
+                    _engine.TryGetSampleInfo(sampler.SampleId, out var source))
+                {
+                    var program = SamplerSliceProgram.Default with
+                    {
+                        Enabled = true,
+                        Playback = SamplerPlayback.Sync,
+                        Bpm = 120,
+                        Cuts = Enumerable.Range(1, 8).Select(i => new SamplerCut(i * source.Frames / 9, i % 3 == 0)).ToArray(),
+                    };
+                    _engine.SetInstrumentStateUndoable(track, program.Encode());
+                }
+            }
             if (kind == 10) _engine.SetTrackGrainSample(track, _demo.Sample("pad"), 60);
             if (shot.Int("midi") is int midi) deviceIndex = _engine.AddMidiEffect(track, midi);
         }
