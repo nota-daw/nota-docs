@@ -52,7 +52,7 @@ sections:
       sources: [src/managed/Nota.App/ArrangementView.Tracks.cs, src/managed/Nota.App/ArrangementView.Groups.cs, src/managed/Nota.App/Controls/GroupTrayLayer.cs, src/managed/Nota.Presentation/GroupTrayLayout.cs, src/managed/Nota.App/ArrangementView.Link.cs, src/managed/Nota.App/TrackNames.cs, src/managed/Nota.App/MainWindow.Freeze.cs, src/managed/Nota.App/MainWindow.LiveFreeze.cs]
       status: done
     - page: basics/assistant
-      covers: [Assistant panel (toolbar key, View ▸ Assistant, ⌘⇧H), answers from the manual EN/RU offline, Markdown replies, copy/clear, Show me walkthroughs, Manual search model]
+      covers: [Assistant panel (toolbar key, View ▸ Assistant, ⌘⇧H), answers from the manual EN/RU offline, Markdown replies, copy/new chat, Show me walkthroughs, Manual search model, Settings ▸ Assistant model (Ollama / OpenAI-compatible server, key, model list), Ask / Act with tool steps and confirmation, chats per project]
       sources: [src/managed/Nota.App/MainWindow.Assistant.cs, src/managed/Nota.App/Assistant/AssistantView.cs, src/managed/Nota.App/Assistant/ShowMeController.cs, src/managed/Nota.Application/Assistant/ManualSearch.cs, src/managed/Nota.Presentation/Assistant/AnchorRegistry.cs]
       status: done
     - page: basics/undo

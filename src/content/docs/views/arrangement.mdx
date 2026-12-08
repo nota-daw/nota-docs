@@ -3,7 +3,7 @@ title: Arrangement
 description: The song on a timeline — moving and trimming clips, selecting, zooming, the overview strip, sections, clip names and which side the track headers sit on.
 sidebar:
   order: 1
-updated: "0.62.1"
+updated: "0.62.2"
 status: done
 sources:
   - src/managed/Nota.App/ArrangementView.cs
@@ -47,6 +47,7 @@ default.
 | <Kbd>←</Kbd> <Kbd>→</Kbd> | Nudge the selected clips by the grid step (<Kbd>⌥</Kbd>: by a 64th note) |
 | <Kbd>⌥ ↑</Kbd> <Kbd>⌥ ↓</Kbd> | Move the selected clips to the next track up or down that takes them, at the same beats |
 | Drag a clip's left or right edge | Trim it |
+| <Kbd>⌥</Kbd>-drag an edge of a MIDI clip | Stretch or squeeze its notes, controllers, envelopes and per-note expression; the other edge stays put. For a clip that isn't looped or linked |
 | Drag with <Kbd>⌥</Kbd> | Ignore the grid for this drag |
 | Double-click a clip | Open it in the [clip editor](../../editing/piano-roll/) |
 | <Kbd>⌘</Kbd>-click | Add or remove a clip from the selection |

@@ -4,7 +4,7 @@ description: Ask how to do something in your own words — the answer comes from
 sidebar:
   order: 7
 since: "0.61.0"
-updated: "0.61.0"
+updated: "0.62.2"
 status: done
 sources:
   - src/managed/Nota.App/MainWindow.Assistant.cs
@@ -13,6 +13,10 @@ sources:
   - src/managed/Nota.App/Assistant/ShowMeController.cs
   - src/managed/Nota.Application/Assistant/ManualSearch.cs
   - src/managed/Nota.Presentation/Assistant/AnchorRegistry.cs
+  - src/managed/Nota.App/PreferencesWindow.Assistant.cs
+  - src/managed/Nota.App/Assistant/AssistantTools.cs
+  - src/managed/Nota.App/Assistant/ConfirmationCard.cs
+  - src/managed/Nota.Infrastructure/Assistant/ChatStore.cs
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -21,7 +25,9 @@ import At from '@components/At.astro';
 
 The Assistant answers questions about Nota from this manual, right in the app. It sits on the
 right of the main window, the full height of the work area, and works offline — the manual
-ships inside Nota, so no internet and no AI model are needed.
+ships inside Nota, so no internet and no AI model are needed. Connect a
+[language model](#connect-a-language-model) and the Assistant also writes its answers and can
+[work in your project](#ask-and-act).
 
 
 <Shot id="basics/assistant" alt="The Assistant panel on the right of the main window, answering “how do I record several takes” with sections of the manual" />
@@ -45,8 +51,8 @@ manual fits, the reply says so and links to the manual.
 
 Replies read like the manual: headings, lists, tables, key caps and the note, tip and caution
 boxes. Select text to copy part of it, or use the copy key under a reply for all of it.
-<At id="ui:assistant.clear" /> The bin key at the top clears the conversation; it is never saved
-with the project and is gone when you quit.
+<At id="ui:assistant.clear" /> The **+** key at the top starts a new chat. Without a model the
+conversation is never saved and is gone when you quit; with one, see [Chats](#chats).
 
 ## Show me
 
@@ -68,3 +74,36 @@ Words alone find most answers. For questions phrased very differently from the m
 multilingual-e5-small model, about 135 MB, which also runs offline. The first time the panel
 opens after that, Nota reads the manual once in the background (under a minute); until then,
 and while you record, the Assistant answers by words.
+
+## Connect a language model
+
+<At id="cmd:prefs.assistant" /> Open **Settings ▸ Assistant model**. Under **Answers from**, pick
+**Ollama** or **OpenAI-compatible server** (LM Studio, llama-server and others), type the server's
+**Address** and press **Connect**. If the server needs a **Key**, enter it and press **Save key**:
+Nota keeps it in the system password store. The server's models are listed with their size and
+context; **Tools** marks the ones that can work in the project. Click one to use it. A server on
+another computer asks first, because your questions and what the Assistant reads from the project
+are sent there.
+
+The picker at the top of the panel shows where answers come from — a model or **Search only**.
+Click it to switch models or open **Model settings…**. With a model, the answer is written for
+your question from the manual's sections, with numbered sources and **Show me** under them.
+**Stop** ends an answer early. If the server doesn't answer, the manual answers instead, as
+without a model.
+
+## Ask and Act
+
+<At id="none" /> Under the chat, **Ask** and **Act** set what the Assistant may do. In **Ask** it
+looks at the project and explains how. In **Act** it also changes the project with Nota's own
+tools: it adds and renames tracks, sets the tempo, mixes, adds devices and more. Each tool call
+shows as a step you can expand. Before it removes, overwrites or exports anything it asks:
+**Allow**, **Allow for this request** or **Deny**. One <Kbd>⌘ Z</Kbd> takes the whole request
+back, and Undo while it works stops it. While you record, the Assistant stays in Ask. A model
+without tools can only explain.
+
+## Chats
+
+<At id="none" /> With a model, each project keeps its chats. The list key at the top of the panel
+shows them with when each was last used: click one to reopen it, or rename or delete it. **+**
+starts a new chat; the old one stays in the list. Chats are kept on this computer, not in the
+project file.
