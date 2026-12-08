@@ -119,6 +119,7 @@ Windows and Linux read <Kbd keys="⌘" /> as **Ctrl** and <Kbd keys="⌥" /> as 
 | ⌘⇧ + drag clip body | Place linked copies of the selected clips |
 | Drag bottom-right clip corner | Repeat the clip source to the new end |
 | ⌥ + drag looped clip body | Slip the loop source without moving the clip |
+| ⌥ + drag MIDI clip edge | Stretch or compress an independent, non-looped MIDI clip with the opposite edge fixed |
 | ⌘⌥ + wheel | Resize the track under a header, or scale all tracks elsewhere in Arrangement |
 | ⇧-click · ⌘-click | Select a range of tracks / add or remove one track |
 
@@ -210,6 +211,31 @@ Windows and Linux read <Kbd keys="⌘" /> as **Ctrl** and <Kbd keys="⌥" /> as 
 | Click a key | Play it on the track's instrument · ⇧-drag glides through the keys · ⌘-click selects every note of that pitch |
 | Drag on the keys | Zoom rows · down taller, up shorter |
 | ⌥ + pinch | Zoom rows (trackpad) |
+
+## Clip editor tools
+
+<At id="none" />
+
+| Keys | Action |
+|---|---|
+| <Kbd keys="1" /> | Select tool |
+| <Kbd keys="⇧ 1" /> | Secondary tool: Select |
+| <Kbd keys="2" /> | Draw tool |
+| <Kbd keys="⇧ 2" /> | Secondary tool: Draw |
+| <Kbd keys="3" /> | Paint tool |
+| <Kbd keys="⇧ 3" /> | Secondary tool: Paint |
+| <Kbd keys="4" /> | Line tool |
+| <Kbd keys="⇧ 4" /> | Secondary tool: Line |
+| <Kbd keys="5" /> | Erase tool |
+| <Kbd keys="⇧ 5" /> | Secondary tool: Erase |
+| <Kbd keys="6" /> | Split tool |
+| <Kbd keys="⇧ 6" /> | Secondary tool: Split |
+| <Kbd keys="7" /> | Mute tool |
+| <Kbd keys="⇧ 7" /> | Secondary tool: Mute |
+| <Kbd keys="Tab" /> | Hold the secondary tool |
+| Right-click with any tool but Select | Delete the note, point or warp marker under the pointer (Select keeps its menus) |
+| Drag a curve segment | Bend it: controller lanes, clip envelopes, the audio envelope and automation |
+| Double-click a curve segment | Straighten it |
 
 ## Devices
 
@@ -319,6 +345,22 @@ Windows and Linux read <Kbd keys="⌘" /> as **Ctrl** and <Kbd keys="⌥" /> as 
 | Right-click a macro | Map it to a parameter or the selector · clear its mappings |
 | Drag a device's header | Move it within its chain · onto another chain's row to move it there |
 | Click a device | Select it for ⌘C ⌘X ⌘V ⌘D and Delete |
+
+## Pattern
+
+<At id="none" />
+
+| Keys | Action |
+|---|---|
+| Click a step | Place or clear a hit |
+| Drag across steps | Paint hits on or off, like the first step |
+| ⇧-click a step | Accent it on or off |
+| ⇧-drag up or down on a step | Set its velocity |
+| ⇧-drag across steps | Brush one velocity over the lit steps |
+| ⌘ + wheel over a step | Nudge its velocity |
+| Hold a row header | Play the row's note |
+| Double-click a row header | Rename the row |
+| Click a row's resolution | Pick its step size, straight or triplet |
 
 ## Audio clip editor
 
