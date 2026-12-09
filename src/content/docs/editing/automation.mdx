@@ -3,7 +3,7 @@ title: Automation
 description: Drawing and recording automation lanes for volume, pan, tempo and any device parameter; overriding and re-enabling; editing points and ranges.
 sidebar:
   order: 4
-updated: "0.62.1"
+updated: "0.62.2"
 status: done
 sources:
   - src/managed/Nota.App/ArrangementView.Automation.cs
@@ -12,6 +12,7 @@ sources:
   - src/managed/Nota.App/ArrangementView.Controls.cs
   - src/native/nota.engine/modules/engine/src/core/TempoMap.h
   - src/managed/Nota.App/ArrangementView.TempoMapping.cs
+  - src/native/nota.engine/modules/engine/src/automation/EngineAutomation.cpp
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -21,7 +22,7 @@ import At from '@components/At.astro';
 
 Automation makes a value move over time — a filter opening up, a fade, a delay swelling into a
 drop. Track volume and pan can be automated, and so can every parameter of a built-in device,
-plug-in parameters and MIDI effects. On the master you automate its volume, pan, the devices
+plug-in parameters, MIDI effects and, on instrument tracks, MIDI controllers. On the master you automate its volume, pan, the devices
 on the master chain — and the song's **tempo**. Sends can't be automated: they have no lane.
 
 <Shot id="editing/automation-lanes" alt="Automation mode in the Arrangement: the Lead track's volume lane with a curve across the song" />
@@ -59,7 +60,8 @@ for **Copy**, **Cut**, **Paste** and **Delete automation**.
 <At id="ui:transport.record" /> There are no modes to set. Press **Record** and move a control: its lane records what you do.
 A control you move with the mouse stops writing when you let go; a hardware knob, fader, stick
 or trigger keeps writing its last value until the transport stops. Sends record the same way —
-move a send knob in a track header, the Mixer or the **Sends** card.
+move a send knob in a track header, the Mixer or the **Sends** card. MIDI controllers too — see
+[below](#midi-controllers).
 
 ## Taking over by hand
 
@@ -67,6 +69,31 @@ Automation always plays back. If you move an automated control **while not recor
 hand wins: that lane is overridden and stops pulling the knob back. The button next to the
 automation button lights up while anything is overridden — click it to hand every lane back to
 playback.
+
+## MIDI controllers
+
+<At id="ui:arrangement" /> On an instrument track the pill's list ends with **MIDI controllers**: **Sustain**,
+**Mod wheel**, **Pitch wheel**, **Channel pressure**, **Expression** and **Breath**, then
+**Other CC** with every other controller number in groups of 16. The lane sends that controller
+to the track's instrument — a built-in one or a plug-in — while the song plays, across all its
+clips. Use it for a filter sweep over a whole section (often CC 74), swells on the mod wheel or
+pedalling that shouldn't live inside each clip.
+
+- **Pedals** (Sustain and the other on/off controllers, CC 64–69) are drawn as two levels,
+  **Off** and **On**. The pitch wheel runs from full down to full up; every other controller
+  from 0 to 127.
+- **The lane wins over the clips.** Where the lane has points, the controller data inside the
+  clips — drawn in the [piano roll](../piano-roll/#controllers) or recorded — isn't played for
+  that controller; the piano roll's lane says **Track automation overrides this lane**. Delete
+  the lane's points and the clips' data plays again. Other controllers aren't affected.
+- **Recording.** Arm the track, add a lane for the controller, press **Record** and move it on
+  your keyboard: the lane writes it and keeps writing its last value until you stop. The take
+  leaves that controller out of the new clip; the others — the pedal, say — are recorded into
+  the clip as usual.
+
+The lane plays only while the song runs: when you stop, the instrument gets the usual reset.
+Audio tracks, the master and the controllers MIDI reserves for itself (data entry, NRPN/RPN,
+channel mode messages) have no such lane.
 
 ## Tempo
 
