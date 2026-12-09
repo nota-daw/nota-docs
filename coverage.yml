@@ -91,12 +91,12 @@ sections:
 
   editing:
     - page: editing/piano-roll
-      covers: [MIDI clip editor, draw/select/move notes, velocity, keys (arrows, ⇧ octave, ⌘A/⌘D), Pattern step grid (any MIDI clip, per-row step size, velocity in the steps), typing notes from the computer keyboard, several clips at once (clip strip, reference clips)]
-      sources: [src/managed/Nota.App/PianoRollView.cs, src/managed/Nota.Application/Editing/VelocityReset.cs, src/managed/Nota.App/PianoRollView.ClipStrip.cs, src/managed/Nota.Application/Editing/ClipSet.cs, src/managed/Nota.App/ClipEditorView.cs, src/managed/Nota.App/ClipEditorKit.cs, src/managed/Nota.App/Pattern/PatternView.cs, src/managed/Nota.App/Pattern/PatternLane.cs, src/managed/Nota.App/MainWindow.Input.cs]
+      covers: [MIDI clip editor, draw/select/move notes, velocity, keys (arrows, ⇧ octave, ⌘A/⌘D), Pattern step grid (any MIDI clip, per-row step size, velocity in the steps), typing notes from the computer keyboard, several clips at once (clip strip, reference clips), header row + side panel + status line, edit tools (Select/Draw/Paint/Line/Erase/Split/Mute, secondary tool, chord stamp, keep in scale), segment bend in lanes]
+      sources: [src/managed/Nota.App/PianoRollView.cs, src/managed/Nota.Application/Editing/VelocityReset.cs, src/managed/Nota.App/PianoRollView.ClipStrip.cs, src/managed/Nota.Application/Editing/ClipSet.cs, src/managed/Nota.App/ClipEditorView.cs, src/managed/Nota.App/ClipEditorKit.cs, src/managed/Nota.App/Pattern/PatternView.cs, src/managed/Nota.App/Pattern/PatternLane.cs, src/managed/Nota.App/MainWindow.Input.cs, src/managed/Nota.App/ClipToolPalette.cs, src/managed/Nota.App/ClipSidePanel.cs, src/managed/Nota.App/PianoRollView.Tools.cs, src/managed/Nota.App/PianoRollView.Tools.Strokes.cs]
       mockup: Nota Clip Editor.html
       status: done
     - page: editing/audio-clips
-      covers: [audio clip editor, warp & tempo detect, gain/fades (ADSR kit), clip props, loops fit project key/tempo on drop, one-shots not warped, export clip audio]
+      covers: [audio clip editor, warp & tempo detect, gain/fades (ADSR kit), clip props, loops fit project key/tempo on drop, one-shots not warped, export clip audio, edit tools (Draw/Line/Erase/Split)]
       sources: [src/managed/Nota.App/AudioClipEditorView.cs, src/managed/Nota.App/ClipPropsView.cs, src/managed/Nota.App/ClipAdsrKit.cs, src/managed/Nota.App/ClipAudioExport.cs, src/managed/Nota.App/WaveformView.cs, src/native/nota.engine/src/Warp.h, src/native/nota.engine/src/TempoDetect.h]
       status: done
     - page: editing/recording
