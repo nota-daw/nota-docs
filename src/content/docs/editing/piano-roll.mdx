@@ -1,6 +1,6 @@
 ---
 title: Piano roll
-description: Editing MIDI clips — drawing and moving notes, velocity, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
+description: Editing MIDI clips — the edit tools, drawing and moving notes, velocity, controllers, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
 updated: "0.62.2"
@@ -29,6 +29,15 @@ sources:
   - src/managed/Nota.Application/Midi/MidiTransforms.cs
   - src/managed/Nota.App/PianoRollView.Articulations.cs
   - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/ClipToolPalette.cs
+  - src/managed/Nota.App/ClipToolKeys.cs
+  - src/managed/Nota.App/ClipSidePanel.cs
+  - src/managed/Nota.App/PianoRollView.Tools.cs
+  - src/managed/Nota.App/PianoRollView.Tools.Strokes.cs
+  - src/managed/Nota.App/PianoRollView.Expression.Tools.cs
+  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
+  - src/managed/Nota.Application/Editing/EditTools/ToolOptions.cs
+  - src/managed/Nota.Application/Editing/SegmentBend.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -39,9 +48,49 @@ import At from '@components/At.astro';
 <At id="ui:arrangement" /> Double-click a MIDI clip — in the Arrangement or a Session slot — and it opens in the **Clip**
 tab of the panel at the bottom.
 
-<Shot id="start-here/clip-editor" alt="A MIDI clip in the clip editor: the clip settings in a strip along the top, the notes and velocity stems under it" />
+<Shot id="start-here/clip-editor" alt="A MIDI clip in the clip editor: one header row with the tool palette, the side panel on the left, the notes and velocity stems beside it" />
+
+## The editor
+
+<At id="ui:clip-editor" /> The clip editor has one header row, the notes, a side panel and a status line.
+
+The **header**, from left to right: the clip's name, **Notes | Envelopes**, the
+[tool palette](#edit-tools) with the picked tool's options beside it, the
+[snap grid](../../basics/transport/#the-snap-grid) chip, the [scale](#scale) chip, **Fit**,
+**Hear** ([hearing notes](#hearing-notes)) and the button that hides or shows the side panel.
+
+The **side panel** keeps everything else. A narrow rail of icons along its edge picks a section:
+
+- **Clip** — the **Clip | Track** switch ([Track mode](#track-mode)), **Start** and **Length**,
+  **Loop** with the loop length, and **Auto expand** ([Clip boundaries](#clip-boundaries)).
+  Drag a value up or down, or double-click it to type one: **Start** moves the clip in the
+  Arrangement, **Length** moves its end, and **Loop** repeats its notes, the length beside the
+  switch being one pass. A Session slot has no **Start** and always loops.
+- **Notes** — the selected note's pitch, start, length and velocity, or the count, pitch and
+  velocity range of several. Click a value to type an exact one; with several notes, a new pitch
+  or velocity applies to all of them, and the wheel over the velocity moves them one step (with
+  <Kbd>⇧</Kbd>, ten), keeping the differences between them. Then **Quantize** with its own step
+  (1/32 to 1/2, triplets too; 1/16 by default), which doesn't change with the zoom: it pulls the
+  notes onto that step as far as **Strength** says — 100 % is rigid, less keeps some of the feel
+  (double-click the bar for 80 %). The clip tools use the same step. **Transpose** — **−** and
+  **+** move the clip's notes a semitone at a time.
+- **Scale** — the same switch, key and mode as the header chip, **Fold**, **Remove out of scale**
+  and **Keep drawn notes in the scale** (see [Scale](#scale)).
+- **Display** — **Colour by articulation**.
+- **Generate** — the [generators and transforms](#generate).
+
+When the editor is tall, the sections stack one under another; when it is short — docked under
+the Arrangement — the panel shows the section you click and as many after it as fit. The panel
+never scrolls: a row that doesn't fit moves to **More…** at the section's foot. It sits on the
+left; [Settings ▸ Editing](../../preferences/editing/) ▸ **Side panel** puts it on the right.
+
+The **status line** under the notes says what the picked tool does where the pointer is, and on
+its right sums up the selection.
 
 ## Notes
+
+With the **Select** tool — the one the editor starts with — the mouse works like this (the
+[other tools](#edit-tools) draw, paint, erase, split and mute):
 
 | Do this | To |
 |---|---|
@@ -58,7 +107,7 @@ tab of the panel at the bottom.
 | <Kbd>⌥</Kbd>-drag a note's edge | Stretch the selection in time from that end: the starts and lengths scale, the far end stays put (<Kbd>⇧</Kbd> — off the grid) |
 | Click a note · <Kbd>⇧</Kbd>-click | Select it · add it to the selection |
 | Drag across empty grid | Select the notes in the rectangle |
-| <Kbd>Q</Kbd> | Move the selected notes' starts onto the [Quantize](#the-settings-strip) step, even with snapping off |
+| <Kbd>Q</Kbd> | Move the selected notes' starts onto the [Quantize](#the-editor) step, even with snapping off |
 | <Kbd>I</Kbd> · <Kbd>N</Kbd> | Split the selected notes at the playhead · join the selected notes into one (they must touch or overlap, in one clip, with the same pitch and velocity and no recorded expression) |
 | Right-click a note | **Split note here** (at the pointer), **Join selected notes**, **Mute notes** / **Unmute notes** |
 | <Kbd>⌘ A</Kbd> | Select all notes |
@@ -89,6 +138,51 @@ starts at 9 — and switches to time with the transport's position readout. A cl
 slot plays on its own loop clock, so its ruler counts from the slot's start and doesn't move
 the playhead.
 
+## Edit tools
+
+<At id="ui:clip-editor" /> The tool palette in the header picks what the mouse does on the notes and in the lanes under
+them. Its options sit beside it and are remembered after a restart.
+
+| Tool | Key | On the notes |
+|---|---|---|
+| **Select** | <Kbd>1</Kbd> | Select, move and resize, as in [Notes](#notes). Option: **Marquee** or **Lasso** — drag a rectangle, or draw a loop around the notes |
+| **Draw** | <Kbd>2</Kbd> | Click to place a note; keep the button down and drag right to set its length; drag an existing note to move it |
+| **Paint** | <Kbd>3</Kbd> | Drag to lay a note on every step; move up or down while painting to change the pitch |
+| **Line** | <Kbd>4</Kbd> | Drag a line: a note at each step from where you press to where you let go |
+| **Erase** | <Kbd>5</Kbd> | Click a note, or drag across notes, to delete them |
+| **Split** | <Kbd>6</Kbd> | Click a note to cut it in two; <Kbd>⇧</Kbd>-click cuts every note under the cut |
+| **Mute** | <Kbd>7</Kbd> | Click a note, or drag across notes, to mute them; do it again to unmute |
+
+The options:
+
+- **Draw** — **Length**: **Last used** (the length of the note you last touched) or a grid step;
+  **Velocity** (100 to start with); **Chord**: **Off**, or a chord — **Major**, **Minor**,
+  **Diminished**, **Augmented**, **Sus2**, **Sus4**, **Major 7**, **Minor 7**, **Dominant 7** —
+  placed whole with one click on its root. One undo removes the chord.
+- **Paint** — **Step** (1/16 to start with); the pattern: **Repeat** (one pitch), **Up**, **Down**
+  or **Random** (stepping through the scale when the scale is on); **Velocity**.
+- **Line** — the shape, **Line**, **Curve** or **Steps** (in the lanes; on the notes a line is a
+  line), and the **Step**.
+- **Erase** — what a drag wipes: **Notes**, the **Lane** points under it, or **Both**.
+- **Split** — **Cut at** the **Grid** or the **Pointer**; **Every note under the cut** makes a plain
+  click cut them all, as <Kbd>⇧</Kbd>-click does.
+
+**Draw**, **Line** and **Split** at **Grid** follow the grid (<Kbd>⌥</Kbd> ignores it); **Paint** lays its notes
+on its own **Step**. Every stroke is one undo step, and with **Hear** on the notes you place play.
+
+**Two tools at hand.** Next to the picked tool is a **secondary** tool, marked in the palette
+(**Draw** to start with). Right-click a tool in the palette, or press <Kbd>⇧</Kbd> with its number,
+to make it the secondary one. Hold <Kbd>Tab</Kbd> and the secondary tool works until you let go;
+<Kbd>Esc</Kbd> while holding goes back to the primary. A tap of <Kbd>Tab</Kbd> with no click still
+switches the detail panel's tabs.
+
+**Right-click deletes.** With any tool but **Select**, a right-click deletes the note or point
+under the pointer. **Select** keeps its menus — the note menu on a note, **Clear** in the lanes.
+
+The keys can be changed in [Settings ▸ Shortcuts](../../preferences/shortcuts/), under **Clip
+editor tools**. The tool you pick stays as you move between clips; after a restart the editor
+starts with **Select**.
+
 ## Clip boundaries
 
 <At id="ui:clip-editor" /> For a clip in the Arrangement, the ruler marks where the clip starts and ends. Drag either
@@ -97,18 +191,18 @@ boundary to make the clip longer or shorter right here — on the grid, or freel
 
 Scroll past either end of the clip to draw notes before or after it; zooming near an edge keeps
 the beat under the pointer in place. With **Auto expand** on in the
-[settings strip](#the-settings-strip), a note placed or stretched beyond the clip's start or end
+**Clip** section of the [side panel](#the-editor), a note placed or stretched beyond the clip's start or end
 grows the clip to hold it; adding the note and growing the clip undo together. With it off, the
 clip keeps its size.
 
 ## Hearing notes
 
-<At id="ui:clip-editor" /> With the **speaker** switch in the clip editor's header on (it is by default), a note plays on
+<At id="ui:clip-editor" /> With **Hear** in the clip editor's header on (it is by default, and shows tinted), a note plays on
 the track's instrument while you place it, click it or drag it, and plays again at each new
-pitch as you drag — so you can find a pitch by ear without starting playback. Turn the switch
+pitch as you drag — so you can find a pitch by ear without starting playback. Turn it
 off to edit in silence; Nota remembers it. Nothing plays this way while a take is recording.
 
-The keys on the left are a keyboard too, whatever the switch says:
+The keys on the left are a keyboard too, whatever **Hear** says:
 
 | Do this | To |
 |---|---|
@@ -138,6 +232,12 @@ selected notes' curves are the ones you edit, with their points marked.
 | Double-click | Add a point · on a point, delete it |
 | Right-click | **Clear** this lane's curve or **Clear All Expression** on the selected notes |
 
+The [edit tools](#edit-tools) work here too, inside each note's span: **Select** drags a box
+around points and moves the picked ones together, **Draw** draws freehand, **Line** draws a ramp
+in its shape (a **Curve** is written as points), **Paint** sets one value per step and **Erase**
+wipes the points it crosses — a curve left empty goes back to neutral. Over a stretch with no
+note the status line says so: expression is always drawn over a note.
+
 **Bend** is in semitones and scales itself to what is there (±2, 12, 24, 48 or 96); **Pres** and
 **Slide** run 0–100 %, slide resting in the middle. Every gesture is one undo step and plays back
 straight away. Drawn expression works on any note — no MPE controller needed — and plays on the synths
@@ -146,7 +246,9 @@ that take [MPE](../../control/midi/#pitch-wheel-aftertouch-and-mpe).
 ## Velocity
 
 <At id="ui:clip-editor" /> The lane under the notes shows each note's velocity as a stem. Drag a stem to set it; with
-several notes selected, they move together. <Kbd>⇧</Kbd> adds a note to the selection.
+several notes selected, they move together. <Kbd>⇧</Kbd> adds a note to the selection. With
+**Draw** or **Paint**, drag across the stems and each takes the value under the pointer; with
+**Line**, drag from one stem to another for a ramp between them.
 
 To put a note back to the default velocity (0.8, the one a first note gets), double-click its
 stem, or right-click it and choose **Reset velocity**. When the note is selected, the whole
@@ -197,7 +299,14 @@ is down wherever a block is.
 | Drag across the lane | Draw the curve over the stretch you drag; the rest of the curve stays as it was |
 | <Kbd>⌥</Kbd>-drag | Draw a straight line instead |
 | Drag a point | Move it in time and value |
-| Double-click | Add a point · on a point, delete it |
+| Drag the line between two points | Bend it up or down |
+| Double-click | Add a point · on a point, delete it · on a bent line, straighten it |
+
+Bending works with **Select** and **Draw**; a line between two equal values has nothing to
+bend. The clip's [envelopes](#envelopes), the audio clip's envelope and
+[automation](../automation/) bend the same way. With **Line** a drag draws a ramp in the shape
+you picked, with **Paint** one value per step, and **Erase** removes the points (or pedal
+blocks) it crosses.
 
 The pitch wheel snaps to its centre when you draw near it. Right-click the lane and choose
 **Clear** (it names the controller) to remove its data from the clip. Every gesture is one undo
@@ -231,10 +340,10 @@ together**, or the same command in the command palette, does it too.
 
 The notes of every open clip sit on the Arrangement's bars, each in its track's colour. The
 clip you double-clicked is the **active** clip: its notes are brightest, the header and the
-settings strip show it, **Envelopes** edits it, and new notes go into it. The other clips' notes
+side panel show it, **Envelopes** edits it, and new notes go into it. The other clips' notes
 are quieter but just as editable.
 
-- Select, move, transpose, quantize, delete or run a **Tool** across clips — each note stays
+- Select, move, transpose, quantize, delete or run a **Generate** tool across clips — each note stays
   in its own clip, and one undo reverts the whole edit.
 - Drag a note past the seam into the next open clip of its track and it moves into that
   clip. A gap between clips, or a clip that isn't open, stops it at the edge.
@@ -251,7 +360,7 @@ are quieter but just as editable.
 ## Track mode
 
 <At id="ui:clip-editor" /> To work on a whole part instead of picking clips, switch the editor to **Track** mode. The
-**Clip | Track** switch is at the top of the **Clip** section in the left column (arrangement
+**Clip | Track** switch is at the top of the **Clip** section in the side panel (arrangement
 clips only — a Session slot has no switch), and the command palette has **Toggle clip editor
 track mode**.
 
@@ -297,41 +406,31 @@ rows so every note in the clip is in view. On Windows and Linux use <Kbd>Ctrl</K
 Each clip remembers its own zoom and scroll; a clip you haven't opened yet starts at the
 standard row height, centred on its notes.
 
-## The settings strip
-
-<At id="ui:clip-editor" /> The clip's settings sit in one strip above the notes, so the notes get the full width. From
-left to right:
-
-- **Clip** — the **Clip | Track** switch (see [Track mode](#track-mode)), **Start** and
-  **Length**, **Loop** with the loop length, and — for an Arrangement clip — **Auto expand** (see
-  [Clip boundaries](#clip-boundaries)).
-- **Quantize** — its own step (1/32 to 1/2, triplets too; 1/16 by default), which doesn't
-  change with the zoom. **Quantize** pulls the notes onto it, as far as the **Strength** bar
-  next to it says — 100 % is rigid, less keeps some of the feel. Drag the bar, or double-click
-  it to go back to 80 %. The clip tools use the same step.
+## The snap grid
 
 Notes snap to the piano roll's [snap grid](../../basics/transport/#the-snap-grid): the chip
 in the clip editor's header shows the step (**Auto · 1/16**) and opens the grid menu, which
-also offers **Dotted divisions**. In **Auto** it follows the zoom, like the Arrangement's, but the two have separate settings (the
-audio clip editor shares the piano roll's).
-The arrows move the selection by that step.
-- **Transpose** — **−** and **+** move the clip's notes a semitone at a time; the value
-  between them shows how far you've moved them.
-- **Selection** — the selected note's pitch, start, length and velocity, or the pitch and
-  velocity range of several. Click a value to type an exact one; with several notes, a new pitch
-  or velocity applies to all of them. The wheel over the velocity readout moves the selected
-  notes one step (with <Kbd>⇧</Kbd>, ten), keeping the differences between them.
+also offers **Dotted divisions**. In **Auto** it follows the zoom, like the Arrangement's, but the
+two have separate settings (the audio clip editor shares the piano roll's). The arrows move the
+selection by that step.
 
 ## Scale
 
-<At id="ui:clip-editor" /> Turn **Scale** on in the toolbar and pick a root and a scale: the rows outside it are dimmed,
-so the notes that fit stand out. **Remove out of scale** deletes every note that doesn't fit.
-The setting stays as you move between clips. The [Nota Scale](../../devices/midi-effects/scale/)
+<At id="ui:clip-editor" /> Click the switch on the **Scale** chip in the header to turn the scale on, and the rest of the
+chip to pick a **Key** and a **Mode**. The rows of the scale's notes turn lighter than the
+others and the root's rows are the brightest; the keys name only the scale's notes and mark the
+root; a note outside the scale is hatched, keeping its track colour. **Remove out of scale**, in
+the **Scale** section of the side panel, deletes every note that doesn't fit. The setting stays
+as you move between clips.
+
+With **Keep drawn notes in the scale** on (in the same section; it waits while the scale is
+off), every note that **Draw**, **Paint** and **Line** place lands on the nearest scale note, so a
+run or a chord never adds a wrong note. Notes you move keep their pitch. The [Nota Scale](../../devices/midi-effects/scale/)
 MIDI effect uses the same scales to correct notes live.
 
 ## Fold
 
-**Fold**, next to **Scale** in the toolbar (<Kbd keys="⌥ ⇧ F" />), hides the rows you don't need:
+**Fold**, in the **Scale** section of the side panel (<Kbd keys="⌥ ⇧ F" />), hides the rows you don't need:
 
 - **With Scale on**, only the scale's notes keep a row — seven per octave in a major or minor
   scale. Every note of the clip keeps its row too, so folding never hides a note; one outside
@@ -351,11 +450,12 @@ no step to undo.
 
 <At id="ui:clip-editor" /> **Envelopes** (next to **Notes**) draws curves across the clip: **Velocity** scales the notes'
 velocity, **Volume** the instrument's output while the clip plays. Click to add a point, drag
-it, right-click it to delete it.
+it, right-click it to delete it. Drag the line between two points to bend it; double-click it to
+make it straight again.
 
-## Tools
+## Generate
 
-<At id="ui:clip-editor" /> **Tools** opens generators and transforms that write notes for you. Pick a tool, set its
+<At id="ui:clip-editor" /> **Generate**, the last section of the side panel, holds generators and transforms that write notes for you. Pick a tool, set its
 parameters, and **Apply** — **Add** puts the result on top of the clip's notes, **Replace**
 swaps them; **Reroll** tries another **Seed**, **Revert** goes back.
 
