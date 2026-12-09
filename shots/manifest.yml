@@ -86,6 +86,8 @@ shots:
   # ── Editing
   - { id: editing/piano-roll/midi-clip, source: design, file: "Nota Clip Editor.html", label: "MIDI clip" }
   - { id: editing/audio-clips/audio-clip, source: design, file: "Nota Clip Editor.html", label: "Audio clip" }
+  - { id: editing/pattern, source: app, scene: main, args: {view: "arrangement", select: "Drums", clip: "Drums", pattern: true, element: "DetailPanel", width: 1200, detailHeight: 260} }
+  - { id: editing/pattern-scale, source: app, scene: main, args: {view: "arrangement", select: "Bass", clip: "Bass", pattern: true, patternScale: "9:1", element: "DetailPanel", width: 1200, detailHeight: 300} }
   - { id: editing/multi-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Bass", clipIndex: 1, with: "Bass:0,Keys:2,Keys:3", element: "DetailPanel", width: 1200, detailHeight: 460} }
   - { id: editing/audio-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Texture", audio: true, element: "DetailPanel", width: 1200, detailHeight: 420} }
   - { id: editing/automation-lanes, source: app, scene: main, args: {view: "arrangement", automation: true, fit: true, element: "Timeline", height: 760} }
@@ -160,6 +162,7 @@ shots:
   # ── Instruments — app card (both themes) + every mockup screen
   - { id: devices/instruments/synth/card, source: app, scene: device, args: {instrument: 0, tab: "L"} }
   - { id: devices/instruments/sampler/card, source: app, scene: device, args: {instrument: 1} }
+  - { id: devices/instruments/sampler/slice, source: app, scene: device, args: {instrument: 1, samplerSlice: true} }
   - { id: devices/instruments/physical/card, source: app, scene: device, args: {instrument: 2} }
   - { id: devices/instruments/aurora/card, source: app, scene: device, args: {instrument: 5} }
   - { id: devices/instruments/volt/card, source: app, scene: device, args: {instrument: 6} }
@@ -229,9 +232,10 @@ shots:
   # ── Device tabs (app) — one entry per tab a device page shows; edit by hand
   - { id: devices/instruments/synth/env, source: app, scene: device, args: {instrument: 0, tab: "L>Env"} }
   - { id: devices/instruments/synth/filter, source: app, scene: device, args: {instrument: 0, tab: "L>Filter"} }
-  - { id: devices/instruments/sampler/pitch, source: app, scene: device, args: {instrument: 1, tab: "Pitch"} }
+  - { id: devices/instruments/sampler/pitch, source: app, scene: device, args: {instrument: 1, tab: "Pitch#2"} }
   - { id: devices/instruments/sampler/env, source: app, scene: device, args: {instrument: 1, tab: "Env"} }
   - { id: devices/instruments/sampler/filter, source: app, scene: device, args: {instrument: 1, tab: "Filter"} }
+  - { id: devices/instruments/sampler/mod, source: app, scene: device, args: {instrument: 1, tab: "Mod#2"} }
   - { id: devices/instruments/physical/resonator, source: app, scene: device, args: {instrument: 2, tab: "Resonator"} }
   - { id: devices/instruments/aurora/import, source: app, scene: device, args: {instrument: 5, preset: "aurora/Glacier Pad", wt1: voice} }
   - { id: devices/instruments/aurora/filter, source: app, scene: device, args: {instrument: 5, tab: "Filter"} }

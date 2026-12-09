@@ -216,7 +216,22 @@ public sealed class Scenes
             track = _engine.AddInstrumentTrack();
             int kind = shot.Int("instrument") ?? 0;
             _engine.SetTrackBuiltinInstrument(track, kind);
-            if (kind == 1) _engine.SetTrackSamplerSample(track, _demo.Sample("pad"), 60);
+            if (kind == 1)
+            {
+                _engine.SetTrackSamplerSample(track, _demo.Sample("pad"), 60);
+                if (shot.Bool("samplerSlice") && _engine.TryGetSamplerInfo(track, out var sampler) &&
+                    _engine.TryGetSampleInfo(sampler.SampleId, out var source))
+                {
+                    var program = SamplerSliceProgram.Default with
+                    {
+                        Enabled = true,
+                        Playback = SamplerPlayback.Sync,
+                        Bpm = 120,
+                        Cuts = Enumerable.Range(1, 8).Select(i => new SamplerCut(i * source.Frames / 9, i % 3 == 0)).ToArray(),
+                    };
+                    _engine.SetInstrumentStateUndoable(track, program.Encode());
+                }
+            }
             if (kind == 10) _engine.SetTrackGrainSample(track, _demo.Sample("pad"), 60);
             if (shot.Int("midi") is int midi) deviceIndex = _engine.AddMidiEffect(track, midi);
         }
@@ -493,6 +508,22 @@ public sealed class Scenes
                 Invoke(timeline, "SetSelection", together.ToArray().AsEnumerable());
             }
             Invoke(timeline, "OnClipDoubleClicked", _demo.Track(clipTrack), shot.Int("clipIndex") ?? 0, !shot.Bool("audio"));
+        }
+        // The clip's Pattern tab (the step sequencer, specs/123) instead of its piano roll.
+        if (shot.Bool("pattern"))
+        {
+            var patTl = mw.FindControl<ArrangementView>("Timeline")!;
+            if (shot.Str("clip") is string pt) Invoke(patTl, "Select", _demo.Track(pt), shot.Int("clipIndex") ?? 0, false, true);   // the tab steps the selected clip
+            Invoke(mw, "OnDetailPattern", null, new RoutedEventArgs());
+            Pump(20);
+            // A scale on the Pattern rows ("root:mode", e.g. "9:1" = A natural minor) folds the rest away.
+            if (shot.Str("patternScale") is string ps && mw.FindControl<ContentControl>("DetailBody")?.Content is { } pv)
+            {
+                var rm = ps.Split(':');
+                var scale = Activator.CreateInstance(Type.GetType("Nota.Presentation.Pattern.PatternScale, Nota.Presentation")!, int.Parse(rm[0]), int.Parse(rm[1]));
+                pv.GetType().GetMethod("SetScale", Private)!.Invoke(pv, new[] { scale });
+                Pump(20);
+            }
         }
         // Automation lanes on or off, as the transport's automation button sets them.
         if (mw.FindControl<ToggleButton>("AutomationToggle") is { } autoBtn)
