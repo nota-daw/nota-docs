@@ -312,6 +312,10 @@ The pitch wheel snaps to its centre when you draw near it. Right-click the lane 
 **Clear** (it names the controller) to remove its data from the clip. Every gesture is one undo
 step and plays back straight away.
 
+When the track has an [automation lane](../automation/#midi-controllers) with points for the
+same controller, the lane says **Track automation overrides this lane**: the track's lane is
+what plays, and the clip's data for that controller waits until the lane is emptied.
+
 ### More lanes
 
 To see several controllers at once, click **+ lane** under the entries of the left column: a
