@@ -12,6 +12,9 @@ sources:
   - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
   - src/managed/Nota.App/MainWindow.Scripts.cs
   - src/managed/Nota.Scripting/Runtime/Prelude.cs
+  - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
+  - src/managed/Nota.Scripting/Events/EventHub.cs
+  - src/managed/Nota.App/Scripting/ToolInspector.cs
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -79,6 +82,33 @@ A tool then shows up:
   and move a control. A note or button runs the tool with its defaults; a knob sets its first
   number parameter, and one movement is one undo step.
 - **For AI**: the MCP server and the Assistant can call it as `user_<name>`.
+
+## Listen for events
+
+`on(event, handler)` runs a function when something happens while you play:
+
+```js
+on("section", ({ name, entering }) => {
+  if (name === "Chorus") nota.set_track_volume({ trackId: 3, volume: entering ? 0.9 : 0.7 });
+});
+on("bar", ({ bar }) => log(bar));
+```
+
+The events are `transportStart`, `transportStop`, `bar`, `beat`, `section`, `tempo`, `macro`,
+`param`, `midiNote`, `midiCc`, `selection`, `clipLaunch` and `sceneLaunch`. A third argument
+filters them: `on("section", fn, { section: "Chorus" })` runs only for the chorus.
+
+What a listener changes is performance, like automation: it never becomes an undo step. When
+the transport stops, the values it moved go back to where they were before you pressed play
+(**Restore**). If you moved one of them by hand meanwhile, it goes back to your value. Pass
+`{ onStop: "keep" }` to leave them as the listener set them.
+
+A listener runs one event at a time and skips to the latest one if it falls behind. It may
+change the project but never delete anything. If it fails three times in a row it turns
+itself off and says so in the console; save the script to turn it on again. The inspector's
+**Listens to** shows each listener with its filter and what happens on stop, and the list
+tags the script **listens**. Listeners start as soon as the script is allowed and on, so a
+trusted project's listeners start when it opens.
 
 ## Let the AI change a tool
 

@@ -12,6 +12,9 @@ sources:
   - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
   - src/managed/Nota.App/MainWindow.Scripts.cs
   - src/managed/Nota.Scripting/Runtime/Prelude.cs
+  - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
+  - src/managed/Nota.Scripting/Events/EventHub.cs
+  - src/managed/Nota.App/Scripting/ToolInspector.cs
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -78,6 +81,33 @@ export default tool({
   инструментом и пошевелите контроллер. Нота или кнопка запускает инструмент со значениями по
   умолчанию; ручка задаёт его первый числовой параметр, и одно движение — один шаг отмены.
 - **Для AI**: MCP-сервер и Ассистент вызывают его как `user_<имя>`.
+
+## Слушайте события
+
+`on(event, handler)` запускает функцию, когда во время игры что-то происходит:
+
+```js
+on("section", ({ name, entering }) => {
+  if (name === "Chorus") nota.set_track_volume({ trackId: 3, volume: entering ? 0.9 : 0.7 });
+});
+on("bar", ({ bar }) => log(bar));
+```
+
+События: `transportStart`, `transportStop`, `bar`, `beat`, `section`, `tempo`, `macro`,
+`param`, `midiNote`, `midiCc`, `selection`, `clipLaunch` и `sceneLaunch`. Третий аргумент
+отбирает нужные: `on("section", fn, { section: "Chorus" })` срабатывает только на припеве.
+
+Всё, что меняет слушатель, — это исполнение, как автоматизация: в историю отмены оно не
+попадает. Когда транспорт останавливается, тронутые им значения возвращаются к тем, что были
+до нажатия Play (**Restore**). Если вы за это время сдвинули одно из них рукой, оно вернётся к
+вашему значению. С `{ onStop: "keep" }` значения остаются такими, какими их оставил слушатель.
+
+Слушатель обрабатывает события по одному, а если отстаёт — берёт только последнее. Он может
+менять проект, но ничего не удаляет. Три ошибки подряд — и он выключается, сообщив об этом в
+консоли; сохраните скрипт, чтобы включить его снова. В инспекторе раздел **Listens to**
+показывает каждого слушателя с фильтром и поведением при остановке, а в списке у скрипта
+появляется метка **listens**. Слушатели запускаются, как только скрипт разрешён и включён, —
+поэтому у доверенного проекта они начинают работать сразу при открытии.
 
 ## Пусть AI поправит инструмент
 
