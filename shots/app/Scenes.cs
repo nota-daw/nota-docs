@@ -160,6 +160,7 @@ public sealed class Scenes
             case "prefs": Prefs(shot); break;
             case "start": Start(shot); break;
             case "about": Simple(shot, new AboutWindow()); break;
+            case "patch": Patch(shot); break;
             case "whatsnew": WhatsNew(shot); break;
             case "export": Simple(shot, new ExportWindow(128, 32, 124)); break;
             case "connect": Connect(shot); break;
@@ -1173,6 +1174,44 @@ public sealed class Scenes
         winType.GetField("_closing", np)!.SetValue(win, true);
         win.Close();
         Pump(5);
+    }
+
+    /// <summary>The Patch editor (Nota specs/127 US5) on the "Alternate mute" tool patch: On bar
+    /// start → bar mod 2 → If = 1 → mute or unmute a demo track. `script: true` opens Show as
+    /// script; `select` picks a box by id.</summary>
+    private void Patch(Shot shot)
+    {
+        MainWindow(shot);
+        var svc = (Nota.Scripting.ScriptingService)App.Services!.GetService(typeof(Nota.Scripting.ScriptingService))!;
+        foreach (var old in svc.Items.Where(i => i.Name == "Alternate mute").ToList()) svc.Delete(old);
+        int track = _demo.Track(shot.Str("track") ?? "Keys");
+        var doc = new Nota.Scripting.Patches.PatchDocument("tool", "Alternate mute");
+        doc.Description = "Mutes a track on every other bar";
+        doc.AddBlock("event.bar", 12, 30, id: "bar");
+        doc.AddBlock("logic.math", 186, 196, new System.Text.Json.Nodes.JsonObject { ["op"] = "mod", ["b"] = 2 }, "odd");
+        doc.AddBlock("logic.if", 344, 30, new System.Text.Json.Nodes.JsonObject { ["op"] = "=", ["than"] = 1 }, "if");
+        doc.AddBlock("value.track", 186, 340, new System.Text.Json.Nodes.JsonObject { ["value"] = track }, "trk");
+        doc.AddBlock("op.set_track_mute", 524, 20, new System.Text.Json.Nodes.JsonObject { ["mute"] = true }, "on");
+        doc.AddBlock("op.set_track_mute", 524, 220, new System.Text.Json.Nodes.JsonObject { ["mute"] = false }, "off");
+        foreach (var (f, t) in new[] { ("bar.fired", "if.run"), ("bar.bar", "odd.a"), ("odd.out", "if.value"), ("if.yes", "on.run"), ("if.no", "off.run"), ("trk.out", "on.trackId"), ("trk.out", "off.trackId") })
+            doc.AddWire(Nota.Scripting.Patches.PatchWire.Parse(f, t)!);
+        var item = svc.Create("Alternate mute", doc.ToJson(), Nota.Scripting.Model.ScriptKind.ToolPatch);
+        var type = typeof(App).Assembly.GetTypes().First(t => t.Name == "PatchEditor");
+        Func<string, string, string, Task<bool>> ask = (_, _, _) => Task.FromResult(true);
+        var win = (Window)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { svc, item, ask }, null)!;
+        if (shot.Bool("script")) type.GetMethod("ToggleScript", Private)!.Invoke(win, null);
+        Scale2(win);
+        win.Show();
+        Pump(20);
+        if (shot.Str("select") is string sel)
+        {
+            var board = type.GetField("_board", Private)!.GetValue(win)!;
+            board.GetType().GetMethod("Select")!.Invoke(board, new object?[] { sel });
+            Pump(5);
+        }
+        Save(win, shot.Id);
+        win.Close();
+        svc.Delete(item);
     }
 
     private void Simple(Shot shot, Window win)

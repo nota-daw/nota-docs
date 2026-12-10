@@ -4,7 +4,7 @@ description: "Пишите короткие скрипты на JavaScript, ко
 sidebar:
   order: 4
 since: "0.62.2"
-updated: "0.62.2"
+updated: "0.62.3"
 status: draft
 sources:
   - src/managed/Nota.App/Scripting/ScriptsPanel.cs
@@ -15,10 +15,15 @@ sources:
   - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
   - src/managed/Nota.Scripting/Events/EventHub.cs
   - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/PatchEditor.cs
+  - src/managed/Nota.App/Scripting/PatchBoard.cs
+  - src/managed/Nota.App/Scripting/PatchBox.cs
+  - src/managed/Nota.Scripting/Patches/ToolBlocks.cs
 ---
 
 import Kbd from '@components/Kbd.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
 
 Скрипт — это несколько строк на JavaScript, которые что-то делают в проекте: меняют темп,
 переименовывают дорожки, сдвигают ноты. Он вызывает собственные операции Nota — те же, что
@@ -108,6 +113,35 @@ on("bar", ({ bar }) => log(bar));
 показывает каждого слушателя с фильтром и поведением при остановке, а в списке у скрипта
 появляется метка **listens**. Слушатели запускаются, как только скрипт разрешён и включён, —
 поэтому у доверенного проекта они начинают работать сразу при открытии.
+
+## Нарисуйте инструмент патчем
+
+Если писать код не хочется, инструмент можно нарисовать. **New tool patch** внизу списка
+Scripts создаёт патч и открывает **Patch editor**.
+
+<Shot id="ai/tool-patch" alt="Patch editor: слева список блоков, на поле On bar start передаёт номер такта в Math (bar mod 2) и If, а его выходы Yes и No запускают два блока Set track mute для дорожки Keys" />
+
+<Steps>
+
+1. Выберите блок в списке слева: щелчок ставит его в центр поля, а перетаскиванием можно
+   положить его куда нужно. **Events** запускают работу (**On run** делает патч инструментом,
+   **On bar start**, **On note in** и другие заставляют его слушать события), **Operations** —
+   всё, что умеет Nota, **Your tools** — ваши инструменты, а в **Logic and values** лежат If,
+   For each, Repeat, Math, Compare и простые значения.
+2. Тяните от выхода справа у одного блока ко входу слева у другого. Квадраты — это события, их
+   провода пунктирные: они говорят, *когда* блок сработает. Ромбы — значения, провода у них
+   сплошные. Провод, который не сможет работать, краснеет и объясняет почему.
+3. Вход без провода показывает значение прямо на блоке: введите его, выберите или
+   переключите.
+
+</Steps>
+
+Блок с проблемой — не хватает значения, получилась петля — обведён красным; наведите на него,
+чтобы прочитать причину. Каждое изменение — один шаг **Undo**, и сохраняется оно сразу.
+**Show as script** показывает JavaScript, в который превращается патч (только для чтения), —
+хороший способ освоить API скриптов. Если запуск упал, обводится блок, на котором он
+остановился. В панели Scripts патч виден как этот скрипт, а кнопка **Open patch** открывает
+его для правки. Ассистент тоже умеет набросать патч; разрешаете его так же, как скрипт.
 
 ## Пусть AI поправит инструмент
 

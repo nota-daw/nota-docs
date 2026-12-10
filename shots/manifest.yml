@@ -16,6 +16,7 @@
 #   scene: mixer (args: group "Name:Track,Track", fold, compact, select, width, height,
 #                 cue "Track,Track" = a pretend 4-output device with Cue on 3/4 and these tracks in Cue,
 #                 mute (a demo track), cueMissing (the Cue pair gone: the device shrinks to 2 outputs))
+#   scene: patch (args: select (a box id), script (true: Show as script), track (demo track, default Keys))
 #   scene: prefs (args: id = Settings page id — Audio, Outputs, Inputs, MIDI, Gamepads, Remote, MCP, Plug-ins, Downloads, Appearance, Language, Editing, Library, Shortcuts, Updates, height, cue as mixer)
 #   scene: assistant (args: query, select (demo track), showme (start a Show me of the reply), section
 #                     (part of the section id whose Show me to start), crop)
@@ -58,6 +59,7 @@ shots:
   - { id: basics/command-palette, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "тёплый пэд", crop: true} }
   - { id: basics/command-palette-replace, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "reverb for vocals", mods: "alt", crop: true} }
   - { id: basics/assistant, source: app, scene: assistant, args: {query: "how do I record several takes"} }
+  - { id: ai/tool-patch, source: app, scene: patch, args: {select: "if"} }
   - { id: basics/assistant-show-me, source: app, scene: assistant, args: {query: "how do I add an effect to my track", select: "Keys", showme: true, section: "first-track"} }
   - { id: basics/history-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 7, height: 640} }
   - { id: start-here/clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Lead", element: "DetailPanel", width: 1200, detailHeight: 420} }

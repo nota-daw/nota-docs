@@ -4,7 +4,7 @@ description: "Write small JavaScript scripts that drive Nota through the same op
 sidebar:
   order: 4
 since: "0.62.2"
-updated: "0.62.2"
+updated: "0.62.3"
 status: draft
 sources:
   - src/managed/Nota.App/Scripting/ScriptsPanel.cs
@@ -15,10 +15,15 @@ sources:
   - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
   - src/managed/Nota.Scripting/Events/EventHub.cs
   - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/PatchEditor.cs
+  - src/managed/Nota.App/Scripting/PatchBoard.cs
+  - src/managed/Nota.App/Scripting/PatchBox.cs
+  - src/managed/Nota.Scripting/Patches/ToolBlocks.cs
 ---
 
 import Kbd from '@components/Kbd.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
 
 A script is a few lines of JavaScript that do something in your project: set the tempo, rename
 tracks, nudge notes. It calls Nota's own operations — the same ones an AI client gets over
@@ -109,6 +114,33 @@ itself off and says so in the console; save the script to turn it on again. The 
 **Listens to** shows each listener with its filter and what happens on stop, and the list
 tags the script **listens**. Listeners start as soon as the script is allowed and on, so a
 trusted project's listeners start when it opens.
+
+## Draw a tool as a patch
+
+If you'd rather not write code, draw the tool instead. **New tool patch** at the foot of the
+Scripts list makes one and opens the **Patch editor**.
+
+<Shot id="ai/tool-patch" alt="The Patch editor: the box browser on the left, and on the board On bar start feeds Math (bar mod 2) and If, whose Yes and No outputs run two Set track mute boxes for the Keys track" />
+
+<Steps>
+
+1. Pick a box in the browser on the left: click it to put it in the middle of the board, or drag
+   it to where you want it. **Events** start things (**On run** makes the patch a tool;
+   **On bar start**, **On note in** and the others make it listen), **Operations** are
+   everything Nota can do, **Your tools** are your own, and **Logic and values** hold If,
+   For each, Repeat, Math, Compare and plain values.
+2. Drag from an output on the right of a box to an input on the left of another. Squares are
+   events and their wires are dashed: they say *when* a box runs. Diamonds are values, with
+   solid wires. A wire that can't work turns red and says why.
+3. An input you don't wire shows its value on the box: type it, pick it or flip the switch.
+
+</Steps>
+
+A box with a problem — a missing value, a loop — is outlined in red; point at it to read why.
+Every change is one **Undo** step and is saved at once. **Show as script** prints the
+JavaScript the patch runs as, read-only, which is a good way to learn the script API. If a run
+fails, the box it stopped at is outlined. In the Scripts panel a patch shows as that script,
+with **Open patch** to edit it. The Assistant can draft a patch too; you allow it the same way.
 
 ## Let the AI change a tool
 
