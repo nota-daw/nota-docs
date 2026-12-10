@@ -9,6 +9,7 @@ status: draft
 sources:
   - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
   - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.App/Scripting/CodeEditor.Completion.cs
   - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
   - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
   - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
@@ -33,18 +34,25 @@ When the effect is not running, the card says why on one line, and the sound pas
 - **No script yet** — nothing has been applied; **Edit** to write one.
 - **Has not run on this computer** — the script came with a project from another Nota. Press
   **Allow** to run it.
-- **Missing from the project** — the project refers to a script it does not contain.
+- **Missing from the project** — the project refers to a script it does not contain, and
+  this Nota has never applied it either. Every script you apply is also kept in your library,
+  so a device copied from another of your projects finds its script there.
 - **Turned off** — the script made a value that is not a number, ran out of time, or made
   the engine miss a block; the line says where in the song. Other devices kept playing. Fix
   the script, or press **Turn on** to start it again.
 
-**Edit** in the card's header opens the script.
+**Edit** in the card's header, or **Edit script** in its right-click menu, opens the script.
+A script from another Nota is also counted by the trust bar in the **Scripts** panel, whose
+**Allow all** allows the project's scripts and custom devices together.
 
 ## Edit the script
 
 The editor window belongs to one device; its title names the track and the device. The
 script is checked as you type: an error is marked on its line and explained under the
-editor. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac) swaps
+editor. After two letters of a name, a list offers what fits — the library's functions with
+their arguments, this script's parameters, `sr`, `bpm` and the other values every script can
+read; <Kbd>Tab</Kbd> or <Kbd>Enter</Kbd> takes one, <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> opens
+the list at any point. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac) swaps
 the new version in — while playing, with a 10 ms cross-fade, so it does not click. Each apply
 is one undo step; **Undo** brings back the previous script. Knobs that keep their name keep
 their value.
@@ -90,4 +98,5 @@ by zero gives 0 instead of an error.
 The Assistant can list the library, read a custom device's script and its knob values, check
 a script and leave a new version as a **draft**. A draft does not run: the editor shows it in
 a bar above the text with **Show in the editor** and **Discard**, and it runs only once you
-apply it.
+apply it. While an editor window is in front, "this" or "the device" in your request means
+that device.
