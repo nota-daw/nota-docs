@@ -1,0 +1,97 @@
+---
+title: "Scripts and your own tools"
+description: "Write small JavaScript scripts that drive Nota through the same operations the MCP server offers, and turn them into your own tools with parameters, keys and MIDI."
+sidebar:
+  order: 4
+since: "0.62.2"
+updated: "0.62.2"
+status: draft
+sources:
+  - src/managed/Nota.App/Scripting/ScriptsPanel.cs
+  - src/managed/Nota.App/Scripting/UserToolForm.cs
+  - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
+  - src/managed/Nota.App/MainWindow.Scripts.cs
+  - src/managed/Nota.Scripting/Runtime/Prelude.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A script is a few lines of JavaScript that do something in your project: set the tempo, rename
+tracks, nudge notes. It calls Nota's own operations — the same ones an AI client gets over
+[MCP](/ai/mcp/) — and a whole run is **one undo step**.
+
+## Open the Scripts panel
+
+Click the **Scripts** key in the title bar, choose **View → Scripts**, or run **Show scripts**
+from the command palette. The panel opens on the right, above the [Assistant](/ai/mcp/); with
+both open they share the height — drag the line between them, double-click it to reset.
+
+At the top, the picker lists your library's scripts and the project's, with a search and
+**New script**. Under the editor sits the folding **Tool** section and the **Console**.
+
+## Write and run a script
+
+<Steps>
+1. Click **+** in the panel's header (or **New script** in the picker).
+2. Write your code. `nota.<operation>({...})` calls an operation; `nota.list()` names them all
+   and `nota.describe(name)` shows one. `log(...)` and `warn(...)` print to the console.
+3. Press **Run** or <Kbd>Ctrl Enter</Kbd>. <Kbd>Ctrl S</Kbd> saves.
+</Steps>
+
+```js
+const t = nota.get_transport();
+nota.set_tempo({ bpm: t.bpm * 2 });
+log("Tempo is", t.bpm * 2);
+```
+
+If a run fails — an error, a limit, or **Stop** — everything it changed is put back and the
+editor marks the line. Scripts run in a sandbox: no files, network or timers, and limits of
+2 s, 10 million statements and 64 MB.
+
+## Make it your own tool
+
+End a script with `export default tool({...})` and it becomes a tool:
+
+```js
+export default tool({
+  name: "Swing it",
+  description: "Push the off-beats later",
+  can: "change",
+  params: { amount: percent(20), keepDownbeats: yesNo(true), where: track() },
+  run({ amount, keepDownbeats, where }) { /* ... */ },
+});
+```
+
+`can` is `read`, `change` or `destroy` and caps what the tool may call; a deleting call asks
+first. Parameters are made with helpers such as `number(min, max, default, unit)`,
+`percent(default)`, `ms(min, max, default)`, `yesNo(default)`, `choice(...)`, `text()` and
+`track()`.
+
+A tool then shows up:
+
+- **In the command palette**, under **Your tools**. A tool with parameters opens a form under
+  the list — value bars, switches, choices and a track list (**Selected track** by default).
+  <Kbd>Enter</Kbd> runs it, <Kbd>Esc</Kbd> goes back.
+- **In Settings → Shortcuts → Your tools**, where you can give it a key. The key follows the
+  tool through a rename.
+- **For MIDI**: turn on MIDI Learn, click the Scripts panel's **Run** button with the tool open,
+  and move a control. A note or button runs the tool with its defaults; a knob sets its first
+  number parameter, and one movement is one undo step.
+- **For AI**: the MCP server and the Assistant can call it as `user_<name>`.
+
+## Let the AI change a tool
+
+The Assistant knows which script is open, so you can say "fix this" or "add a parameter".
+What it proposes is a **draft**: the editor shows it as a diff, added lines and removed lines
+marked, with **Allow** and **Discard**. Your allowed version keeps working until you allow the
+draft.
+
+## Scripts in a project
+
+A script can be embedded in a project. A project that carries code from outside this Nota
+says so in a bar at the top of the panel, and that code stays off until you allow it. **Review**
+lists each script with its text — or, if you allowed an earlier version here, what changed
+since — and lets you **Allow** one, **Allow all** or **Keep off**.
+
+<Aside>A script you change outside Nota is turned off again until you allow it.</Aside>
