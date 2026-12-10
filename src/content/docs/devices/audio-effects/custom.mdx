@@ -1,0 +1,93 @@
+---
+title: "Custom audio effect"
+description: "An audio effect you write yourself: a short DSP script with knobs, checked as you type and run inside the engine like a built-in effect."
+sidebar:
+  order: 27
+since: "0.62.3"
+updated: "0.62.3"
+status: draft
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+
+The **Custom audio effect** is an effect you write. Its sound comes from a short script — a
+small part of JavaScript — that Nota checks, compiles and runs inside the audio engine, so it
+plays, automates and exports like any built-in effect.
+
+Find it in the browser under **Audio effects › Custom**, or type "custom" in the command
+palette. A new one starts as a plain **Gain** knob that passes the sound through.
+
+## The card
+
+Each parameter the script declares is a knob on the card, with its value and unit under it.
+The knobs automate, take MIDI Learn and are saved with the project like any other device's.
+
+When the effect is not running, the card says why on one line, and the sound passes through:
+
+- **No script yet** — nothing has been applied; **Edit** to write one.
+- **Has not run on this computer** — the script came with a project from another Nota. Press
+  **Allow** to run it.
+- **Missing from the project** — the project refers to a script it does not contain.
+- **Turned off** — the script made a value that is not a number, ran out of time, or made
+  the engine miss a block; the line says where in the song. Other devices kept playing. Fix
+  the script, or press **Turn on** to start it again.
+
+**Edit** in the card's header opens the script.
+
+## Edit the script
+
+The editor window belongs to one device; its title names the track and the device. The
+script is checked as you type: an error is marked on its line and explained under the
+editor. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac) swaps
+the new version in — while playing, with a 10 ms cross-fade, so it does not click. Each apply
+is one undo step; **Undo** brings back the previous script. Knobs that keep their name keep
+their value.
+
+The header shows **Applied** or **Not applied yet**; text you have not applied is kept until
+you apply it, even if you close the window.
+
+A script looks like this:
+
+```js
+export default device({
+  kind: "audio",
+  name: "Tremolo",
+  params: {
+    rate: hz(4, 0.1, 20),
+    depth: percent(50),
+  },
+  process(l, r) {
+    const g = 1 - depth * (0.5 + 0.5 * lfo(rate));
+    return [l * g, r * g];
+  },
+});
+```
+
+- **`params`** become the knobs: `db`, `hz`, `ms`, `percent` (reads 0–1), `cents`,
+  `choice([...])`, `toggle()`, each with a default and, where it has one, a range.
+  `.describe("…")` adds a tooltip. `smooth(p)` gives a click-free value.
+- **`process(l, r)`** runs for every sample and returns the new left and right.
+- Top-level `let` keeps a value from one sample to the next; `buffer(seconds)` makes a delay
+  line you `write` and `read`.
+- The library: maths and conversions (`dbToGain`, `midiToHz`…), smoothing, filters
+  (`lowpass`, `highpass`, `bandpass`, `svf`, `ladder`, `biquad`, `allpass`), oscillators and
+  `lfo`, noise, an envelope follower, sample and hold. Constants: `sr`, `pi`, `tau`, `bpm`,
+  `beat`, `playing`.
+
+Some things are refused when checked, because they cannot run safely on the audio thread:
+creating objects or lists while running, loops without a fixed bound (a `for` up to 256
+steps is fine), recursion, `try` and `throw`, and any name the library does not have. Dividing
+by zero gives 0 instead of an error.
+
+## With the Assistant
+
+The Assistant can list the library, read a custom device's script and its knob values, check
+a script and leave a new version as a **draft**. A draft does not run: the editor shows it in
+a bar above the text with **Show in the editor** and **Discard**, and it runs only once you
+apply it.
