@@ -41,13 +41,17 @@ When the effect is not running, the card says why on one line, and the sound pas
   the engine miss a block; the line says where in the song. Other devices kept playing. Fix
   the script, or press **Turn on** to start it again.
 
-**Edit** in the card's header, or **Edit script** in its right-click menu, opens the script.
+**Edit** in the card's header, **Edit script** in its right-click menu, or **Edit custom device
+script** in the command palette (for the selected device, or the track's first) opens the
+script.
 A script from another Nota is also counted by the trust bar in the **Scripts** panel, whose
 **Allow all** allows the project's scripts and custom devices together.
 
 ## Edit the script
 
 The editor window belongs to one device; its title names the track and the device. The
+**CPU** chip in its header shows how much of each audio block the script takes while it plays:
+it turns amber past half and red near the whole block, where the audio would drop out. The
 script is checked as you type: an error is marked on its line and explained under the
 editor. After two letters of a name, a list offers what fits — the library's functions with
 their arguments, this script's parameters, `sr`, `bpm` and the other values every script can
