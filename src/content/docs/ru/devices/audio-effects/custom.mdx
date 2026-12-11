@@ -16,6 +16,12 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Экспериментальная функция">
+Custom audio effect входит в Scripting, который по умолчанию выключен. Включите его в
+[Settings ▸ Experimental](../../../preferences/experimental/) и перезапустите Nota.
+</Aside>
 
 **Custom audio effect** — эффект, который вы пишете сами. Его звук задаёт короткий скрипт на
 подмножестве JavaScript: Nota проверяет его, компилирует и исполняет прямо в аудиодвижке,

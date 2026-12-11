@@ -290,6 +290,7 @@ sections:
     - {page: preferences/shortcuts,  sources: [src/managed/Nota.App/PreferencesWindow.cs, src/managed/Nota.App/PreferencesWindow.Shortcuts.cs, src/managed/Nota.Application/Input/KeyActionCatalog.cs, src/managed/Nota.Application/Input/KeyBindings.cs], covers: [change any keyboard shortcut, second key, conflicts with Replace / Cancel, reuse in another view, system-reserved keys, edited mark and reset, Edited only, Reset all, filter by key, Needs a decision], status: done}
     - {page: preferences/connections, sources: [src/managed/Nota.App/PreferencesWindow.Connections.cs, src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs, src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs, src/managed/Nota.Infrastructure/Secrets/SecretStore.cs], covers: [connect GitHub with a device code, remembered in the OS password store, Disconnect, unavailable without a client id], status: draft}
     - {page: preferences/updates,    sources: [src/managed/Nota.App/PreferencesWindow.Updates.cs, src/managed/Nota.App/AppUpdates.cs, src/managed/Nota.App/MainWindow.Updates.cs], covers: [automatic update checks, Check now, Check for updates menu, status bar notice], status: done}
+    - {page: preferences/experimental, sources: [src/managed/Nota.App/PreferencesWindow.Experimental.cs, src/managed/Nota.Application/Features/FeatureFlags.cs], covers: [experimental features, feature flags, Scripting switch, applies at next start], status: done}
     # mockup for all: Nota Settings.html
 
   reference:

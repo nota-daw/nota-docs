@@ -25,6 +25,11 @@ import Kbd from '@components/Kbd.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Shot from '@components/Shot.astro';
 
+<Aside type="caution" title="Экспериментальная функция">
+Scripting по умолчанию выключен. Включите его в [Settings ▸ Experimental](../../preferences/experimental/)
+и перезапустите Nota.
+</Aside>
+
 Скрипт — это несколько строк на JavaScript, которые что-то делают в проекте: меняют темп,
 переименовывают дорожки, сдвигают ноты. Он вызывает собственные операции Nota — те же, что
 получает AI-клиент через [MCP](/ru/ai/mcp/), — и весь запуск отменяется **одним шагом**.
