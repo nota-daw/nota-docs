@@ -1,0 +1,165 @@
+---
+title: "Scripts et vos propres outils"
+description: "Écrivez de petits scripts JavaScript qui pilotent Nota via les mêmes opérations que propose le serveur MCP, et transformez-les en vos propres outils avec paramètres, touches et MIDI."
+sidebar:
+  order: 4
+since: "0.62.2"
+updated: "0.62.3"
+status: draft
+sources:
+  - src/managed/Nota.App/Scripting/ScriptsPanel.cs
+  - src/managed/Nota.App/Scripting/UserToolForm.cs
+  - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
+  - src/managed/Nota.App/MainWindow.Scripts.cs
+  - src/managed/Nota.Scripting/Runtime/Prelude.cs
+  - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
+  - src/managed/Nota.Scripting/Events/EventHub.cs
+  - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/PatchEditor.cs
+  - src/managed/Nota.App/Scripting/PatchBoard.cs
+  - src/managed/Nota.App/Scripting/PatchBox.cs
+  - src/managed/Nota.Scripting/Patches/ToolBlocks.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+
+Un script est quelques lignes de JavaScript qui font quelque chose dans votre projet : régler le tempo,
+renommer des pistes, décaler des notes. Il appelle les opérations de Nota lui-même — les mêmes qu’un client
+IA reçoit via [MCP](../mcp/) — et une exécution entière est **une seule étape d’annulation**.
+
+## Ouvrir le panneau Scripts
+
+Cliquez sur la touche **Scripts** dans la barre de titre, choisissez **Affichage → Scripts**, ou lancez
+**Afficher les scripts** depuis la palette de commandes. Le panneau s’ouvre à droite, au-dessus de
+l’[Assistant](../../basics/assistant/) ; quand les deux sont ouverts, ils partagent la hauteur — faites glisser la ligne
+entre eux, double-cliquez dessus pour la réinitialiser.
+
+En haut, le sélecteur liste les scripts de votre bibliothèque et ceux du projet, avec une recherche et
+**Nouveau script**. Sous l’éditeur se trouvent la section **Outil** pliante et la **Console**.
+
+## Écrire et exécuter un script
+
+<Steps>
+1. Cliquez sur **+** dans l’en-tête du panneau (ou **Nouveau script** dans le sélecteur).
+2. Écrivez votre code. `nota.<operation>({...})` appelle une opération ; `nota.list()` les nomme toutes
+   et `nota.describe(name)` en montre une. `log(...)` et `warn(...)` impriment dans la console.
+3. Appuyez sur **Exécuter** ou <Kbd>Ctrl Enter</Kbd>. <Kbd>Ctrl S</Kbd> enregistre.
+</Steps>
+
+```js
+const t = nota.get_transport();
+nota.set_tempo({ bpm: t.bpm * 2 });
+log("Tempo is", t.bpm * 2);
+```
+
+Si une exécution échoue — une erreur, une limite, ou **Arrêter** — tout ce qu’elle a changé est remis
+en place et l’éditeur marque la ligne. Les scripts tournent dans un bac à sable : pas de fichiers, de
+réseau ni de minuteries, et des limites de 2 s, 10 millions d’instructions et 64 Mo.
+
+## En faire votre propre outil
+
+Terminez un script avec `export default tool({...})` et il devient un outil :
+
+```js
+export default tool({
+  name: "Swing it",
+  description: "Push the off-beats later",
+  can: "change",
+  params: { amount: percent(20), keepDownbeats: yesNo(true), where: track() },
+  run({ amount, keepDownbeats, where }) { /* ... */ },
+});
+```
+
+`can` vaut `read`, `change` ou `destroy` et plafonne ce que l’outil peut appeler ; un appel de
+suppression demande d’abord. Les paramètres se font avec des aides comme `number(min, max, default, unit)`,
+`percent(default)`, `ms(min, max, default)`, `yesNo(default)`, `choice(...)`, `text()` et
+`track()`.
+
+Un outil apparaît alors :
+
+- **Dans la palette de commandes**, sous **Vos outils**. Un outil avec paramètres ouvre un formulaire
+  sous la liste — barres de valeur, interrupteurs, choix et une liste de pistes (**Piste sélectionnée**
+  par défaut). <Kbd>Enter</Kbd> l’exécute, <Kbd>Esc</Kbd> revient.
+- **Dans Réglages → Raccourcis → Vos outils**, où vous pouvez lui donner une touche. La touche suit
+  l’outil à travers un renommage.
+- **Pour MIDI :** activez l’apprentissage MIDI, cliquez sur le bouton **Exécuter** du panneau Scripts
+  avec l’outil ouvert, et bougez une commande. Une note ou un bouton exécute l’outil avec ses valeurs
+  par défaut ; un potentiomètre règle son premier paramètre numérique, et un mouvement est une seule
+  étape d’annulation.
+- **Pour l’IA :** le serveur MCP et l’Assistant peuvent l’appeler comme `user_<name>`.
+
+## Écouter les événements
+
+`on(event, handler)` exécute une fonction quand quelque chose arrive pendant que vous jouez :
+
+```js
+on("section", ({ name, entering }) => {
+  if (name === "Chorus") nota.set_track_volume({ trackId: 3, volume: entering ? 0.9 : 0.7 });
+});
+on("bar", ({ bar }) => log(bar));
+```
+
+Les événements sont `transportStart`, `transportStop`, `bar`, `beat`, `section`, `tempo`, `macro`,
+`param`, `midiNote`, `midiCc`, `selection`, `clipLaunch` et `sceneLaunch`. Un troisième argument
+les filtre : `on("section", fn, { section: "Chorus" })` ne tourne que pour le refrain.
+
+Ce qu’un listener change est de la performance, comme l’automation : cela ne devient jamais une étape
+d’annulation. Quand le transport s’arrête, les valeurs qu’il a modifiées reviennent là où elles étaient avant
+que vous appuyiez sur lecture (**Restaurer**). Si vous en avez modifié une à la main entre-temps, elle
+reprend votre valeur. Passez `{ onStop: "keep" }` pour les laisser comme le listener les a réglées.
+
+Un listener exécute un événement à la fois et saute au plus récent s’il prend du retard. Il peut
+changer le projet mais jamais rien supprimer. S’il échoue trois fois de suite il se désactive tout
+seul et le dit dans la console ; enregistrez le script pour le réactiver. L’inspecteur **Écoute**
+montre chaque listener avec son filtre et ce qui se passe à l’arrêt, et la liste étiquette le script
+**écoute**. Les listeners démarrent dès que le script est autorisé et activé, donc les listeners d’un
+projet de confiance démarrent à son ouverture.
+
+## Dessiner un outil sous forme de patch
+
+Si vous préférez ne pas écrire de code, dessinez l’outil. **Nouveau patch d’outil** au pied de la
+liste Scripts en fait un et ouvre l’**éditeur de Patch**.
+
+<Shot id="ai/tool-patch" alt="L’éditeur de Patch : le navigateur de boîtes à gauche, et sur le plan On bar start nourrit Math (bar mod 2) et If, dont les sorties Yes et No exécutent deux boîtes Set track mute pour la piste Keys" />
+
+<Steps>
+
+1. Choisissez une boîte dans le navigateur à gauche : cliquez pour la mettre au milieu du plan, ou
+   faites-la glisser où vous voulez. **Events** démarrent les choses (**On run** fait du patch un
+   outil ; **On bar start**, **On note in** et les autres le font écouter), **Operations** sont
+   tout ce que Nota peut faire, **Vos outils** sont les vôtres, et **Logic and values** contiennent
+   If, For each, Repeat, Math, Compare et des valeurs simples.
+2. Faites glisser d’une sortie à droite d’une boîte vers une entrée à gauche d’une autre. Les carrés
+   sont des événements et leurs fils sont pointillés : ils disent *quand* une boîte tourne. Les
+   losanges sont des valeurs, avec des fils pleins. Un fil qui ne peut pas marcher devient rouge et
+   dit pourquoi.
+3. Une entrée que vous ne câblez pas montre sa valeur sur la boîte : tapez-la, choisissez-la ou
+   inversez l’interrupteur.
+
+</Steps>
+
+Une boîte avec un problème — une valeur manquante, une boucle — est encadrée en rouge ; pointez-la
+pour lire pourquoi. Chaque changement est une seule étape d’**Annuler** et est enregistré aussitôt.
+**Afficher comme script** imprime le JavaScript que le patch exécute, en lecture seule, ce qui est
+un bon moyen d’apprendre l’API de script. Si une exécution échoue, la boîte où elle s’est arrêtée
+est encadrée. Dans le panneau Scripts, un patch apparaît comme ce script, avec **Ouvrir le patch**
+pour le modifier. L’Assistant peut aussi rédiger un patch ; vous l’autorisez de la même façon.
+
+## Laisser l’IA changer un outil
+
+L’Assistant sait quel script est ouvert, donc vous pouvez dire « corrige ceci » ou « ajoute un
+paramètre ». Ce qu’il propose est un **brouillon** : l’éditeur le montre comme un diff, lignes
+ajoutées et lignes supprimées marquées, avec **Autoriser** et **Abandonner**. Votre version autorisée
+continue de marcher jusqu’à ce que vous autorisiez le brouillon.
+
+## Scripts dans un projet
+
+Un script peut être incorporé dans un projet. Un projet qui porte du code venant de l’extérieur de
+ce Nota le dit dans une barre en haut du panneau, et ce code reste désactivé jusqu’à ce que vous
+l’autorisiez. **Vérifier** liste chaque script avec son texte — ou, si vous avez autorisé une
+version précédente ici, ce qui a changé depuis — et vous laisse **Autoriser** l’un, **Tout autoriser**
+ou **Garder désactivé**.
+
+<Aside>Un script que vous changez en dehors de Nota est désactivé à nouveau jusqu’à ce que vous l’autorisiez.</Aside>

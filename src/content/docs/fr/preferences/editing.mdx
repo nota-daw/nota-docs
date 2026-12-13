@@ -1,0 +1,26 @@
+---
+title: "Édition"
+description: "Réglages ▸ Édition : les noms de notes dans le piano roll, le panneau latéral de l’éditeur de clip, les fondus à la découpe des clips audio, le sens de la grille Session et si une sélection ouvre le panneau de détail."
+sidebar:
+  order: 12
+updated: "0.62.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/ClipEditorView.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/editing" alt="Réglages ▸ Édition" />
+
+| Réglage | Ce qu’il fait |
+|---|---|
+| <At id="cmd:prefs.editing" /> **Nommer chaque note dans le piano roll** | Désactivé par défaut : la colonne des touches du [piano roll](../../editing/piano-roll/) ne nomme que les C. Activé : elle nomme chaque note (C, C#, D …), une aide pendant que vous les apprenez. Les lignes très courtes ne gardent que le C, pour que les noms restent lisibles |
+| **Afficher les appareils dans l’éditeur de clip détaché** | Activé par défaut. Désactivé : le [panneau de détail dans sa propre fenêtre](../../views/detail-panel/#the-panel-in-its-own-window) n’affiche que l’éditeur de clip. L’interrupteur **Appareils** de cette fenêtre modifie le même réglage |
+| **Panneau latéral** | **Gauche** (par défaut) ou **Droite** : de quel côté de l’[éditeur de clip](../../editing/piano-roll/#the-editor) son panneau latéral et son rail de sections se placent. Les éditeurs ouverts le déplacent aussitôt |
+| **Fondu sur les clips audio à la découpe** | Activé par défaut. Découper un [clip audio](../../editing/audio-clips/) ajoute un fondu de 4 ms à la coupure, pour éviter un clic. Faire glisser les poignées d’angle du clip pour l’allonger ou le raccourcir. Les clips MIDI ne sont pas touchés |
+| **Grille Session** | **Scènes à la verticale** (par défaut) : une scène par ligne, une piste par colonne. **Scènes à l’horizontale** : une scène par colonne, une piste par ligne. Une [vue Session](../../views/session/#turn-the-grid) ouverte pivote aussitôt ; la touche de rotation de la barre d’outils modifie le même réglage |
+| **Ouvrir le panneau de détail à la sélection d’une piste ou d’un clip** | Désactivé (par défaut) : un clic ne fait que sélectionner et un double-clic ouvre le [panneau de détail](../../views/detail-panel/) ; un panneau ouvert suit la sélection. Activé : chaque sélection l’ouvre |

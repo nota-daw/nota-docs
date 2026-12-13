@@ -1,0 +1,60 @@
+---
+title: "Connexions"
+description: "Réglages ▸ Connexions : connectez votre compte GitHub pour soumettre vos thèmes au registre public de thèmes."
+sidebar:
+  order: 14.5
+updated: "0.62.1"
+since: "0.61.1"
+status: draft
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Connections.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+  - src/managed/Nota.Infrastructure/Secrets/SecretStore.cs
+---
+
+import At from '@components/At.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<At id="cmd:prefs.connections" /> **Connexions** lie votre compte GitHub à Nota pour que vous puissiez
+[soumettre vos thèmes](../appearance/#submit-a-theme-to-the-registry) au registre public de thèmes.
+Parcourir et installer des thèmes dans [Téléchargements ▸ Thèmes](../downloads/#themes) fonctionne sans connexion.
+
+## Connecter GitHub
+
+<Steps>
+
+1. <At id="cmd:prefs.connections" /> Cliquez sur **Connecter GitHub**. Nota affiche un court code à côté de **Copier**, **Ouvrir GitHub** et **Annuler**.
+
+2. Cliquez sur **Copier**, puis sur **Ouvrir GitHub** ; connectez-vous si GitHub le demande, et collez le code. GitHub demande d’autoriser
+   l’accès aux dépôts publics : Nota en a besoin pour créer un fork du registre et ouvrir une pull request
+   depuis votre compte.
+
+3. De retour dans Nota, la page affiche **Connecté en tant que** et votre identifiant GitHub.
+
+</Steps>
+
+**Déconnecter** oublie le compte. Si vous refusez sur GitHub ou que le code expire, la page dit
+**L’autorisation GitHub a été refusée ou a expiré.** ; cliquez sur **Connecter GitHub** pour recommencer.
+
+Nota se souvient de la connexion jusqu’à ce que vous cliquiez sur **Déconnecter**, et la garde dans le
+trousseau de mots de passe de votre système, jamais dans ses fichiers de réglages :
+
+| Système | Où |
+|---|---|
+| Windows | Credential Manager ▸ Windows Credentials, sous `Nota:github` |
+| macOS | Le trousseau de connexion, sous `Nota` |
+| Linux | Le Secret Service (GNOME Keyring, KWallet) via `secret-tool` |
+
+Quand vous ouvrez Connexions après un redémarrage, Nota vérifie la connexion enregistrée auprès de GitHub
+(**Vérification de votre connexion GitHub…**). Si vous l’avez révoquée sur GitHub, Nota l’oublie et affiche
+de nouveau **Connecter GitHub**.
+
+<Aside>
+Sur Linux sans `secret-tool`, Nota n’a aucun endroit sûr pour garder la connexion, donc elle ne dure que
+pour la session ; la page le dit. Pour révoquer complètement l’accès de Nota, utilisez **Settings ▸ Applications**
+sur GitHub.
+</Aside>
+
+Si la page dit **La connexion GitHub est indisponible dans cette version.**, votre exemplaire de Nota a été construit
+sans identifiant d’application GitHub (une version de développement locale, par exemple). Les téléchargements fonctionnent quand même.
