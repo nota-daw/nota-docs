@@ -12,7 +12,8 @@
 //     original is still an error
 //   - every page listed in coverage.yml exists
 //   - every <Shot id="…"> is listed in shots/manifest.yml, and every listed shot has a file
-//   - every `sources:` path exists in the app repo (../nota, or $NOTA_REPO)
+//   - every `sources:` path exists in the app repo (../nota, or $NOTA_REPO; skipped with one
+//     warning when that repo is not there)
 //   - internal links in dist/ resolve to a built page or asset
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +25,13 @@ const docs = path.join(root, 'src/content/docs');
 const appRepo = path.resolve(process.env.NOTA_REPO ?? path.join(root, '../nota'));
 const errors = [];
 const warnings = [];
+
+// The source check needs a real nota-daw/nota checkout; ../nota is often nota-translations.
+// Without it, the per-path warnings are noise: say so once and skip the check.
+const appRepoOk =
+  fs.existsSync(path.join(appRepo, 'src/native/nota.engine')) && fs.existsSync(path.join(appRepo, 'src/managed'));
+if (!appRepoOk)
+  warnings.push(`app repo not found at ${appRepo} — set NOTA_REPO to a nota-daw/nota checkout; source check skipped`);
 
 const walk = (dir) =>
   fs.existsSync(dir)
@@ -62,9 +70,10 @@ for (const [slug, f] of en) {
   const b = frontmatter(twin);
   if ((a.updated ?? '') !== (b.updated ?? ''))
     errors.push(`stale twin: ${slug} updated=${a.updated ?? '—'} but ru/${slug} updated=${b.updated ?? '—'}`);
-  for (const src of a.sources ?? []) {
-    if (!fs.existsSync(path.join(appRepo, src))) warnings.push(`${slug}: source not found in app repo: ${src}`);
-  }
+  if (appRepoOk)
+    for (const src of a.sources ?? []) {
+      if (!fs.existsSync(path.join(appRepo, src))) warnings.push(`${slug}: source not found in app repo: ${src}`);
+    }
 }
 for (const slug of ru.keys()) if (!en.has(slug)) errors.push(`RU page without EN original: ru/${slug}`);
 
