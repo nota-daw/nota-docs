@@ -1,0 +1,374 @@
+---
+title: "Contrôleurs"
+description: "Branchez un clavier MIDI ou une surface de contrôle et tout fonctionne : transport, faders, potentiomètres qui suivent l’appareil sélectionné, Mackie Control et HUI, vos propres profils."
+sidebar:
+  order: 2
+since: "0.61.0"
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/Controllers/ControllerService.cs
+  - src/managed/Nota.App/Controllers/ControlApplier.cs
+  - src/managed/Nota.App/Controllers/ProtocolSurface.cs
+  - src/managed/Nota.App/Controllers/ControllerFocusOverlay.cs
+  - src/managed/Nota.App/Controllers/ControllerContextMenu.cs
+  - src/managed/Nota.App/Controllers/DevicePageEditor.cs
+  - src/managed/Nota.App/Controllers/ControllerSetupWindow.cs
+  - src/managed/Nota.App/Controllers/ControllerMappingWindow.cs
+  - src/managed/Nota.App/Controllers/Profiles/arturia.keylab-essential-61-mk3.json
+  - src/managed/Nota.App/Controllers/Profiles/arturia.keylab-essential-61-mk3-daw.json
+  - src/managed/Nota.App/PreferencesWindow.Controllers.cs
+  - src/managed/Nota.App/MainWindow.Controllers.cs
+  - src/managed/Nota.Application/Controllers/DevicePages.json
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+Nota reconnaît de nombreux contrôleurs quand vous les branchez. Leurs boutons de transport, faders
+et potentiomètres fonctionnent aussitôt, donc vous n’avez rien à assigner avec [l’apprentissage
+MIDI](../midi-learn/). Les touches et les pads continuent de jouer comme avant.
+
+## Contrôleurs que Nota connaît
+
+Nota reconnaît un contrôleur par un **profil** : son nom de port et, s’il répond, son identité MIDI.
+Des profils sont fournis pour :
+
+- **Arturia KeyLab Essential 61 mk3** : dans son programme **DAW** les potentiomètres, faders,
+  transport, flèches de piste, encodeur principal et les boutons Undo, Redo, Metro, Save, Quantize
+  et Tap fonctionnent tous ; les touches et les pads continuent de jouer. Si vous réglez le mode
+  transport sur MCU dans MIDI Control Center, son port **MCU/HUI** fonctionne comme une surface Mackie Control à la place.
+- **Novation Launchkey MK3** (25, 37, 49, 61, 88) : son port **DAW**. Nota passe le clavier en mode
+  DAW quand il se connecte et le remet en mode normal lorsqu’il le libère.
+- **Behringer X-Touch Mini** : mode Standard, couche A.
+- **Mackie Control** : toute surface dont le port s’appelle MCU, Mackie Control, X-Touch, iCON ou
+  Platform M.
+
+Quand un contrôleur est reconnu, la barre d’état le dit : « ‹port› connecté — utilisation du profil
+‹profil› ».
+
+## Ce qu’il fait
+
+- **Transport** : Lecture, Stop, Enregistrement, Boucle, Retour et Avance (une mesure en arrière ou
+  en avant). Les voyants de transport suivent Nota.
+- **Les faders** bougent le volume d’une **banque de huit pistes**. Les pistes sont prises dans
+  l’ordre du Mixeur : les pistes avec leurs groupes, puis les retours. Les boutons de banque
+  déplacent la banque de huit. Les pistes sous les faders ont une marque orange sur leur en-tête et
+  un contour orange dans le Mixeur.
+- **Les boutons de piste** sélectionnent la piste précédente ou suivante, dans toutes les vues,
+  comme le fait un clic sur son en-tête : les potentiomètres, le panneau Appareils et le Mixeur
+  suivent. Les membres d’un groupe replié et les pistes de retour sont sautés. La banque avance pour
+  que la piste sélectionnée reste sous les faders.
+- **Le fader master** bouge le volume master.
+- **Les potentiomètres** suivent l’appareil sélectionné (voir ci-dessous).
+
+Un mouvement de fader ou de potentiomètre est une seule étape d’annulation et écrit de l’automation
+comme la commande à l’écran. Si vous assignez une commande avec l’apprentissage MIDI, votre
+assignation l’emporte sur le profil.
+
+## Les potentiomètres suivent l’appareil sélectionné
+
+<At id="ui:detail.devices" /> Les huit potentiomètres contrôlent l’**appareil sélectionné**. Sans rien de sélectionné ils contrôlent
+l’instrument de la piste sélectionnée, ou son premier appareil si la piste n’a pas d’instrument. Cela fonctionne aussi quand le panneau Appareils est fermé : sélectionner une piste dans l’Arrangement ou le Mixeur suffit. Les appareils dans des racks fonctionnent aussi.
+
+Chaque appareil a des **pages** de jusqu’à huit paramètres, ceux que vous jouez d’abord (filtre,
+timbre, enveloppe), et les boutons de page les parcourent. Chaque instrument, effet et effet MIDI
+intégré a des pages. La page d’un rack est ses huit macros. Un plug-in reçoit ses paramètres dans
+l’ordre, huit par page.
+
+Sur la carte de l’appareil, les huit commandes de la page actuelle montrent leur numéro de
+potentiomètre et un soulignement orange. Le potentiomètre 1 montre aussi la page, par exemple
+**2 / 3 · Filter**. La carte elle-même a une ligne orange le long du haut et une étiquette
+**Contrôleur**.
+
+### Voir ce que contrôlent les potentiomètres
+
+La puce de contrôleur à côté de **MIDI** dans la barre de transport dit toujours ce que contrôlent
+les potentiomètres : la piste, l’appareil et la page, par exemple **KeyLab · Bass · Nota Volt ·
+2 / 4**. Elle change dès que vous sélectionnez une autre piste ou un autre appareil ou tournez une
+page, dans toutes les vues. Dans la Session, où le panneau du bas montre le clip sélectionné, c’est
+ainsi que vous voyez quel appareil vous jouez. Cliquez sur la puce et choisissez **Afficher
+l’appareil** pour l’ouvrir dans le panneau Appareils.
+
+### Parcourir les appareils d’une piste
+
+**Appareil suivant** et **Appareil précédent** déplacent les potentiomètres le long de la chaîne de
+la piste : les effets MIDI, puis l’instrument, puis les effets audio. Un rack compte comme un seul
+appareil. L’appareil est sélectionné et défilé jusqu’à la vue, et sa première page arrive. Aux deux
+extrémités le pas ne fait rien. Donnez les deux commandes à des boutons de contrôleur dans
+**Configurer…** (l’étape **Appareils**) ou depuis le menu clic droit d’un bouton, ou des touches dans
+**Réglages ▸ Raccourcis**. Elles sont aussi dans la palette de commandes.
+
+<Shot id="control/controllers-knob-markers" alt="Nota Bass dans le panneau Appareils : Cutoff, Reso, Drive et Env portent les numéros des potentiomètres du contrôleur, et la page 1 / 2 · Main est montrée au-dessus" />
+
+### Modes des potentiomètres
+
+Les potentiomètres ont quatre modes :
+
+- **Appareil** : la page de l’appareil sélectionné (la valeur par défaut).
+- **Volume** et **Panoramique** : le volume ou le panoramique des huit pistes de la banque.
+- **Envoi A, B, …** : un niveau d’envoi des pistes de la banque. Les pistes de retour sont sautées.
+
+Changez de modes avec les boutons de mode du contrôleur, si son profil en a. Vous pouvez aussi
+cliquer sur la puce de contrôleur à côté de **MIDI** dans la barre de transport et choisir un mode
+dans son menu. En **Volume**, **Panoramique** et **Envoi** la puce montre le mode et la banque, par
+exemple **KeyLab · Volume · pistes 9–16**. Chaque contrôleur garde sa propre banque, sa propre page
+et son propre mode. Ouvrir un projet revient à la première banque, la première page et au mode
+Appareil.
+
+## Pas de saut : pickup
+
+Un potentiomètre ou un fader peut ne pas être là où est la valeur : vous avez changé d’appareils, de
+pages ou de banques, ou vous avez bougé la valeur avec la souris, l’automation ou l’annulation. Nota
+attend alors que le matériel atteigne la valeur (ou la dépasse) et ne prend le contrôle qu’ensuite,
+donc rien ne saute. Jusqu’à ce que la commande prenne la valeur, un point creux montre où est le
+matériel : sur un potentiomètre il se place sur l’arc du potentiomètre (le pointeur du potentiomètre
+est la valeur) ; sur un fader ou un curseur il se place sur un fin rail à côté, avec un repère orange
+à la valeur.
+
+Les faders motorisés et les encodeurs infinis n’en ont pas besoin. Pour désactiver le pickup pour un
+contrôleur, utilisez les Réglages (ci-dessous) ; la valeur saute alors vers la commande, comme avec
+l’apprentissage MIDI.
+
+## Surfaces Mackie Control et HUI
+
+<At id="none" /> Une surface Mackie Control (ou le port MCU d’un clavier) reçoit la disposition
+complète :
+
+- **Tranches de canal** pour les huit pistes de la banque : fader = volume, V-pot = ce que font les
+  potentiomètres (le mode de potentiomètre ci-dessus ; enfoncez-le en mode Panoramique pour centrer
+  le panoramique), **Rec**, **Solo**, **Mute** et **Select**, le nom de la piste sur le scribble
+  strip, et le vumètre de la piste.
+- **Fader master**, boutons de **transport**, de **banque** et de **canal**, et la **molette jog**
+  (bouge la tête de lecture d’une double-croche par pas à l’arrêt).
+- L’**affichage du temps** montre les mesures, les temps, les double-croches et les ticks. Sur la
+  ligne de scribble du bas, le nom du paramètre de chaque V-pot est montré.
+
+Tout ce que vous changez dans Nota (un muet, un fader bougé par l’automation, une piste renommée)
+apparaît sur la surface. Nota n’envoie que ce qui a changé, plus tout quand la surface se connecte,
+que la banque bouge ou qu’un projet s’ouvre. **Toucher un fader motorisé** est un mouvement à part :
+l’automation est écrite et l’étape d’annulation dure exactement aussi longtemps que vous le tenez,
+et Nota ne pilote pas ce fader tant que votre main est dessus.
+
+Les surfaces **HUI** fonctionnent de la même façon, avec des noms de tranche de quatre lettres et pas
+d’affichage du temps. Nota vérifie chaque seconde qu’une surface HUI est toujours là et la
+rafraîchit quand elle revient.
+
+Quand Nota quitte, il efface les scribble strips, descend les faders et éteint les voyants.
+
+## Réglages ▸ MIDI ▸ Contrôleurs
+
+<Shot id="control/controllers-settings" alt="Réglages, page MIDI : la liste Contrôleurs avec un KeyLab et un X-Touch Mini reconnus, deux ports bruts avec Configurer…, les menus de profils et les interrupteurs Pickup" width={700} />
+
+Chaque port connecté est listé avec :
+
+- un menu pour choisir son profil : **Automatique** (montre le profil que Nota a trouvé), n’importe
+  quel profil, **Mackie Control (n’importe quelle surface)** ou **HUI (n’importe quelle surface)**
+  pour piloter n’importe quel port comme une surface, ou **Aucun — MIDI brut** ;
+- **Pickup**, activé par défaut ;
+- un interrupteur pour éteindre le contrôleur. Il redevient alors du MIDI brut pour jouer et pour
+  l’apprentissage MIDI.
+
+Un port qui n’a pas de sortie MIDI correspondante ne peut pas recevoir de feedback. Les Réglages le
+disent sous la liste.
+
+**Recharger les profils** relit les fichiers de profils, et **Ouvrir le dossier des profils** ouvre
+le dossier pour les vôtres. Les problèmes dans un fichier de profil (une commande mauvaise, un format
+plus récent) sont listés sous les boutons.
+
+## Changer une commande
+
+<At id="cmd:prefs.midi" /> Un contrôleur qui a un profil — un fourni par Nota ou un que vous avez fait — a
+**Modifier l’assignation…** à côté de lui dans **Réglages ▸ MIDI ▸ Contrôleurs**. La fenêtre liste
+chaque fonction par groupe (potentiomètres, faders, transport, pistes et banques, Session, supplémentaires),
+chacune avec la commande sur laquelle elle est, ou — quand il n’y en a pas.
+
+<Shot id="control/controllers-edit" alt="La fenêtre d’assignation du contrôleur pour un Launchkey MK3 : la ligne du profil fourni sous le nom, les puces de groupes avec les comptes, les lignes Session et Supplémentaires et Métronome marquées changées sur CC 104" width={640} />
+
+<Steps>
+
+1. Cliquez sur une fonction (ou choisissez-la avec <Kbd>↑</Kbd> <Kbd>↓</Kbd> et appuyez sur
+   <Kbd>Enter</Kbd>). Sa ligne devient orange et écoute.
+
+2. Appuyez ou bougez la commande que vous voulez pour elle. Nota la lit comme le fait l’assistant de
+   configuration (note, CC, CC 14 bits, NRPN, l’encodage d’un encodeur) et la montre dans la ligne
+   avec un point orange : changée. Pour une paire — piste précédente / suivante, annuler / rétablir…
+   — tournez un encodeur pour régler les deux moitiés, ou appuyez sur un bouton puis sur l’autre.
+   Cliquez sur la puce d’une moitié pour changer seulement cette moitié (un encodeur qui a fait les
+   deux moitiés les laisse toutes les deux : il ne peut pas tourner dans un seul sens). Partez avant
+   le deuxième bouton et rien ne change.
+
+3. Cliquez sur **Terminé** (<Kbd>Cmd/Ctrl</Kbd>+<Kbd>Enter</Kbd>). Seules les fonctions que vous
+   avez changées changent ; tout le reste du profil reste comme il était.
+
+</Steps>
+
+Si la commande fait déjà quelque chose d’autre, la ligne le dit — par exemple *CC 115 fait déjà
+Lecture* — et rien ne change jusqu’à ce que vous cliquiez sur **Déplacer ici** (cette fonction perd
+la commande) ou **Annuler**.
+
+<Shot id="control/controllers-edit-conflict" alt="La ligne Stop écoutant, avec la ligne : CC 115 fait déjà Lecture. Le déplacer ici ? et les boutons Déplacer ici et Annuler" width={640} />
+
+- **×** sur une ligne l’efface : aucune commande ne fait cette fonction. **↺** remet la commande
+  qu’elle avait à l’ouverture de la fenêtre. <Kbd>Delete</Kbd> efface la ligne choisie, <Kbd>Esc</Kbd>
+  arrête l’écoute.
+- **Commande…** à la fin de **Supplémentaires** place n’importe quelle commande de la palette de commandes
+  sur un bouton libre : tapez pour la trouver, appuyez sur <Kbd>Enter</Kbd>, puis appuyez sur le
+  bouton.
+- Pas sûr de ce que fait une commande ? Bougez-la pendant que rien n’écoute : sa ligne s’allume et
+  vient dans la vue, ou la ligne du bas dit qu’elle n’est pas assignée.
+- **Non assignés uniquement** montre seulement les fonctions sans commande ; après chacune que vous
+  réglez, la suivante écoute toute seule.
+- Les commandes du profil que la fenêtre ne configure pas (pads, plus de potentiomètres) sont listées
+  sous **Autres commandes** et gardées telles quelles.
+
+Changer un profil fourni par Nota enregistre **votre propre copie** dans votre dossier de profils,
+qui remplace alors celui intégré pour ce contrôleur ; ses messages d’init et son feedback LED sont
+gardés. La fenêtre offre alors **Retour au profil fourni**, qui supprime votre copie.
+
+**Tout réapprendre** parcourt chaque fonction étape par étape, comme configurer un nouveau
+contrôleur, mais chaque étape commence sur la commande qu’elle a maintenant : appuyez sur
+**Conserver** (ou <Kbd>Enter</Kbd>) pour la garder, ou bougez une autre commande pour la remplacer.
+
+## Configurer un contrôleur que Nota ne connaît pas
+
+<Shot id="control/controllers-setup" alt="La fenêtre Configurer à l’étape 2 : la bande de groupes en haut avec Potentiomètres actuel, une image de potentiomètre, l’invite de tourner le potentiomètre 2, le dernier message reçu, et le potentiomètre 1 appris comme CC 16" width={600} />
+
+<Steps>
+
+1. <At id="cmd:prefs.midi" /> Dans **Réglages ▸ MIDI ▸ Contrôleurs**, cliquez sur **Configurer…** à
+   côté du contrôleur. Après cela le bouton affiche **Modifier l’assignation…** ([changer une
+   commande](#changer-une-commande)), et **Tout réapprendre** là parcourt les commandes une fois de
+   plus.
+
+2. Faites ce que chaque étape demande. Une image montre le genre de commande : un potentiomètre, un
+   fader, un bouton avec son icône, la molette jog. Tournez le potentiomètre 1 à droite, puis à
+   gauche, et l’étape suivante vient toute seule ; appuyez sur Lecture, et l’étape suivante vient.
+   **Écoute** montre ce que le contrôleur envoie à mesure qu’il arrive. Nota déduit ce que la
+   commande envoie : note, CC, CC 14 bits, NRPN ou pitch bend, et pour un encodeur infini son
+   encodage. S’il ne peut pas deviner l’encodage, il vous demande de le choisir puis de cliquer sur **Suivant**.
+
+3. **Passer** une commande que votre contrôleur n’a pas, ou **Plus de potentiomètres** (faders,
+   boutons…) pour sauter le reste d’un groupe. **Retour** refait l’étape d’avant, **Réessayer**
+   celle-ci. Une commande que vous avez déjà configurée est ignorée, et la fenêtre dit à quelle
+   étape elle appartient.
+
+   Après les potentiomètres, les faders et le transport viennent les commandes de piste, de banque,
+   de page et d’appareil, le groupe **Session** et les supplémentaires : Annuler / Rétablir, Tempo − / +,
+   Métronome, Enregistrer, Tap tempo et la molette jog.
+
+   Chaque paire d’actions opposées — piste précédente / suivante, banque, page et appareil, retour /
+   avance, haut / bas et gauche / droite de la Session, annuler / rétablir, tempo − / + — est une
+   seule étape, et elle peut être un encodeur ou deux boutons : tournez un encodeur et les deux
+   moitiés sont réglées (la droite est suivante, bas, avance, rétablir, plus rapide) ; appuyez sur un bouton et il définit la première moitié, puis la fenêtre demande l’autre. Le groupe Session a aussi
+   lancer / arrêter le clip, arrêter la piste, lancer la scène et tout arrêter.
+
+   Les groupes le long du haut montrent où vous êtes ; cliquez sur l’un d’eux pour y aller. Chaque commande
+   apprise apparaît comme une puce sous l’étape ; cliquez dessus pour l’apprendre à nouveau.
+
+   <Shot id="control/controllers-setup-pair" alt="Une étape de paire dans le groupe Session : un encodeur et deux boutons illustrés, avec l’invite de tourner un encodeur pour haut et bas dans les clips ou d’appuyer sur le bouton Haut" width={600} />
+
+4. Cliquez sur **Terminé**. Nota enregistre le profil dans votre dossier de profils et l’utilise
+   aussitôt.
+
+</Steps>
+
+Tant que la fenêtre est ouverte, Nota n’écoute que ce contrôleur et rien ne joue.
+
+## Jouer la Session depuis le contrôleur
+
+<At id="ui:session" /> Tant que la vue **Session** s’affiche, la molette jog (sur le KeyLab, le grand encodeur) parcourt
+les clips de la piste sélectionnée, et les boutons de piste déplacent la sélection vers la même scène
+de la piste suivante ou précédente. Un bouton de lancement — l’enfoncement de l’encodeur du KeyLab,
+ou un que vous configurez — lance le clip sélectionné ; appuyé à nouveau il l’arrête (ou retire un
+lancement qui attend encore). Configurer… apprend aussi des boutons pour monter, descendre, à gauche
+et à droite, arrêter la piste, lancer la scène et arrêter tous les clips. Dans l’Arrangement ces
+boutons ne font rien et la molette jog bouge la tête de lecture.
+
+## Changer ce que pilote une commande
+
+<At id="ui:detail.devices" /> Faites un clic droit sur une commande dans une carte d’appareil, dans le Mixeur ou un bouton de transport, et ouvrez **Contrôleur** (ou, si la commande n’a pas de menu propre, le menu s’ouvre avec
+ces éléments) :
+
+- La première ligne nomme la commande matérielle qui le pilote maintenant, par exemple
+  **Potentiomètre 4 · Arturia KeyLab Essential 61 mk3 (DAW)**, ou dit qu’aucune commande de
+  contrôleur ne le fait.
+- **Délier** empêche cette commande matérielle de piloter ce paramètre uniquement. Sur un appareil
+  l’emplacement du potentiomètre sur la page devient vide ; dans le Mixeur le fader de la banque saute
+  cette piste ; un bouton de transport lâche le bouton matériel, donc il atteint l’apprentissage MIDI
+  comme n’importe quelle autre commande.
+- **Lier à ▸** liste les commandes du contrôleur par nom. Pour un paramètre d’appareil choisissez un
+  potentiomètre : le paramètre prend l’emplacement de ce potentiomètre sur la page actuelle, et
+  celui qui était là le quitte. Pour tout le reste choisissez un fader, un potentiomètre ou un
+  bouton : il pilote cette commande désormais, quelle que soit la banque. Les encodeurs infinis et
+  les tranches Mackie Control ne sont pas proposés ici.
+- **Retour aux valeurs par défaut** annule votre changement (pour un appareil : **Retour aux pages
+  par défaut de cet appareil**).
+
+Les changements d’appareil sont enregistrés comme les pages de l’appareil (ci-dessous). Un
+changement à la commande d’une piste est enregistré avec le projet ; un changement à une commande de
+transport ou de master s’applique dans tous les projets, et chaque projet en garde une copie.
+
+## Modifier les pages d’un appareil
+
+<At id="ui:detail.devices" /> Faites un clic droit sur l’en-tête d’un appareil et choisissez **Modifier les pages du
+contrôleur…**. La fenêtre liste les pages de l’appareil à gauche ; ajoutez, retirez, renommez et réordonnez-les, et choisissez chacun des huit potentiomètres parmi les paramètres de l’appareil. Un
+paramètre qui n’existe plus (renommé par une mise à jour) est barré pour que vous puissiez le
+remplacer. **Enregistrer** applique les pages à tous les appareils de ce genre. **Réinitialiser les
+pages** remet celles de Nota lui-même.
+
+Les pages modifiées sont enregistrées pour vous et aussi dans chaque projet qui utilise cet
+appareil, donc un projet s’ouvre avec les mêmes pages sur un autre ordinateur. Tant qu’un projet est
+ouvert, ses pages l’emportent.
+
+## Vos propres profils
+
+Un profil est un fichier JSON dans le dossier `controllers` du dossier de données de Nota. L’assistant
+de configuration et **Modifier l’assignation…** en écrivent un ; vous pouvez aussi en écrire ou en
+modifier un à la main, par exemple pour ajouter les messages qui passent un clavier en son mode DAW,
+ou le feedback LED.
+
+```jsonc
+{
+  "format": 1,
+  "id": "me.my-keys",                      // a-z, 0-9, dots and dashes
+  "name": "My Keys",
+  "match": { "portNames": ["^My Keys DAW"] },   // regex on the port name, and/or "identity"
+  "init":    ["9F 0C 7F"],                 // sent on connect (hex)
+  "release": ["9F 0C 00"],                 // sent when Nota lets go
+  "pickup": true,
+  "controls": [
+    { "role": "knob",  "index": 1, "message": "cc", "channel": 16, "number": 21 },
+    { "role": "fader", "index": 1, "message": "cc", "channel": 16, "number": 53 },
+    { "role": "play",  "message": "cc", "channel": 16, "number": 115,
+      "feedback": { "on": "BF 73 7F", "off": "BF 73 00" } }
+  ]
+}
+```
+
+- **role** : `knob`, `fader` (avec `index` 1–8), `master-fader`, `play`, `stop`, `record`, `loop`,
+  `rewind`, `forward`, `page-next` / `page-prev`, `bank-next` / `bank-prev`, `track-next` /
+  `track-prev`, `mode-device`, `mode-volume`, `mode-pan`, `mode-send`, `jog`, `command`. `pad` et
+  `button` sont notés mais restent libres pour jouer et pour l’apprentissage MIDI.
+- **command** (pour `role: "command"`) : la commande Nota que le bouton exécute, par son id — par
+  exemple `edit.undo`, `edit.redo`, `file.save`, `transport.metronome`, `transport.tapTempo`,
+  `roll.quantize`, `session.toggleSlot`. Une commande qui ne peut pas s’exécuter pour le moment (rien à annuler) ne fait rien. **roleLeft** fait qu’un encodeur fait les deux moitiés d’une paire de
+  boutons (`track-next` avec `roleLeft: "track-prev"` ; aussi banques, pages et `forward` /
+  `rewind`). Ajoutez **commandLeft** pour qu’un encodeur ou un potentiomètre soit bidirectionnel
+  pour les commandes : `command` s’exécute une fois par pas vers la droite, `commandLeft` une fois par pas vers la gauche (`session.selectDown` / `session.selectUp`).
+- **message** : `cc`, `cc14`, `nrpn`, `note`, `pitchbend` ; **channel** 1–16.
+- **encoder** pour les potentiomètres infinis : `relative-twos`, `relative-signbit`,
+  `relative-offset` (par défaut `absolute`).
+- **protocol** `"mcu"` ou `"hui"` fait du port une surface Mackie Control / HUI entière (pas de
+  `controls` nécessaire).
+
+Un profil à vous avec le même `id` que celui de Nota le remplace. Après l’édition, cliquez sur
+**Recharger les profils**.
+
+<Aside>
+Les assistants IA connectés via [MCP](../../preferences/mcp/) peuvent lister les contrôleurs et les
+profils (`list_controllers`, `list_controller_profiles`), choisir un profil (`set_controller`),
+recharger les profils et lire ce que suivent les potentiomètres (`get_controller_focus`).
+</Aside>

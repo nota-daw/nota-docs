@@ -1,0 +1,71 @@
+---
+title: "Sorties"
+description: "Réglages ▸ Sorties : le périphérique audio que Nota utilise pour jouer, ses paires de sortie Main et Cue, où va le clic, et le son test."
+sidebar:
+  order: 2
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.AudioIo.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
+  - src/managed/Nota.App/OutputSetupAccess.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<Shot id="preferences/outputs" alt="Réglages ▸ Sorties" />
+
+| Réglage | Ce qu’il fait |
+|---|---|
+| **Sortie** | Le périphérique audio que Nota utilise pour jouer. **Par défaut du système** suit le choix de l’ordinateur lui-même |
+| **Main** · **Cue** · **Clic** · **Niveau du clic** | Quelles sorties de ce périphérique diffusent le master et votre mix Cue privé, et où va le clic — voir [Paires de sorties](#paires-de-sorties) |
+| **Contrôle de la sortie** | **Jouer un son test** — un sinus 440 Hz discret par le master, pour vérifier que vous entendez bien Nota. Il s’arrête quand vous quittez la page |
+
+La fréquence d’échantillonnage, la taille du tampon et la latence sont sur [Audio](../audio/).
+
+## Paires de sorties
+
+Sur une interface audio avec plus de deux sorties, **Paires de sorties** sépare ce que vous entendez de
+ce que le public entend : **Main** va vers une paire de sorties, **Cue** — votre mix privé —
+vers une autre, par exemple Main sur 1/2 pour les enceintes et Cue sur 3/4 pour votre casque.
+
+| Réglage | Ce qu’il fait |
+|---|---|
+| **Main** | La paire de sortie que le public entend — le master. **Sortie 1/2** sauf si vous en choisissez une autre |
+| **Cue** | Une deuxième paire pour votre mix Cue, ou **Aucune sortie Cue**. La paire de Main ne peut pas être choisie ici, ni la paire de Cue dans Main |
+| **Clic** | Où vont le métronome et le décompte : **Main**, **Cue** ou **Les deux**. Sans sortie Cue, seul **Main** est disponible |
+| **Niveau du clic** | Le niveau du clic lui-même : **Désactivé**, ou −18 à +6 dB |
+
+Les paires sont listées par numéro et par le nom que le périphérique leur donne (**Sortie 3/4 · Phones**) ; une
+dernière sortie isolée est listée toute seule (**Sortie 5**). Un périphérique avec juste deux sorties garde Main sur
+1/2 et dit **Aucune sortie Cue — ce périphérique a 2 sorties**.
+
+Les changements s’appliquent aussitôt, pendant que vous jouez — le périphérique ne redémarre pas. La configuration est
+conservée pour chaque périphérique de cet ordinateur, donc votre interface garde Cue sur 3/4 tandis que les enceintes
+du portable restent une paire stéréo simple. Quelles pistes sont dans Cue, et le niveau Cue, sont enregistrés avec le
+projet — voir [Cue : votre mix personnel](../../views/mixer/#cue-your-own-mix).
+
+Si le périphérique n’a plus de paire enregistrée — un autre périphérique est choisi, ou l’interface
+est débranchée — la paire est listée comme **Sortie 3/4 — absent de ce périphérique** :
+
+- une paire **Cue** manquante passe au silence. Rien n’est déplacé vers Main, donc le public n’entend
+  jamais votre mix Cue par accident ;
+- une paire **Main** manquante joue sur les sorties 1/2 à la place, et le dit ici et sur la tranche Master.
+
+## ASIO (Windows)
+
+<At id="cmd:prefs.outputs" /> Avec **ASIO** choisi comme système audio sur [Audio](../audio/#asio-windows), le pilote est à la fois
+la sortie et l’entrée de Nota, donc il est choisi là, pas ici. Cette page le nomme, avec
+**À modifier dans la page Audio** pour y aller. Tant que le pilote tourne, **Main** sous
+[Paires de sorties](#paires-de-sorties) est la paire de canaux que Nota utilise pour jouer, avec **Cue** à côté si
+vous en voulez une ; les paires sont nommées comme le pilote nomme ses canaux. Les sorties qui ne portent ni
+l’un ni l’autre restent silencieuses.
+
+<Aside>
+Pas de son avec un casque Bluetooth sur macOS ? Choisissez-le comme **Sortie** ici ; voir aussi
+[Dépannage](../../reference/troubleshooting/).
+</Aside>

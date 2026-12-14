@@ -1,0 +1,102 @@
+---
+title: "Effet audio personnalisé"
+description: "Un effet audio que vous écrivez vous-même : un court script DSP avec des potentiomètres, vérifié à la saisie et exécuté dans le moteur comme un effet intégré."
+sidebar:
+  order: 27
+since: "0.62.3"
+updated: "0.62.3"
+status: draft
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.App/Scripting/CodeEditor.Completion.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+
+L’**effet audio personnalisé** est un effet que vous écrivez. Le son vient d’un court script — un
+petit morceau de JavaScript — que Nota vérifie, compile et exécute à l’intérieur du moteur audio, donc il
+joue, s’automatise et s’exporte comme n’importe quel effet intégré.
+
+Trouvez-le dans le navigateur sous **Effets audio › Personnalisé**, ou tapez « custom » dans la
+palette de commandes. Un nouveau commence comme un simple potentiomètre **Gain** qui laisse le son passer.
+
+## La carte
+
+Chaque paramètre que le script déclare est un potentiomètre sur la carte, avec sa valeur et son unité dessous.
+Les potentiomètres s’automatisent, prennent l’apprentissage MIDI et sont enregistrés avec le projet comme ceux
+de n’importe quel autre appareil.
+
+Quand l’effet ne tourne pas, la carte dit pourquoi sur une ligne, et le son passe :
+
+- **Aucun script pour l’instant** — rien n’a été appliqué ; **Modifier** pour en écrire un.
+- **N’a pas tourné sur cet ordinateur** — le script est venu avec un projet d’un autre Nota. Appuyez
+  sur **Autoriser** pour l’exécuter.
+- **Manquant dans le projet** — le projet renvoie à un script qu’il ne contient pas, et
+  ce Nota ne l’a jamais appliqué non plus. Chaque script que vous appliquez est aussi gardé dans votre
+  bibliothèque, donc un appareil copié d’un autre de vos projets y trouve son script.
+- **Désactivé** — le script a produit une valeur qui n’est pas un nombre, a manqué de temps, ou a
+  fait rater un bloc au moteur ; la ligne dit où dans la chanson. Les autres appareils ont continué à jouer.
+  Corrigez le script, ou appuyez sur **Activer** pour le relancer.
+
+**Modifier** dans l’en-tête de la carte, ou **Modifier le script** dans son menu clic droit, ouvre le script.
+Un script d’un autre Nota est aussi compté par la barre de confiance dans le panneau **Scripts**, dont
+**Tout autoriser** autorise les scripts du projet et les appareils personnalisés ensemble.
+
+## Modifier le script
+
+La fenêtre d’éditeur appartient à un seul appareil ; son titre nomme la piste et l’appareil. Le
+script est vérifié à la saisie : une erreur est marquée sur sa ligne et expliquée sous
+l’éditeur. Après deux lettres d’un nom, une liste propose ce qui correspond — les fonctions de la bibliothèque
+avec leurs arguments, les paramètres de ce script, `sr`, `bpm` et les autres valeurs que chaque script peut
+lire ; <Kbd>Tab</Kbd> ou <Kbd>Enter</Kbd> en prend un, <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> ouvre
+la liste à n’importe quel point. **Appliquer** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> sur un
+Mac) remplace par la nouvelle version — pendant la lecture, avec un fondu enchaîné de 10 ms, sans clic audio.
+Chaque application est une seule étape d’annulation ; **Annuler** remet le script précédent. Les
+potentiomètres qui gardent leur nom gardent leur valeur.
+
+L’en-tête montre **Appliqué** ou **Pas encore appliqué** ; le texte que vous n’avez pas appliqué est gardé
+jusqu’à ce que vous l’appliquiez, même si vous fermez la fenêtre.
+
+Un script ressemble à ceci :
+
+```js
+export default device({
+  kind: "audio",
+  name: "Tremolo",
+  params: {
+    rate: hz(4, 0.1, 20),
+    depth: percent(50),
+  },
+  process(l, r) {
+    const g = 1 - depth * (0.5 + 0.5 * lfo(rate));
+    return [l * g, r * g];
+  },
+});
+```
+
+- **`params`** deviennent les potentiomètres : `db`, `hz`, `ms`, `percent` (lit 0–1), `cents`,
+  `choice([...])`, `toggle()`, chacun avec une valeur par défaut et, quand elle existe, une plage.
+  `.describe("…")` ajoute une infobulle. `smooth(p)` donne une valeur sans clic.
+- **`process(l, r)`** tourne pour chaque échantillon et renvoie le nouveau gauche et le nouveau droit.
+- Un `let` de premier niveau garde une valeur d’un échantillon au suivant ; `buffer(seconds)` crée une ligne
+  de retard que vous `write` et `read`.
+- La bibliothèque : maths et conversions (`dbToGain`, `midiToHz`…), lissage, filtres
+  (`lowpass`, `highpass`, `bandpass`, `svf`, `ladder`, `biquad`, `allpass`), oscillateurs et
+  `lfo`, bruit, un suiveur d’enveloppe, sample and hold. Constantes : `sr`, `pi`, `tau`, `bpm`,
+  `beat`, `playing`.
+
+Certaines choses sont refusées à la vérification, parce qu’elles ne peuvent pas s’exécuter en sécurité sur le thread audio : créer des objets ou des listes pendant l’exécution, les boucles sans borne fixe (un `for`
+jusqu’à 256 étapes convient), la récursion, `try` et `throw`, et tout nom que la bibliothèque n’a pas.
+Diviser par zéro donne 0 au lieu d’une erreur.
+
+## Avec l’Assistant
+
+L’Assistant peut lister la bibliothèque, lire le script d’un appareil personnalisé et ses valeurs de
+potentiomètres, vérifier un script et laisser une nouvelle version comme **brouillon**. Un brouillon ne
+tourne pas : l’éditeur le montre dans une barre au-dessus du texte avec **Afficher dans l’éditeur** et
+**Abandonner**, et il ne tourne qu’une fois que vous l’appliquez. Tant qu’une fenêtre d’éditeur est devant,
+« ceci » ou « l’appareil » dans votre demande désigne cet appareil.

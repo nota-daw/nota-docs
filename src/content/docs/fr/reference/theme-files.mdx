@@ -1,0 +1,145 @@
+---
+title: "Fichiers de thème"
+description: "Le fichier JSON derrière un thème de couleurs à vous : ses clés, les jetons de couleur, la police, l’arrondi des coins, et les vérifications que Nota fait dessus."
+sidebar:
+  order: 4
+since: "0.59.2"
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.Application/Themes/ThemeFile.cs
+  - src/managed/Nota.Application/Themes/SkinGeometry.cs
+  - src/managed/Nota.Application/Themes/ThemeFolder.cs
+  - src/managed/Nota.Application/Looks.cs
+  - src/managed/Nota.App/Theme/token-roles.json
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Un thème à vous est un seul fichier JSON dans le dossier des thèmes (où il se trouve et comment les
+cartes le montrent : [Apparence ▸ Vos propres thèmes](../../preferences/appearance/#your-own-themes)).
+Cette page est ce qui va à l’intérieur. N’en écrivez pas un à partir de rien : **Dupliquez** un thème
+proche de ce que vous voulez et changez la copie — elle a déjà toutes les couleurs dedans.
+
+```json
+{
+  "formatVersion": 2,
+  "id": "night-shift",
+  "name": "Night Shift",
+  "kind": "dark",
+  "font": { "family": "IBM Plex Sans" },
+  "radius": { "scale": 0.5, "steps": { "card": 4 } },
+  "colors": {
+    "SurfaceAbyss": "#08080A",
+    "BgApp": "#0F0F12",
+    "…": "one entry for every token"
+  }
+}
+```
+
+## Clés
+
+| Clé | Ce qu’elle contient |
+|---|---|
+| `formatVersion` | `1` (couleurs seules), `2` (couleurs, et aussi `font` et `radius`) ou `3` (aussi `font.values`) |
+| `id` | Ce dont Nota se souvient pour votre choix : lettres minuscules, chiffres et tirets simples, comme `night-shift`. Pas l’id d’un thème intégré (`studio-dark`, `studio-light`, `ember-graphite`, `ember-paper`), pas `system`, et pas l’id d’un autre fichier du dossier |
+| `name` | Le nom sur la carte, 1–40 caractères |
+| `kind` | `dark` ou `light` — dans quelle rangée la carte se place, et quel emplacement elle peut remplir sous **Suivre le système** |
+| `colors` | Une couleur `#RRGGBB` pour chaque jeton ci-dessous. Quelques jetons peuvent être translucides et prendre `#AARRGGBB` |
+| `font` | Format 2 ou 3, facultatif. `{ "family": "<font name>" }` ; le format 3 peut ajouter `"values": "<font name>"`, et alors `family` peut être omis |
+| `radius` | Format 2 ou 3, facultatif. `{ "scale": …, "steps": { … } }` |
+
+Le nom du fichier est à vous ; Nota s’en tient à l’`id` à l’intérieur. Les fichiers que Nota écrit
+lui-même (**Dupliquer**, ou une IA qui enregistre un thème) sont nommés `<id>.json`. Nota ne lit que
+les fichiers `.json` d’au plus 256 Ko, et une clé inconnue est un problème, donc une faute de frappe
+ne passe pas en silence.
+
+## Couleurs
+
+Chaque thème définit les mêmes 122 jetons, un par rôle — un thème ne peut pas en omettre un. Ils
+viennent par groupes :
+
+| Groupe | Ce qu’il colore |
+|---|---|
+| Surfaces | La fenêtre, les panneaux, les voies, les zones surélevées et enfoncées |
+| Grille + lignes de graphique | Les lignes de temps, de mesure et de rangée ; les bordures de graphique |
+| Texte | Du corps de texte aux titres, au texte désactivé et aux étiquettes d’axe |
+| Bordures | Les bordures par défaut et fortes, les coutures, les règles |
+| Accent | La famille d’accent — remplacée par votre [couleur d’accent](../../preferences/appearance/#accent-colour) sauf si elle est **Orange** |
+| États | Record, success, warning, mute, solo, et l’encre dessinée dessus |
+| Données + modulation | Les courbes de graphique, la modulation, les seuils, les marqueurs |
+| Éléments d’interface teintés | Les en-têtes de piste sélectionnés et gelés, la teinte de muet, le voile derrière les boîtes de dialogue, les infobulles |
+| Puits et relief | Les pistes de potentiomètres, les gorges, les sections et en-têtes d’appareils, les biseaux |
+| Touches de piano | Les touches blanches et noires, pleine taille et mini |
+| Palette de pistes | Les neuf couleurs de piste, le master et les deux retours |
+| Cibles de nuances de piste | Vers quoi une couleur de piste est mélangée pour les nuances plus claires et plus foncées |
+| Rampe d’accent Fluent | L’accent tel que les commandes standard le prennent |
+| Ombres | Les ombres de biseau, de popover et de modal — translucides |
+
+Le fichier les liste dans cet ordre. Un assistant IA connecté à Nota peut donner la liste complète
+avec à quoi sert chacun (`get_theme_catalogue`, voir [Contrôle par IA (MCP)](../../ai/mcp/#design-a-theme)).
+
+## Police
+
+`font.family` remplace Geist, la police de Nota lui-même, pour tout le texte de Nota — menus,
+panneaux, cartes d’appareils, piano roll — aux mêmes tailles et graisses. Utilisez le nom que votre
+système montre pour une police installée, comme `Helvetica Neue` ou `Segoe UI`. Les icônes, les
+fenêtres de plug-in et [Nota Remote](../../control/nota-remote/) gardent leur propre look.
+
+Une police qui n’est pas installée sur cet ordinateur n’est pas une erreur : Nota utilise Geist et
+la carte le dit. Sans `font`, le thème utilise Geist.
+
+`font.values` (format 3) est la police pour les valeurs et les lectures : tempo, position, dB, Hz,
+compteurs. Sans elle, les valeurs sont en Geist sous le nouveau look et en Geist Mono sous le
+[look Classique](../../preferences/appearance/#classic-look). Une police de valeurs qui n’est pas
+installée est aussi un avertissement, et la police propre au look est utilisée.
+
+```json
+"font": { "family": "IBM Plex Sans", "values": "IBM Plex Mono" }
+```
+
+## Coins
+
+`radius.scale` multiplie tous les coins arrondis de Nota : `1` est le design (la valeur par défaut),
+`0` rend tout carré, `2` deux fois plus arrondi. Toute valeur de 0 à 2.
+
+`radius.steps` règle précisément des pas individuels de l’échelle des coins, en pixels de 0 à 24, et
+l’emporte sur `scale` pour ce pas :
+
+| Pas | Px conception | Où |
+|---|---|---|
+| `card` | 9 | Cartes d’appareils, groupes de barre d’outils, boîtes de dialogue |
+| `group` | 7 | Boutons d’icônes, puces, groupes de segments, sections d’appareils, recherche, menus |
+| `field` | 6 | Champs, menus déroulants, clips, interrupteurs, surlignages de rangée |
+| `cell` | 5 | Cellules de segments, boutons de piste, infobulles, emplacements Session |
+| `valueBar` | 4 | Barres de valeur, curseurs, têtes de fader |
+| `switch` | 3 | Glissières d’interrupteurs |
+| `fine` | 2 | Curseurs d’interrupteurs, notes, barres dans un tracé, canaux de vumètre |
+
+Un pas sans sa propre valeur vaut la valeur de conception multipliée par `scale`, arrondie à des
+pixels entiers. Les panneaux ancrés restent carrés dans tous les thèmes.
+
+Un thème avec une clé `radius` garde ses coins sous le
+[look Classique](../../preferences/appearance/#classic-look). Sans elle, il prend les coins
+classiques là : 3 px pour `card`, `group` et `field`, 2 px pour le reste.
+
+## Vérifications
+
+Nota vérifie un fichier de thème quand il lit le dossier. Deux genres de résultats :
+
+- **Problèmes** — le fichier ne peut pas être appliqué : ce n’est pas du JSON, une clé est manquante ou
+  inconnue, une couleur n’est pas une valeur hexadécimale, un jeton est manquant, l’id est pris,
+  `font` ou `radius` apparaissent dans le format 1, un nombre est hors plage. Chacun est listé sous
+  les cartes avec le jeton ou la clé concerné, tous en même temps.
+- **Avertissements** — le thème se charge, mais quelque chose est difficile à lire. Nota mesure les
+  mêmes paires auxquelles il soumet ses propres thèmes : le corps de texte contre les surfaces
+  principales (contraste 4,5 ou plus), le texte plus faible (3,0 et 2,5), l’accent lumineux sur
+  l’arrière-plan, le texte sur l’accent, muet, solo, record et les couleurs de piste, et si les
+  couleurs de piste — et accent, muet, solo et record — sont assez éloignées pour se distinguer.
+  Une police manquante est aussi un avertissement.
+
+<Aside>
+Les avertissements sont des conseils, pas des règles : un thème avec un ou deux avertissements peut
+ressembler exactement à ce que vous vouliez. Survolez le compte sur la carte pour voir ce qui a été
+mesuré.
+</Aside>

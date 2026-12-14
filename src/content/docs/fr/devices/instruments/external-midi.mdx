@@ -1,0 +1,79 @@
+---
+title: "External MIDI"
+description: "Jouer un synthé matériel, une boîte à rythmes ou un synthé logiciel dans une autre application depuis une piste : ce que la piste joue va vers une sortie MIDI au lieu de faire du son."
+sidebar:
+  order: 17
+since: "0.61.1"
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/ExternalMidi.h
+  - src/native/nota.engine/modules/engine/src/io/MidiOutService.h
+  - src/managed/Nota.App/DeviceCards/Instruments/ExternalMidiInstrumentCard.cs
+  - src/managed/Nota.App/MidiRolesWindow.cs
+  - src/managed/Nota.Application/Midi/MidiOutputRoles.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+External MIDI se place là où va l’instrument d’une piste, mais ne fait aucun son par lui-même : il envoie ce que
+la piste joue vers une sortie MIDI — un synthé matériel, une boîte à rythmes, un module de sons, ou un synthé
+logiciel dans une autre application via un port MIDI virtuel. Utilisez-le quand le son vit en dehors de Nota.
+
+<Shot id="devices/instruments/external-midi/card" alt="External MIDI : les sélecteurs Sortie et Canal et la ligne d’état" />
+
+Ajoutez-le comme n’importe quel instrument — depuis le navigateur (**Instruments ▸ External**), ou avec **Remplacer…**
+sur l’instrument d’une piste (les clips et les effets restent ; **Annuler** remet l’ancien instrument).
+
+**Ce qu’il envoie :** tout ce que la piste joue — les clips dans l’Arrangement et dans la Session, et ce que
+vous jouez en direct — **après les effets MIDI de la piste**, donc Nota Arp ou Nota Chord pilotent le synthé ; avec
+la pédale de sustain, la molette de pitch, la pression, d’autres contrôleurs et les keyswitches d’articulation et
+changements de programme. Les notes sont calées pour arriver ensemble avec l’audio de Nota lui-même.
+
+## La carte
+
+| Contrôle | Ce qu’il fait |
+|---|---|
+| **Sortie** | La sortie MIDI vers laquelle il envoie. Le menu liste les sorties connectées, puis **Aucun**. Une sortie choisie qui n’est pas connectée reste choisie, affichée sous son nom comme **non connecté**. Au-dessus : les [rôles de sortie](#rôles-de-sortie) du projet et **Gérer les rôles…**. |
+| **Canal** | **Canal 1**–**Canal 16** : chaque message sort sur ce canal. **Conserver les canaux (MPE)** : chaque note reçoit son propre canal (2–16, style MPE) avec son propre bend, sa propre pression et son propre slide ; la molette de pitch, la pédale et les autres contrôleurs vont sur le canal 1. Utilisez-le pour un synthé MPE. |
+| État | **Envoi**, **Non connecté** (rien n’est envoyé tant qu’il n’est pas revenu) ou **Choisir une sortie…**. |
+
+## Les notes se terminent toujours
+
+Ce qui termine une note dans Nota la termine sur le synthé, au niveau de la sortie et sur le canal vers lequel elle a
+été envoyée : un arrêt, une piste en muet ou exclue du solo, un clip Session qui s’arrête, la suppression de la
+piste, le choix d’une autre sortie ou d’un autre canal, et **Annuler**. Seules les notes que cette piste a commencées
+se terminent — une autre piste jouant le même synthé continue de sonner.
+
+Si le synthé est débranché pendant que des notes sont tenues, Nota ne lui envoie rien pendant son absence. Quand il
+revient, Nota termine d’abord les notes tenues, puis envoie **Sustain off** et **All Notes Off** sur les
+canaux que la piste utilisait, pour que rien ne reste suspendu.
+
+Seule la sortie que vous avez choisie est utilisée : un port avec un nom similaire — ou deux ports listés sous le
+même nom — ne la remplace jamais.
+
+Un export ou un bounce ne joue pas le synthé (faites le rendu de son audio en le réenregistrant dans Nota). Une piste
+External MIDI ne peut pas être gelée, et elle n’est pas proposée comme chaîne d’Instrument Rack.
+
+## Rôles de sortie
+
+<At id="ui:device.instruments.external-midi" /> Un rôle est un nom pour une destination — **Stage Synth**, **Bass Module** — que les pistes suivent au
+lieu de nommer elles-mêmes le port. Choisissez un rôle dans le menu **Sortie** ; la carte l’affiche avec son port,
+comme **Stage Synth → USB MIDI 1**.
+
+**Gérer les rôles…** ajoute, renomme, lie et supprime des rôles. Quand votre interface change avant un concert,
+choisissez la nouvelle sortie pour le rôle là : chaque piste qui le suit passe à cette sortie, chacune gardant son
+propre canal, en une seule étape d’annulation. L’infobulle liste les pistes qui vont bouger. La réattribution attend que le transport soit arrêté, et un rôle que des pistes suivent encore ne peut pas être supprimé — dirigez-les
+ailleurs d’abord.
+
+Les rôles sont enregistrés avec le projet. Pour voir quelle piste va où, ouvrez
+[Routages MIDI](../../../views/mixer/#midi-routes) dans le Mixeur.
+
+## Conseils
+
+- **Arpéger un synthé matériel :** External MIDI sur la piste, Nota Arp devant lui, le canal du synthé sur la
+  carte — puis jouez ou lancez un clip.
+- **Plusieurs parties d’un module multitimbral :** une piste External MIDI par partie, chacune sur le canal de la
+  partie, toutes suivant le même rôle.
+- **Entendre le synthé dans votre mix :** routez son audio vers une piste audio et écoutez-le, ou enregistrez-le.

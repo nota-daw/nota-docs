@@ -1,0 +1,24 @@
+---
+title: "Contrôle par IA (MCP)"
+description: "Réglages ▸ Contrôle par IA (MCP) : l’interrupteur du serveur MCP de Nota, son port et son état, et une config prête pour Claude Desktop ou Claude Code."
+sidebar:
+  order: 7
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Mcp.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/mcp" alt="Réglages ▸ Contrôle par IA (MCP)" />
+
+| Réglage | Ce qu’il fait |
+|---|---|
+| **Activer le serveur MCP (laisser une IA piloter Nota)** | Désactivé par défaut. Activé : un assistant IA de cet ordinateur peut travailler dans le projet ouvert |
+| **Port** | Le port d’écoute du serveur, **3900** par défaut. Le changer si un autre programme utilise ce port |
+| **État** | **Écoute sur http://127.0.0.1:3900/ (boucle locale)** pendant son fonctionnement, **Désactivé** sinon. Seuls les programmes de cet ordinateur y ont accès |
+| **Copier la config** | Copie une config prête avec le port actuel ; l’ajouter (ou l’URL) comme serveur MCP dans Claude Desktop ou Claude Code |
+
+Ce qu’un assistant peut y faire, et comment en configurer un : [Contrôle par IA (MCP)](../../ai/mcp/).
