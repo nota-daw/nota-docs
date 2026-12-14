@@ -1,0 +1,83 @@
+---
+title: "Custom MIDI effect"
+description: "A MIDI effect you write yourself: a short script that changes, adds and delays notes, placed to the sample inside the engine."
+sidebar:
+  order: 7
+since: "0.62.3"
+updated: "0.62.3"
+status: draft
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomMidiBody.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.Events.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomMidiEffectDsp.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Experimental">
+The Custom MIDI effect is part of Scripting, which is off by default. Turn it on in
+[Settings ▸ Experimental](../../../preferences/experimental/) and restart Nota.
+</Aside>
+
+The **Custom MIDI effect** is a MIDI effect you write. It sits before the instrument like any
+MIDI effect and decides what happens to each note: pass it on, change its pitch, velocity or
+time, add more notes, or drop it. It is written in the same small part of JavaScript as the
+[Custom audio effect](../../audio-effects/custom/) and runs inside the engine, so live
+playing, clips and export all hear the same thing, each note on its exact sample.
+
+Find it in the browser under **MIDI effects › Custom**, or type "custom" in the command
+palette. A new one starts as a fifth echo: every note plays, and a fifth above it follows an
+eighth note later at half velocity, with **Interval** and **Delay** knobs.
+
+## The card
+
+Each parameter the script declares is a knob on the card, with its value under it. The knobs
+automate, take MIDI Learn and are saved with the project. When the script is not running,
+the card says why on one line — no script yet, a script from another Nota that you have not
+allowed (**Allow**), or one that was turned off because it ran too long (**Turn on**) — and
+notes pass through unchanged. **Edit** in the header opens the script.
+
+## Edit the script
+
+The editor is the same window as the Custom audio effect's: the script is checked as you
+type, names complete after two letters, and **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>,
+<Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac) swaps the new version in while playing. Each apply is one
+undo step, and knobs that keep their name keep their value. Notes that are sounding when you
+apply end first, so nothing hangs.
+
+```js
+export default device({
+  kind: "midi",
+  name: "Fifth echo",
+  params: { delay: noteValue("1/16"), level: percent(50) },
+  onNote(n) {
+    send(n);
+    send({ ...n, pitch: n.pitch + 7, velocity: n.velocity * level, at: n.at + beats(delay) });
+  },
+});
+```
+
+- **`onNote(n)`** runs for each note that starts, **`onNoteOff(n)`** for each that ends, and
+  **`onTick(t)`** once per audio block, with `t.from` and `t.to` in beats.
+- A note has `pitch` (0–127), `velocity` (0–1), `channel`, `at` (samples into the block) and
+  `id`. It cannot be changed; send a copy with changes instead: `{ ...n, pitch: 64 }`. A copy
+  can change `pitch`, `velocity` and `at`; it keeps the channel of the note it came from.
+- **`send(note)`** plays a note. `noteOn(pitch, velocity, at)` and `noteOff(pitch, at)` make
+  one from scratch — in `onTick`, for example.
+- **`beats(b)`** is a number of beats in samples at the current tempo; a `noteValue`
+  parameter reads in beats, so `at: n.at + beats(delay)` delays by that note value.
+  `ms(x)` gives milliseconds in samples.
+- Helpers: `random()` (0–1), `quantize(pitch, root, scale)`, `chordNote(pitch, chord,
+  index)` and `counter(length)`.
+
+Without `onNoteOff`, the notes `onNote` sent for a note end when that note ends, each as late
+as it started. Without `onNote`, notes pass through. A note sent later than the current block
+waits in a queue of 512; more than that are dropped.
+
+<Aside>
+Controllers (CC, pitch bend, aftertouch) do not reach a Custom MIDI effect yet, so a script
+cannot react to them; `onCC` is refused when the script is checked.
+</Aside>

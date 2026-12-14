@@ -182,6 +182,7 @@ sections:
       - {kind: 3, name: Nota Length,   page: devices/midi-effects/length,   engine: MidiNoteLength.h, card: LengthMidiBody.cs,   mockup: Nota Length.html, status: done}
       - {kind: 4, name: Nota Velocity, page: devices/midi-effects/velocity, engine: MidiVelocity.h,   card: VelocityMidiBody.cs, mockup: Nota Velocity.html, status: done}
       - {kind: 5, name: Nota Random,   page: devices/midi-effects/random,   engine: MidiRandom.h,     card: RandomMidiBody.cs,   mockup: Nota Random.html, status: done}
+      - {kind: 7, name: Custom MIDI effect, page: devices/midi-effects/custom, engine: CustomMidiEffect.h, card: ../../CustomDevices/CustomMidiBody.cs, status: draft}   # written by the user as a script (nota specs/127 step 5)
     # Racks. Card: src/managed/Nota.App/DeviceCards/Rack/
     racks:
       - {kind: "instrument 3", name: Nota Instrument Rack,   page: devices/racks/instrument-rack,   engine: RackInstrument.h, card: RackCard.cs, mockup: Nota Racks.html, covers: [chains, chain MIDI effects (#329), zones + probe, mono/glide], status: done}
