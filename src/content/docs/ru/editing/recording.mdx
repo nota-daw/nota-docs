@@ -3,9 +3,10 @@ title: Запись
 description: Запись аудио и MIDI — подготовка треков, входы, мониторинг, предотсчёт, запись поверх лупа, запись в слоты Session и запись исполнения из Session в Arrangement.
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
   - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
   - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
   - src/managed/Nota.App/ArrangementView.cs
@@ -129,7 +130,7 @@ import At from '@components/At.astro';
 Один проход, выключенный луп, MIDI и слоты Session по-прежнему дают один клип и ни одного
 дубля.
 
-Для **MIDI** то, что делает новый проход, выбирает кнопка записи в лупе рядом с **Loop** в транспорте (а также
+Для **MIDI** выберите режим следующего прохода стрелкой справа от **Record** (или нажмите
 <Kbd>⌘ ⇧ R</Kbd> или **Transport → Loop record: overdub / replace**):
 
 - **Overdub** — каждый проход добавляется к дублю. Так удобно собирать бит слоями: на первом

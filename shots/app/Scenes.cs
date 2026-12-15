@@ -473,6 +473,19 @@ public sealed class Scenes
     private void Main(Shot shot)
     {
         var mw = MainWindow(shot);
+        if (shot.Bool("dspMonitor"))
+        {
+            Invoke(mw, "OpenDspMonitor");
+            var monitor = mw.OwnedWindows.Single(w => w.GetType().Name == "DspMonitor");
+            try
+            {
+                Scale2(monitor);
+                Pump(90);
+                Save(monitor, shot.Id);
+            }
+            finally { monitor.Close(); }
+            return;
+        }
         ConnectControllers(shot);
         var view = shot.Str("view") ?? "arrangement";
         Invoke(mw, view switch { "session" => "OnShowSession", "modular" => "OnShowModular", _ => "OnShowArrangement" }, null, new RoutedEventArgs());

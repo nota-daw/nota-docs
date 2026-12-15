@@ -3,9 +3,10 @@ title: "Piano roll"
 description: "Modifier des clips MIDI : dessiner et déplacer des notes, vélocité, grille et quantification, gamme et repli, enveloppes de clip et outils de génération et de transformation."
 sidebar:
   order: 1
-updated: "0.59.1"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
   - src/managed/Nota.Application/Editing/VelocityReset.cs
@@ -36,6 +37,11 @@ import At from '@components/At.astro';
 **Clip** du panneau du bas.
 
 <Shot id="start-here/clip-editor" alt="Un clip MIDI dans l’éditeur de clip : réglages du clip à gauche, notes et tiges de vélocité à droite" />
+
+La flèche à côté du nom du clip permet de changer de clip. Survolez une icône
+ou utilisez la touche Tab pour lire son aide. La flèche après les outils ouvre
+leurs options, dont le rectangle de sélection et le lasso. Le menu **⋯** donne
+accès au gel de la piste et aux commandes qui ne tiennent plus dans la barre.
 
 ## Notes
 

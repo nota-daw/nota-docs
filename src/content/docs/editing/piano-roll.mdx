@@ -3,9 +3,10 @@ title: Piano roll
 description: Editing MIDI clips — the edit tools, drawing and moving notes, velocity, controllers, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
-updated: "0.62.2"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
   - src/managed/Nota.App/Pattern/PatternView.cs
@@ -49,6 +50,11 @@ import At from '@components/At.astro';
 tab of the panel at the bottom.
 
 <Shot id="start-here/clip-editor" alt="A MIDI clip in the clip editor: one header row with the tool palette, the side panel on the left, the notes and velocity stems beside it" />
+
+Open the arrow beside the clip name to switch between editable clips. Hover or
+tab to a control for help. The arrow after the tools opens the active tool’s
+options, including **Marquee** and **Lasso** for **Select**. In the dock, **⋯**
+holds track actions such as **Freeze** and any controls that no longer fit.
 
 ## The editor
 

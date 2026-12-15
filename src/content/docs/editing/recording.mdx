@@ -3,9 +3,10 @@ title: Recording
 description: Recording audio and MIDI — arming tracks, inputs, monitoring, count-in, recording over a loop, recording into Session slots, and recording a Session performance into the Arrangement.
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
   - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
   - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
   - src/managed/Nota.App/ArrangementView.cs
@@ -127,7 +128,7 @@ one undo step. Takes are saved with the project.
 
 One pass, the loop off, MIDI and Session slots still make a single clip and no takes.
 
-For **MIDI**, the loop-record button next to **Loop** in the transport chooses what a new pass does
+For **MIDI**, choose how to record the next pass with the arrow beside **Record**
 (<Kbd>⌘ ⇧ R</Kbd> or **Transport → Loop record: overdub / replace** switch it too):
 
 - **Overdub** — every pass adds to the take. Build a beat in layers: kick on the first pass,
