@@ -3,9 +3,13 @@ title: "Transport"
 description: "Lecture, arrêt et enregistrement ; tempo, signature rythmique et tonalité du projet ; boucle, métronome, décompte, grille et suivi."
 sidebar:
   order: 3
-updated: "0.56.1"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/DspMonitor.cs
+  - src/managed/Nota.App/DspAdvanced.cs
+  - src/managed/Nota.App/ClickPatternEditor.cs
+  - src/managed/Nota.App/MetronomeOptions.cs
   - src/managed/Nota.App/MainWindow.axaml
   - src/managed/Nota.App/MainWindow.axaml.cs
   - src/managed/Nota.App/MainWindow.Input.cs
@@ -78,15 +82,22 @@ ne sont pas touchés.
 Les notes que vous tenez au-delà de la fin de la boucle continuent de sonner, et les queues de relâchement se
 prolongent dans le passage suivant.
 
-La cellule **Superposer** / **Remplacer** à côté (<Kbd>⌘ ⇧ R</Kbd>) règle la façon dont le MIDI enregistré dans la
-boucle se combine d’un passage à l’autre : voir
-[Enregistrer sur une boucle](../../editing/recording/#enregistrer-sur-une-boucle).
+Cliquez sur la flèche à droite du bouton d’enregistrement pour choisir le mode
+sans lancer la prise. **Superposer** ajoute les nouvelles notes. Avec **Remplacer**,
+la première note du passage remplace les passages précédents de la prise.
+<Kbd>⌘ ⇧ R</Kbd> change aussi de mode. Voir [Enregistrer sur une boucle](../../editing/recording/#enregistrer-sur-une-boucle).
 
 ## Métronome et décompte
 
 Le bouton de métronome (<Kbd>⌘ M</Kbd>) clique sur chaque temps pendant la lecture ou l’enregistrement.
 
-Faites un **clic droit** dessus pour choisir un **décompte** : désactivé, 1, 2 ou 4 mesures de clics avant Lecture et
+Faites un **clic droit** pour régler de 1 à 32 clics par mesure. Cliquez sur une
+case pour changer son accent (anneau, point ou tiret pour un silence), ou faites
+un clic droit pour le choisir. À l’arrêt, **Preview** joue le motif au tempo du
+projet sans déplacer la tête de lecture. **Stop** termine l’écoute. Le signet
+près de la liste enregistre le motif et ses deux sons.
+
+Dans **Options**, choisissez un **décompte** : désactivé, 1, 2 ou 4 mesures de clics avant Lecture et
 Enregistrement depuis l’arrêt, et avant qu’un emplacement de Session n’enregistre depuis l’arrêt. Le décompte sonne
 même métronome éteint, l’indicateur de position compte les mesures avant le début (−2.1, −1.4 …), et les clics ne
 sont jamais enregistrés. Arrêt annule un décompte. Nota retient le réglage.
@@ -144,6 +155,18 @@ Elles sont aussi dans **Édition ▸ Grille**.
   par l’ensemble du processus Nota, à la même échelle que le moniteur de votre système. Quand la fenêtre est étroite,
   l’indicateur se replie sur son seul nombre et c’est la dernière chose de la ligne à disparaître.
 - **Master** : le volume général, avec l’indicateur de niveau du master en dessous.
+
+<Shot id="basics/dsp-monitor" alt="Moniteur DSP avec historique de charge, mémoire et réglages audio" />
+
+Cliquez sur **DSP** dans la barre ou dans **⋯**. Choisissez 10, 30 ou 60 secondes
+et survolez le graphique pour examiner la charge et les coupures. La pause fige
+l’affichage sans interrompre les mesures. La remise à zéro efface uniquement
+l’historique de cette fenêtre. La charge DSP indique la part du temps du tampon
+consacrée au son. Le CPU de Nota couvre tout le processus. La mémoire partagée
+est comptée une seule fois, avec les autres usages. La vue avancée regroupe les
+processeurs logiques par cœur lorsque cette information est disponible. Chaque
+fil audio est mesuré relativement à un processeur logique. Un tiret indique
+une mesure indisponible.
 
 <Aside type="tip">
 Les touches de transport fonctionnent dans toutes les fenêtres de Nota, y compris une fenêtre d’appareil détachée et

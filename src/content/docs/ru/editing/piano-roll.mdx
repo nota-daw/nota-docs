@@ -3,9 +3,10 @@ title: Piano roll
 description: Редактирование MIDI-клипов — инструменты правки, рисование и перемещение нот, velocity, контроллеры, сетка и квантизация, лад и Fold, огибающие клипа и инструменты генерации и трансформации.
 sidebar:
   order: 1
-updated: "0.62.2"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
   - src/managed/Nota.App/Pattern/PatternView.cs
@@ -49,6 +50,12 @@ import At from '@components/At.astro';
 **Clip** нижней панели.
 
 <Shot id="start-here/clip-editor" alt="MIDI-клип в редакторе: одна строка заголовка с палитрой инструментов, боковая панель слева, рядом ноты и столбики velocity" />
+
+Стрелка рядом с именем клипа открывает список доступных для правки клипов.
+Наведите указатель или перейдите к кнопке клавишей Tab, чтобы увидеть подсказку.
+Стрелка после инструментов открывает настройки выбранного инструмента, в том
+числе **Marquee** и **Lasso** для **Select**. В нижней панели меню **⋯** содержит
+действия с дорожкой, включая **Freeze**, и кнопки, которые не поместились.
 
 ## Редактор
 

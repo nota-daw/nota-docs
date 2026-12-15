@@ -52,6 +52,7 @@ shots:
   - { id: start-here/about, source: app, scene: about }
   - { id: start-here/update-notice, source: app, scene: main, args: {view: "arrangement", update: "available", element: "UpdateHost"} }
   - { id: basics/unsaved-dialog, source: app, scene: unsaved }
+  - { id: basics/dsp-monitor, source: app, scene: main, args: {dspMonitor: true} }
   - { id: basics/transport-bar, source: app, scene: main, args: {view: "arrangement", element: "TransportBar"} }
   - { id: basics/metronome-pattern, source: app, scene: main, args: {view: "arrangement", metronome: "Click pattern"} }
   - { id: basics/metronome-sounds, source: app, scene: main, args: {view: "arrangement", metronome: "Sounds"} }

@@ -43,8 +43,8 @@ sections:
       sources: [src/managed/Nota.App/HistoryView.cs, src/managed/Nota.App/MainWindow.History.cs]
       status: done
     - page: basics/transport
-      covers: [play/stop/record, stop returns to launch point, position bars↔time, tempo (whole-number drag), time signature, project key, loop ⌘L, metronome ⌘M, count-in, follow, launch quantize, narrow bar and the ⋯ overflow menu]
-      sources: [src/managed/Nota.App/MainWindow.axaml, src/managed/Nota.App/MainWindow.TransportFit.cs, src/managed/Nota.App/MainWindow.TransportOverflow.cs, src/native/nota.engine/modules/engine/include/nota/engine/Transport.h]
+      covers: [play/stop/record, stop returns to launch point, position bars↔time, tempo (whole-number drag), time signature, project key, loop ⌘L, Overdub and Replace beside Record, DSP and memory monitor, click preview, metronome ⌘M, count-in, follow, launch quantize, narrow bar and the ⋯ overflow menu]
+      sources: [src/managed/Nota.App/MainWindow.axaml, src/managed/Nota.App/MainWindow.TransportFit.cs, src/managed/Nota.App/MainWindow.TransportOverflow.cs, src/managed/Nota.App/DspMonitor.cs, src/managed/Nota.App/ClickPatternEditor.cs, src/native/nota.engine/modules/engine/include/nota/engine/Transport.h]
       mockup: Nota Transport.html
       status: done
     - page: basics/tracks
@@ -91,8 +91,8 @@ sections:
 
   editing:
     - page: editing/piano-roll
-      covers: [MIDI clip editor, draw/select/move notes, velocity, keys (arrows, ⇧ octave, ⌘A/⌘D), Pattern step grid (any MIDI clip, per-row step size, velocity in the steps), typing notes from the computer keyboard, several clips at once (clip strip, reference clips), header row + side panel + status line, edit tools (Select/Draw/Paint/Line/Erase/Split/Mute, secondary tool, chord stamp, keep in scale), segment bend in lanes]
-      sources: [src/managed/Nota.App/PianoRollView.cs, src/managed/Nota.Application/Editing/VelocityReset.cs, src/managed/Nota.App/PianoRollView.ClipStrip.cs, src/managed/Nota.Application/Editing/ClipSet.cs, src/managed/Nota.App/ClipEditorView.cs, src/managed/Nota.App/ClipEditorKit.cs, src/managed/Nota.App/Pattern/PatternView.cs, src/managed/Nota.App/Pattern/PatternLane.cs, src/managed/Nota.App/MainWindow.Input.cs, src/managed/Nota.App/ClipToolPalette.cs, src/managed/Nota.App/ClipSidePanel.cs, src/managed/Nota.App/PianoRollView.Tools.cs, src/managed/Nota.App/PianoRollView.Tools.Strokes.cs]
+      covers: [MIDI clip editor, draw/select/move notes, velocity, keys (arrows, ⇧ octave, ⌘A/⌘D), Pattern step grid (any MIDI clip, per-row step size, velocity in the steps), typing notes from the computer keyboard, several clips at once (clip strip, reference clips), compact toolbar + clip picker + overflow + side panel + status line, edit tools (Select/Draw/Paint/Line/Erase/Split/Mute, secondary tool, chord stamp, keep in scale), segment bend in lanes]
+      sources: [src/managed/Nota.App/PianoRollView.cs, src/managed/Nota.Application/Editing/VelocityReset.cs, src/managed/Nota.App/PianoRollView.ClipStrip.cs, src/managed/Nota.Application/Editing/ClipSet.cs, src/managed/Nota.App/ClipEditorView.cs, src/managed/Nota.App/MidiClipToolbar.cs, src/managed/Nota.App/ClipEditorKit.cs, src/managed/Nota.App/Pattern/PatternView.cs, src/managed/Nota.App/Pattern/PatternLane.cs, src/managed/Nota.App/MainWindow.Input.cs, src/managed/Nota.App/ClipToolPalette.cs, src/managed/Nota.App/ClipSidePanel.cs, src/managed/Nota.App/PianoRollView.Tools.cs, src/managed/Nota.App/PianoRollView.Tools.Strokes.cs]
       mockup: Nota Clip Editor.html
       status: done
     - page: editing/audio-clips
