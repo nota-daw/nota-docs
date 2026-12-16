@@ -5,7 +5,7 @@ sidebar:
   order: 4
 since: "0.62.2"
 updated: "0.62.3"
-status: draft
+status: done
 sources:
   - src/managed/Nota.App/Scripting/ScriptsPanel.cs
   - src/managed/Nota.App/Scripting/UserToolForm.cs
@@ -15,6 +15,7 @@ sources:
   - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
   - src/managed/Nota.Scripting/Events/EventHub.cs
   - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/ToolSharingUi.cs
   - src/managed/Nota.App/Scripting/PatchEditor.cs
   - src/managed/Nota.App/Scripting/PatchBoard.cs
   - src/managed/Nota.App/Scripting/PatchBox.cs
@@ -22,8 +23,8 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
-import { Aside, Steps } from '@astrojs/starlight/components';
 import Shot from '@components/Shot.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="Экспериментальная функция">
 Scripting по умолчанию выключен. Включите его в [Settings ▸ Experimental](../../preferences/experimental/)
@@ -43,6 +44,8 @@ Scripting по умолчанию выключен. Включите его в [
 Наверху — список скриптов из библиотеки и проекта, с поиском и кнопкой **New script**. Под
 редактором — складывающийся раздел **Tool** и **Console**.
 
+<Shot id="ai/scripts" alt="Панель Scripts с открытым скриптом Tempo check, кнопкой Run и результатом в консоли." />
+
 ## Напишите и запустите скрипт
 
 <Steps>
@@ -53,9 +56,8 @@ Scripting по умолчанию выключен. Включите его в [
 </Steps>
 
 ```js
-const t = nota.get_transport();
-nota.set_tempo({ bpm: t.bpm * 2 });
-log("Tempo is", t.bpm * 2);
+const { bpm } = nota.get_transport();
+log("Current tempo:", bpm);
 ```
 
 Если запуск не удался — ошибка, лимит или **Stop**, — всё, что он изменил, возвращается, а
@@ -68,11 +70,13 @@ log("Tempo is", t.bpm * 2);
 
 ```js
 export default tool({
-  name: "Swing it",
-  description: "Push the off-beats later",
+  name: "Set project tempo",
+  description: "Change the project tempo",
   can: "change",
-  params: { amount: percent(20), keepDownbeats: yesNo(true), where: track() },
-  run({ amount, keepDownbeats, where }) { /* ... */ },
+  params: { bpm: number(20, 300, 120, "BPM") },
+  run({ bpm }) {
+    nota.set_tempo({ bpm });
+  },
 });
 ```
 
@@ -148,6 +152,13 @@ Scripts создаёт патч и открывает **Patch editor**.
 остановился. В панели Scripts патч виден как этот скрипт, а кнопка **Open patch** открывает
 его для правки. Ассистент тоже умеет набросать патч; разрешаете его так же, как скрипт.
 
+### Пример с приглушением через такт
+
+1. Соедините выход **Fired** блока **On bar start** со входом **Run** блока **If**, а выход **Bar** — со входом **A** блока **Math**.
+2. В **Math** выберите операцию `mod` и задайте **B** = 2. Соедините **Out** со входом **Value** блока **If**. В **If** выберите `=` и задайте **Than** = 1.
+3. Соедините **Yes** и **No** со входами **Run** двух блоков **Set track mute**. Подайте выход одного блока **Track** на **Track Id** обоих блоков. Оставьте **Mute** включённым в ветке **Yes** и выключенным в **No**.
+4. Включите патч и запустите воспроизведение. Трек приглушается на нечётных тактах. При остановке настройка **On stop** со значением **restore** возвращает его исходное состояние.
+
 ## Пусть AI поправит инструмент
 
 Ассистент знает, какой скрипт открыт, поэтому можно просто сказать «поправь это» или «добавь
@@ -163,3 +174,11 @@ Scripts создаёт патч и открывает **Patch editor**.
 позволяет нажать **Allow** для одного, **Allow all** или **Keep off**.
 
 <Aside>Скрипт, изменённый вне Nota, снова выключается, пока вы его не разрешите.</Aside>
+
+## Поделитесь инструментом
+
+Выберите **Export…** в меню инструмента, чтобы получить файл `.notatool`. На другом компьютере откройте список в **Scripts**, нажмите **Import…** и выберите файл. Импортированный инструмент появится в библиотеке. Откройте его и разрешите запуск после проверки.
+
+Чтобы сохранить скрипт вместе с проектом, выберите **Move to this project** в меню скрипта и сохраните проект. Если версия инструмента в проекте отличается от версии в библиотеке, **Update library** копирует версию проекта в библиотеку, а **Update project** переносит версию из библиотеки в проект.
+
+Для обработки аудио или MIDI внутри устройства откройте [патчи устройств](/ru/devices/custom-devices/).

@@ -5,7 +5,7 @@ sidebar:
   order: 27
 since: "0.62.3"
 updated: "0.62.3"
-status: draft
+status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
   - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
@@ -16,6 +16,7 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="Экспериментальная функция">
@@ -54,6 +55,8 @@ Custom audio effect входит в Scripting, который по умолча�
 её **Allow all** разрешает скрипты и custom-устройства проекта разом.
 
 ## Редактирование скрипта
+
+<Shot id="devices/custom-devices/code" alt="Вкладка Code редактора Custom audio effect со скриптом Gain и кнопкой Apply." />
 
 Окно редактора относится к одному устройству, в заголовке — дорожка и устройство. Плашка
 **CPU** в его шапке показывает, какую долю каждого аудиоблока скрипт занимает во время
@@ -112,3 +115,7 @@ export default device({
 показывает его в полосе над текстом с кнопками **Show in the editor** и **Discard**, и он
 начинает работать только после того, как вы его примените. Пока окно редактора на переднем
 плане, «это» или «устройство» в вашей просьбе означает именно его.
+
+## Патч и карточка
+
+Откройте **Patch**, чтобы собрать устройство из блоков, или **Card**, чтобы разложить его регуляторы. Инструкции по редактору и сохранению в библиотеку есть в разделе [«Патчи и карточки устройств»](../../custom-devices/).

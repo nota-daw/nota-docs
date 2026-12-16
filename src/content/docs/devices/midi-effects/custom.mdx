@@ -5,7 +5,7 @@ sidebar:
   order: 7
 since: "0.62.3"
 updated: "0.62.3"
-status: draft
+status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomMidiBody.cs
   - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
@@ -81,3 +81,7 @@ waits in a queue of 512; more than that are dropped.
 Controllers (CC, pitch bend, aftertouch) do not reach a Custom MIDI effect yet, so a script
 cannot react to them; `onCC` is refused when the script is checked.
 </Aside>
+
+## Patch and card
+
+Open **Patch** to build the device with boxes and wires, or **Card** to lay out its controls. See [Device patches and cards](../../custom-devices/) for the editor and library workflows.

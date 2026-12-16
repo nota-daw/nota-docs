@@ -5,7 +5,7 @@ sidebar:
   order: 4
 since: "0.62.2"
 updated: "0.62.3"
-status: draft
+status: done
 sources:
   - src/managed/Nota.App/Scripting/ScriptsPanel.cs
   - src/managed/Nota.App/Scripting/UserToolForm.cs
@@ -15,6 +15,7 @@ sources:
   - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
   - src/managed/Nota.Scripting/Events/EventHub.cs
   - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/ToolSharingUi.cs
   - src/managed/Nota.App/Scripting/PatchEditor.cs
   - src/managed/Nota.App/Scripting/PatchBoard.cs
   - src/managed/Nota.App/Scripting/PatchBox.cs
@@ -22,13 +23,13 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="Experimental">
 Scripting is off by default. Turn it on in [Settings ▸ Experimental](../../preferences/experimental/)
 and restart Nota.
 </Aside>
-import Shot from '@components/Shot.astro';
 
 A script is a few lines of JavaScript that do something in your project: set the tempo, rename
 tracks, nudge notes. It calls Nota's own operations — the same ones an AI client gets over
@@ -41,7 +42,9 @@ from the command palette. The panel opens on the right, above the [Assistant](/b
 both open they share the height — drag the line between them, double-click it to reset.
 
 At the top, the picker lists your library's scripts and the project's, with a search and
-**New script**. Under the editor sits the folding **Tool** section and the **Console**.
+**New script**. Under the editor sits the folding **Script** or **Tool** section and the **Console**.
+
+<Shot id="ai/scripts" alt="The Scripts panel with the Tempo check script open, the Run button and the result in the console." />
 
 ## Write and run a script
 
@@ -53,9 +56,8 @@ At the top, the picker lists your library's scripts and the project's, with a se
 </Steps>
 
 ```js
-const t = nota.get_transport();
-nota.set_tempo({ bpm: t.bpm * 2 });
-log("Tempo is", t.bpm * 2);
+const { bpm } = nota.get_transport();
+log("Current tempo:", bpm);
 ```
 
 If a run fails — an error, a limit, or **Stop** — everything it changed is put back and the
@@ -68,11 +70,13 @@ End a script with `export default tool({...})` and it becomes a tool:
 
 ```js
 export default tool({
-  name: "Swing it",
-  description: "Push the off-beats later",
+  name: "Set project tempo",
+  description: "Change the project tempo",
   can: "change",
-  params: { amount: percent(20), keepDownbeats: yesNo(true), where: track() },
-  run({ amount, keepDownbeats, where }) { /* ... */ },
+  params: { bpm: number(20, 300, 120, "BPM") },
+  run({ bpm }) {
+    nota.set_tempo({ bpm });
+  },
 });
 ```
 
@@ -147,6 +151,13 @@ JavaScript the patch runs as, read-only, which is a good way to learn the script
 fails, the box it stopped at is outlined. In the Scripts panel a patch shows as that script,
 with **Open patch** to edit it. The Assistant can draft a patch too; you allow it the same way.
 
+### Example: mute every other bar
+
+1. Wire **Fired** on **On bar start** to **Run** on **If**, and **Bar** to **A** on **Math**.
+2. Set the **Math** operation to `mod` and **B** to 2. Wire **Out** to **Value** on **If**. Set **If** to `=` and **Than** to 1.
+3. Wire **Yes** and **No** to **Run** on two **Set track mute** boxes. Wire one **Track** box to **Track Id** on both. Turn **Mute** on for **Yes** and off for **No**.
+4. Enable the patch and start playback. The track mutes on odd-numbered bars. With **On stop** set to **restore**, stopping returns the track to its previous state.
+
 ## Let the AI change a tool
 
 The Assistant knows which script is open, so you can say "fix this" or "add a parameter".
@@ -162,3 +173,11 @@ lists each script with its text — or, if you allowed an earlier version here, 
 since — and lets you **Allow** one, **Allow all** or **Keep off**.
 
 <Aside>A script you change outside Nota is turned off again until you allow it.</Aside>
+
+## Share a tool
+
+Choose **Export…** from a tool's menu to create a `.notatool` file. On the other computer, open the picker in **Scripts**, click **Import…** and choose the file. The imported tool appears in the library. Open and review it before allowing it to run.
+
+To keep a script with the project, choose **Move to this project** in the script's menu and save the project. If the project's tool and the library copy differ, **Update library** copies the project version to the library and **Update project** copies the library version to the project.
+
+To process audio or MIDI inside a device, use a [device patch](/devices/custom-devices/).

@@ -126,6 +126,10 @@ sections:
         covers: [device chain, add/reorder/bypass/delete, cards, presets (factory/user), copy/paste devices, drag & drop, plug-in vs built-in]
         sources: [src/managed/Nota.App/DeviceChainView.cs, src/managed/Nota.App/DeviceChainView.Drop.cs, src/managed/Nota.App/DeviceChainView.Clipboard.cs, src/managed/Nota.App/DeviceCardKit.cs]
         status: done
+      - page: devices/custom-devices
+        covers: [device patches, formulas, card layout, saved devices, Patch browser section, .notadevice import and export]
+        sources: [src/managed/Nota.App/CustomDevices/, src/managed/Nota.App/SavedDeviceActions.cs, src/managed/Nota.Application/Patches/]
+        status: done
     # Instruments — engine kind() id → page. Card: src/managed/Nota.App/DeviceCards/Instruments/<X>InstrumentCard.cs
     instruments:
       - {kind: 0,  name: Nota Synth,     page: devices/instruments/synth,     engine: Synth.h,          card: SynthInstrumentCard.cs,     mockup: Nota Synth.html, status: done}
@@ -145,7 +149,7 @@ sections:
       - {kind: 16, name: Nota Keys,      page: devices/instruments/keys,      engine: Keys.h,           card: KeysInstrumentCard.cs,      mockup: Nota Keys.html, status: done}
       - {kind: 17, name: Nota Mosaic,    page: devices/instruments/mosaic,    engine: Mosaic.h,         card: MosaicInstrumentCard.cs,    mockup: Nota Mosaic.html, status: done}
       - {kind: 19, name: External MIDI,  page: devices/instruments/external-midi, engine: ExternalMidi.h, card: ExternalMidiInstrumentCard.cs, status: done}
-      - {kind: 20, name: Custom instrument, page: devices/instruments/custom, engine: CustomInstrument.h, card: ../CustomDevices/CustomInstrumentCard.cs, status: draft}   # written by the user as a DSP script (nota specs/127 step 6)
+      - {kind: 20, name: Custom instrument, page: devices/instruments/custom, engine: CustomInstrument.h, card: ../CustomDevices/CustomInstrumentCard.cs, status: done}   # written by the user as a DSP script (nota specs/127 step 6)
     # Audio effects — engine builtinKind() id. Card: src/managed/Nota.App/DeviceCards/Bodies/<X>DeviceBody.cs
     audio-effects:
       - {kind: 0,  name: Nota EQ-8,         page: devices/audio-effects/eq-8,         engine: Eq.h,         card: EqDeviceBody.cs,         mockup: Nota EQ-8.html, status: done}
@@ -174,7 +178,7 @@ sections:
       - {kind: 24, name: Nota Phaser,       page: devices/audio-effects/phaser,       engine: Phaser.h,     card: PhaserDeviceBody.cs,     mockup: Nota Phaser.html, status: done}
       - {kind: 25, name: Nota Chorus,       page: devices/audio-effects/chorus,       engine: Chorus.h,     card: ChorusDeviceBody.cs,     mockup: Nota Chorus.html, status: done}
       - {kind: 26, name: Nota Vocoder,      page: devices/audio-effects/vocoder,      engine: Vocoder.h,    card: VocoderDeviceBody.cs,    status: done}   # no mockup file (see nota specs/028-vocoder-effect)
-      - {kind: 28, name: Custom audio effect, page: devices/audio-effects/custom, engine: CustomAudioEffect.h, card: ../CustomDevices/CustomDeviceBody.cs, status: draft}   # written by the user as a DSP script (nota specs/127)
+      - {kind: 28, name: Custom audio effect, page: devices/audio-effects/custom, engine: CustomAudioEffect.h, card: ../CustomDevices/CustomDeviceBody.cs, status: done}   # written by the user as a DSP script (nota specs/127)
     # MIDI effects. Card: src/managed/Nota.App/DeviceCards/Midi/<X>MidiBody.cs
     midi-effects:
       - {kind: 0, name: Nota Arp,      page: devices/midi-effects/arp,      engine: Arpeggiator.h,    card: ArpMidiBody.cs,      mockup: Nota Arp.html, status: done}
@@ -183,7 +187,7 @@ sections:
       - {kind: 3, name: Nota Length,   page: devices/midi-effects/length,   engine: MidiNoteLength.h, card: LengthMidiBody.cs,   mockup: Nota Length.html, status: done}
       - {kind: 4, name: Nota Velocity, page: devices/midi-effects/velocity, engine: MidiVelocity.h,   card: VelocityMidiBody.cs, mockup: Nota Velocity.html, status: done}
       - {kind: 5, name: Nota Random,   page: devices/midi-effects/random,   engine: MidiRandom.h,     card: RandomMidiBody.cs,   mockup: Nota Random.html, status: done}
-      - {kind: 7, name: Custom MIDI effect, page: devices/midi-effects/custom, engine: CustomMidiEffect.h, card: ../../CustomDevices/CustomMidiBody.cs, status: draft}   # written by the user as a script (nota specs/127 step 5)
+      - {kind: 7, name: Custom MIDI effect, page: devices/midi-effects/custom, engine: CustomMidiEffect.h, card: ../../CustomDevices/CustomMidiBody.cs, status: done}   # written by the user as a script (nota specs/127 step 5)
     # Racks. Card: src/managed/Nota.App/DeviceCards/Rack/
     racks:
       - {kind: "instrument 3", name: Nota Instrument Rack,   page: devices/racks/instrument-rack,   engine: RackInstrument.h, card: RackCard.cs, mockup: Nota Racks.html, covers: [chains, chain MIDI effects (#329), zones + probe, mono/glide], status: done}
@@ -263,9 +267,9 @@ sections:
       sources: [src/managed/Nota.Mcp/Tools/, src/managed/Nota.App/Mcp/ThemeAccess.cs, src/managed/Nota.App/Skins/SkinPreviewRenderer.cs]
       status: done
     - page: ai/scripts
-      covers: [Scripts panel beside the Assistant, running scripts, user tools (palette form, Shortcuts › Your tools, MIDI Learn on Run), AI drafts as a diff, trust bar and Review]
+      covers: [Scripts panel beside the Assistant, running scripts, user tools (palette form, Shortcuts › Your tools, MIDI Learn on Run), AI drafts as a diff, trust bar and Review, tool patches, .notatool import and export]
       sources: [src/managed/Nota.App/Scripting/, src/managed/Nota.App/MainWindow.Scripts.cs, src/managed/Nota.Scripting/]
-      status: draft
+      status: done
 
   export:
     - page: export/export-audio
