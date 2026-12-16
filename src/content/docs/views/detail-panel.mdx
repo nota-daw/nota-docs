@@ -3,7 +3,7 @@ title: Detail panel and device windows
 description: The panel under the view — Devices, Pattern and Clip — its own window for a second screen, and device windows for rack chains.
 sidebar:
   order: 5
-updated: "0.61.1"
+updated: "0.62.3"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Editing.cs
@@ -23,8 +23,7 @@ import Kbd from '@components/Kbd.astro';
 import At from '@components/At.astro';
 
 <At id="ui:detail" /> The panel under the Arrangement or Session shows what you're working on in detail.
-Double-click a track's header and it opens on the track's devices; double-click a clip (or a
-filled Session slot) and it opens the clip.
+Double-click empty space in a track header to open **Devices**. Double-click the name to rename the track. Double-click a clip or a filled Session slot to open **Clip**.
 
 A plain click only selects, so the panel doesn't take room from the view until you ask for it.
 Once it is open, it follows the selection: click another track and it shows that track's
@@ -45,8 +44,9 @@ click open it, turn on **Open the detail panel when you select a track or clip**
 - **Clip** — the selected clip in the [MIDI](../../editing/piano-roll/) or
   [audio](../../editing/audio-clips/) clip editor.
 
-Drag the panel's top edge to make **Pattern** and **Clip** taller or shorter; each keeps the
-height you gave it. Double-click the edge to put the tab back at its default height — the
+The tabs show icons by default. For labels, choose **Settings ▸ Appearance ▸ Detail panel tabs ▸ Text**.
+
+Drag the top edge to resize the panel. **Pattern** and **Clip** share the height you choose and remember it across launches. Double-click the edge to put the tab back at its default height — the
 browser's edge and a docked Mixer's top edge reset the same way. **Devices** has a fixed
 height that fits the cards, so it can't be resized.
 
