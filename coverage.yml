@@ -263,8 +263,8 @@ sections:
       sources: [src/managed/Nota.App/MainWindow.Stems.cs]
       status: done
     - page: ai/mcp
-      covers: [AI control over MCP (Appearance toggle), connecting a client, what tools can do, designing a theme (list/get/catalogue/fonts/validate/preview/save/apply/try-on/revert)]
-      sources: [src/managed/Nota.Mcp/Tools/, src/managed/Nota.App/Mcp/ThemeAccess.cs, src/managed/Nota.App/Skins/SkinPreviewRenderer.cs]
+      covers: [AI control over MCP, connecting a client, toolsets, device guides, plug-in parameter profiles, designing a theme (list/get/catalogue/fonts/validate/preview/save/apply/try-on/revert)]
+      sources: [src/managed/Nota.Mcp/Tools/, src/managed/Nota.Mcp/McpToolsets.cs, src/managed/Nota.Mcp/DeviceGuides.cs, src/managed/Nota.App/Mcp/ThemeAccess.cs, src/managed/Nota.App/Skins/SkinPreviewRenderer.cs]
       status: done
     - page: ai/scripts
       covers: [Scripts panel beside the Assistant, running scripts, user tools (palette form, Shortcuts › Your tools, MIDI Learn on Run), AI drafts as a diff, trust bar and Review, tool patches, .notatool import and export]

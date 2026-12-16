@@ -3,7 +3,7 @@ title: "AI control over MCP"
 description: "Let an AI assistant such as Claude work in your open project through Nota's built-in MCP server — tracks, notes, devices, Session, mixing, export and more."
 sidebar:
   order: 3
-updated: "0.62.2"
+updated: "0.62.3"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Mcp.cs
@@ -11,6 +11,10 @@ sources:
   - src/managed/Nota.Mcp/Tools/ProjectTools.cs
   - src/managed/Nota.Mcp/Tools/ExportTools.cs
   - src/managed/Nota.Mcp/Tools/ThemeTools.cs
+  - src/managed/Nota.Mcp/McpToolsets.cs
+  - src/managed/Nota.Mcp/DeviceGuides.cs
+  - src/managed/Nota.Mcp/Tools/PluginTools.cs
+  - src/managed/Nota.Mcp/Tools/PluginProfiles.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -40,6 +44,38 @@ and goes through undo, like your own.
 
 The server listens only on your own computer (`127.0.0.1`, port 3900 by default) — nothing on the
 network can reach it.
+
+## Choose the tools a client sees
+
+By default, external MCP clients see every available tool. To focus on mixing and plug-ins, close Nota and start it from a terminal with this option:
+
+```text
+Nota.App.exe --mcp-toolsets=mixer,plugins
+```
+
+Use the path to your Nota executable. The option does not enable the server. **Settings ▸ AI control (MCP)** still controls that.
+
+Every selection includes `core` for project overview, transport, undo and redo. Use `--mcp-toolsets=core` for just those tools. Other groups are `project`, `arrangement`, `session`, `devices`, `instruments`, `library`, `controllers`, `export`, `ai`, `settings` and `scripting`. Scripting also needs the feature enabled in Nota.
+
+Supply one comma-separated list. An empty or unknown name prevents the server from starting. Restart without the option to restore the full list. This leaves the built-in Assistant unchanged. Even `core` can change your project.
+
+## Look up device commands
+
+With `devices` available, use the number from `list_device_kinds` to read a guide. For example, `nota://devices/3` lists the text and command IDs for Delay. If your client cannot read resources, call `get_device_text` with the track ID, device index and `id` set to `-1`. Reading the guide runs no commands.
+
+## Inspect and edit a plug-in
+
+With `plugins` available, ask your client to call `get_plugin_params` with `details` set to `true`. Use `deviceIndex` of `-1` for the instrument. For an insert, use its index. The response includes display text, category and whether you can edit the control by name.
+
+For example, if track 2 hosts Serum 2, these arguments request its first four mapped macros:
+
+```json
+{"trackId":2,"deviceIndex":-1,"category":"macros","offset":0,"limit":4,"details":true}
+```
+
+Set `offset` to 4 for the next page. Filtering happens before paging. The optional `limit` accepts 1 to 256. Without these options you still get the complete parameter list.
+
+For a control marked `namedEdit`, call `set_plugin_param` with its exact name in `control` and a normalized `value` from 0 to 1. Otherwise use `paramIndex` from the returned index. Supply only one selector. Nota checks the live ID and label before a named edit. The profile covers 30 controls on the Serum 2 instrument. Serum 2 FX and other plug-ins retain index access.
 
 ## What an AI can do
 
