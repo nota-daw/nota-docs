@@ -1,0 +1,72 @@
+---
+title: "Device patches and cards"
+description: "Build a custom device with boxes and wires, lay out its card and save it for other projects."
+since: "0.62.3"
+updated: "0.62.3"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.App/CustomDevices/DevicePatchView.cs
+  - src/managed/Nota.App/CustomDevices/DevicePatchParams.cs
+  - src/managed/Nota.App/CustomDevices/PatchInspector.cs
+  - src/managed/Nota.App/CustomDevices/CardDesigner.cs
+  - src/managed/Nota.App/CustomDevices/CustomDeviceSaveMenu.cs
+  - src/managed/Nota.App/SavedDeviceActions.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.Library.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+
+Turn on **Scripting** in [Settings › Experimental](/preferences/experimental/) and restart Nota. Add a [Custom audio effect](../audio-effects/custom/), [Custom MIDI effect](../midi-effects/custom/) or [Custom instrument](../instruments/custom/) from the browser. Click **Edit** on its card.
+
+Use **Code** to write DSP, **Patch** to wire boxes and **Card** to lay out the controls you touch while playing. [Tool patches](/ai/scripts/#draw-a-tool-as-a-patch) are built separately in **Scripts** and act on the project.
+
+## Build a device patch
+
+1. Open **Patch**. A device written in **Code** appears as one **Script** box. Click **Start a patch** to start from the device's initial inputs and outputs. You can undo this in the editor to get your code back.
+2. Search **Boxes** by name or family. Use the arrow keys and <Kbd>Enter</Kbd> to add the highlighted box, or drag it onto the board. Search also finds boxes already on the board. Use **Fit** to bring the whole patch into view, or hold Ctrl and scroll to zoom.
+3. Drag from an output to an input. The available boxes depend on the kind of device. An effect can connect **Audio in** to **Audio out**, a MIDI effect connects **Notes in** to **Notes out**, and an instrument uses **Note** and **Voice out**.
+4. Click a box to inspect its inputs and outputs. Clear the selection to edit the device's parameters. The **Parameters** box has an output for each parameter you declare.
+5. Click **Apply** to hear the change. Nota keeps playing the last applied version while a patch has errors. Click a problem in the inspector to find its box. New and changed boxes are outlined until you apply. Each apply is one project undo step.
+
+### Example: a tremolo
+
+Open **Patch** on a **Custom audio effect** and click **Start a patch**. Click the wire from **Audio in** to **Audio out** and press <Kbd>Delete</Kbd>. Clear the selection and click **Add** under **Device parameters**. Name the parameter `rate` and give it a range of 0.1–20, a default of 4 and the unit `Hz`. Add **Parameters**, **Gain** and **Formula**.
+
+<Shot id="devices/custom-devices/patch" alt="The Tremolo patch with Audio in, Parameters, Formula, Gain and Audio out. The Formula box is selected and its code is visible in the inspector." />
+
+| From | To |
+| --- | --- |
+| **Audio in** | **Gain**, audio input |
+| **Parameters**, `rate` | **Formula**, `x` |
+| **Formula**, `out` | **Gain**, amount |
+| **Gain**, output | **Audio out** |
+
+Enter this in the **Formula** inspector, click outside the text box and press **Apply**.
+
+```js
+let phase = 0
+phase = wrap(phase + x / sr, 1)
+out = 1 - 0.6 * (0.5 + 0.5 * sin(tau * phase))
+```
+
+Play the track and turn the `rate` knob to change the modulation speed. Formula problems include a line and column. If you wire audio feedback in another patch, route the loop through **Delay 1 sample**.
+
+**Convert to code** opens the generated DSP in **Code**. **Back to the patch** retrieves the patch you converted. To keep the generated code as the device's source, click **Apply**.
+
+## Lay out the device card
+
+Open **Card**. Click a parameter to place it as a suitable control, or drag it onto the card. Add labels and sections to group controls. A **Meter** or **Scope** can display a signal you sent to a tap in the device.
+
+<Shot id="devices/custom-devices/card" alt="Card editor with the rate knob arranged in an LFO section on the grid." />
+
+Drag to move a control and drag its corner to resize it. The grid spacing is 8 px. Arrow keys move the selected control by one grid step. Hold Shift to move it by one pixel. Select a control to edit its settings in the inspector. Click **Apply** to use the layout on the device.
+
+## Save and share a device
+
+- Right-click the card and choose **Save** to keep the applied device under its current name. Saving again replaces that library copy. Use **Save as…** to rename the device on the track and save a separate copy.
+- Find saved devices under **Patch** in their browser tab. Double-click or drag a row to add it to a track. If a device's project copy differs from the saved one, its card menu offers **Use the saved version**.
+- Choose **Export…** from the card or the saved row to create a `.notadevice` file. Open it with **Import custom device…** in the command palette or **Import device…** in the saved row's menu. Review the imported device and allow it before it can run.
+
+<Shot id="devices/custom-devices/library" alt="The Audio effects browser with Tremolo listed under Patch." />

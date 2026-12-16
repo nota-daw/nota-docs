@@ -74,6 +74,7 @@ export default defineConfig({
           translations: { ru: 'Устройства', fr: fr.Devices },
           items: [
             { slug: 'devices' },
+            { slug: 'devices/custom-devices' },
             group('Instruments', 'Инструменты', 'devices/instruments', { collapsed: true }),
             group('Audio effects', 'Аудиоэффекты', 'devices/audio-effects', { collapsed: true }),
             group('MIDI effects', 'MIDI-эффекты', 'devices/midi-effects', { collapsed: true }),

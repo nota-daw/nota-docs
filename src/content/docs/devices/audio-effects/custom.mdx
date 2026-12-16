@@ -5,7 +5,7 @@ sidebar:
   order: 27
 since: "0.62.3"
 updated: "0.62.3"
-status: draft
+status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
   - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
@@ -16,6 +16,7 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="Experimental">
@@ -54,6 +55,8 @@ A script from another Nota is also counted by the trust bar in the **Scripts** p
 **Allow all** allows the project's scripts and custom devices together.
 
 ## Edit the script
+
+<Shot id="devices/custom-devices/code" alt="The Code tab of the Custom audio effect editor, showing the starter Gain script and the Apply button." />
 
 The editor window belongs to one device; its title names the track and the device. The
 **CPU** chip in its header shows how much of each audio block the script takes while it plays:
@@ -110,3 +113,7 @@ a script and leave a new version as a **draft**. A draft does not run: the edito
 a bar above the text with **Show in the editor** and **Discard**, and it runs only once you
 apply it. While an editor window is in front, "this" or "the device" in your request means
 that device.
+
+## Patch and card
+
+Open **Patch** to build the device with boxes and wires, or **Card** to lay out its controls. See [Device patches and cards](../../custom-devices/) for the editor and library workflows.
