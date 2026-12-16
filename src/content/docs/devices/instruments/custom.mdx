@@ -4,7 +4,7 @@ description: "An instrument you write yourself: one voice as a short script, pla
 sidebar:
   order: 18
 since: "0.62.3"
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
@@ -16,12 +16,6 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
-import { Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Experimental">
-The Custom instrument is part of Scripting, which is off by default. Turn it on in
-[Settings ▸ Experimental](../../../preferences/experimental/) and restart Nota.
-</Aside>
 
 The **Custom instrument** is an instrument you write. You describe one voice — what it plays
 from the moment a note starts until it fades out — and Nota plays as many of them at once as

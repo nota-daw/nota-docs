@@ -4,7 +4,7 @@ description: "An audio effect you write yourself: a short DSP script with knobs,
 sidebar:
   order: 27
 since: "0.62.3"
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
@@ -17,12 +17,6 @@ sources:
 
 import Kbd from '@components/Kbd.astro';
 import Shot from '@components/Shot.astro';
-import { Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Experimental">
-The Custom audio effect is part of Scripting, which is off by default. Turn it on in
-[Settings ▸ Experimental](../../../preferences/experimental/) and restart Nota.
-</Aside>
 
 The **Custom audio effect** is an effect you write. Its sound comes from a short script — a
 small part of JavaScript — that Nota checks, compiles and runs inside the audio engine, so it

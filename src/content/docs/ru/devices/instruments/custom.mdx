@@ -4,7 +4,7 @@ description: "Инструмент, который вы пишете сами: �
 sidebar:
   order: 18
 since: "0.62.3"
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
@@ -16,12 +16,6 @@ sources:
 ---
 
 import Kbd from '@components/Kbd.astro';
-import { Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Экспериментальная функция">
-Custom instrument входит в Scripting, который по умолчанию выключен. Включите его в
-[Settings ▸ Experimental](../../../preferences/experimental/) и перезапустите Nota.
-</Aside>
 
 **Custom instrument** — инструмент, который вы пишете сами. Вы описываете один голос — что он
 играет от начала ноты до затухания, — а Nota играет столько голосов одновременно, сколько вы

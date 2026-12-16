@@ -4,7 +4,7 @@ description: "A MIDI effect you write yourself: a short script that changes, add
 sidebar:
   order: 7
 since: "0.62.3"
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/CustomDevices/CustomMidiBody.cs
@@ -16,11 +16,6 @@ sources:
 
 import Kbd from '@components/Kbd.astro';
 import { Aside } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Experimental">
-The Custom MIDI effect is part of Scripting, which is off by default. Turn it on in
-[Settings ▸ Experimental](../../../preferences/experimental/) and restart Nota.
-</Aside>
 
 The **Custom MIDI effect** is a MIDI effect you write. It sits before the instrument like any
 MIDI effect and decides what happens to each note: pass it on, change its pitch, velocity or

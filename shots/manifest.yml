@@ -166,7 +166,6 @@ shots:
   - { id: preferences/shortcuts-conflict, source: app, scene: prefs, args: {id: "Shortcuts", keyFilter: "transpose", keyCapture: "roll.transposeUp", keyPress: "⌘D"} }
   - { id: preferences/shortcuts-edited, source: app, scene: prefs, args: {id: "Shortcuts", keyEdits: true, keyEditedOnly: true} }
   - { id: preferences/updates, source: app, scene: prefs, args: {id: "Updates", check: true} }
-  - { id: preferences/experimental, source: app, scene: prefs, args: {id: "Experimental"} }
 
   # ── Instruments — app card (both themes) + every mockup screen
   - { id: devices/instruments/synth/card, source: app, scene: device, args: {instrument: 0, tab: "L"} }

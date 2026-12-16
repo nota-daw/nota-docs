@@ -4,7 +4,7 @@ description: "Write small JavaScript scripts that drive Nota through the same op
 sidebar:
   order: 4
 since: "0.62.2"
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/Scripting/ScriptsPanel.cs
@@ -25,11 +25,6 @@ sources:
 import Kbd from '@components/Kbd.astro';
 import Shot from '@components/Shot.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
-
-<Aside type="caution" title="Experimental">
-Scripting is off by default. Turn it on in [Settings ▸ Experimental](../../preferences/experimental/)
-and restart Nota.
-</Aside>
 
 A script is a few lines of JavaScript that do something in your project: set the tempo, rename
 tracks, nudge notes. It calls Nota's own operations — the same ones an AI client gets over
