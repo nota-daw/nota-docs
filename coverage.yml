@@ -104,7 +104,7 @@ sections:
       sources: [src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp, src/native/nota.engine/modules/engine/src/session/EngineSessionPass.cpp, src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp, src/managed/Nota.App/ArrangementView.Takes.cs, src/managed/Nota.App/RecordPreview.cs]
       status: done
     - page: editing/automation
-      covers: [automation lanes, draw/edit points, Lock Envelopes, MIDI-learned automation, master targets (volume, tempo, pan, master devices), tempo lane]
+      covers: [automation lanes, draw/edit points, Lock Envelopes, MIDI-learned automation, master targets (volume, tempo, pan, master devices), tempo lane, per-track automation key, control automation menu, override markers and Re-enable]
       sources: [src/managed/Nota.App/ArrangementView.Automation.cs, src/managed/Nota.App/ArrangementView.Controls.cs, src/native/nota.engine/modules/engine/include/nota/engine/Automation.h, src/native/nota.engine/modules/engine/src/core/TempoMap.h]
       status: done
     - page: editing/time-ranges
@@ -322,6 +322,9 @@ findings:
 
 # New user-facing changes that arrived before their page was written (nota-docs skill appends here).
 pending:
+  - page: editing/automation
+    change: "new shots for specs/138: a track's lane shown alone from its header automation key, an overridden (faded) lane with the lit Re-enable automation chip, a control's right-click automation menu; blocked: shots/app still uses IAudioEngine / NotaNote, removed by the Nota.Engine migration (nota-daw/nota specs/129)"
+    version: "0.63.1"
   - page: preferences/appearance
     change: "retake preferences/appearance (+ -themes): the Look and Clips rows (nota-daw/nota#572); the prefs scene needs the page-by-id harness from nota-docs#90 first"
     version: "0.59.2"
