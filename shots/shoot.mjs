@@ -201,12 +201,20 @@ if (remote.length) {
 
 // ── app ─────────────────────────────────────────────────────────────────────────────
 const app = wanted.filter((s) => s.source === 'app');
-if (app.length) {
-  const project = path.join(root, 'shots/app/NotaDocsShots.csproj');
+// The scripting scenes use the managed engine capabilities. The older demo-song harness
+// still uses the former engine facade, so it is built only for the scenes that need it.
+const scriptingScenes = new Set(['scripts', 'patch', 'customeditor']);
+const appProjects = [
+  ['shots/app/NotaDocsShots.csproj', app.filter((shot) => !scriptingScenes.has(shot.scene))],
+  ['shots/scripting/NotaDocsScriptingShots.csproj', app.filter((shot) => scriptingScenes.has(shot.scene))],
+];
+for (const [projectFile, projectShots] of appProjects) {
+  if (!projectShots.length) continue;
+  const project = path.join(root, projectFile);
   const build = spawnSync('dotnet', ['build', project, '-v', 'q', '--nologo', `-p:NotaRepo=${appRepo}`], { stdio: 'inherit' });
   if (build.status !== 0) throw new Error('harness build failed');
   for (const theme of ['dark', 'light']) {
-    const shots = app.filter((s) => themesOf(s).includes(theme));
+    const shots = projectShots.filter((s) => themesOf(s).includes(theme));
     if (!shots.length) continue;
     const out = path.join(cache, theme);
     const data = path.join(cache, `data-${theme}`);

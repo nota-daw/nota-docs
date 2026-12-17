@@ -3,9 +3,10 @@ title: "Enregistrement"
 description: "Enregistrer de l’audio et du MIDI : armer des pistes, entrées, écoute, décompte, enregistrer sur une boucle et enregistrer dans des emplacements de Session."
 sidebar:
   order: 3
-updated: "0.59.2"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
   - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
   - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
   - src/managed/Nota.App/ArrangementView.cs
@@ -127,7 +128,7 @@ Chacune est une étape d’annulation. Les prises sont enregistrées avec le pro
 Un seul passage, la boucle désactivée, le MIDI et les emplacements de Session font toujours un seul clip et pas de
 prises.
 
-Pour le **MIDI**, la cellule à côté de **Boucle** dans le transport choisit ce que fait un nouveau passage
+Pour le **MIDI**, choisissez le mode avec la flèche à droite du bouton d’enregistrement
 (<Kbd>⌘ ⇧ R</Kbd> ou **Transport → Enregistrement en boucle : superposition / remplacement** la bascule aussi) :
 
 - **Superposer** : chaque passage s’ajoute à la prise. Construisez un rythme par couches : la grosse caisse au

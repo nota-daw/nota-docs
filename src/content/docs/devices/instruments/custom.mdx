@@ -1,0 +1,97 @@
+---
+title: "Custom instrument"
+description: "An instrument you write yourself: one voice as a short script, played by the engine at the polyphony you choose, with your own samples."
+sidebar:
+  order: 18
+since: "0.62.3"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomInstrumentDsp.cpp
+  - src/native/nota.engine/modules/customdevice/src/intrinsics/Voice.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+
+The **Custom instrument** is an instrument you write. You describe one voice — what it plays
+from the moment a note starts until it fades out — and Nota plays as many of them at once as
+you ask for. It is written in the same small part of JavaScript as the
+[Custom audio effect](../../audio-effects/custom/) and runs inside the engine, so live
+playing, clips and export all sound the same.
+
+Find it in the browser under **Instruments › Custom**, or type "custom" in the command
+palette. A new one starts as two detuned saws through a low-pass filter, 8 voices, with
+**Cutoff**, **Detune** and **Release** knobs.
+
+## The card
+
+Each parameter the script declares is a knob on the card; the knobs automate, take MIDI
+Learn and are saved with the project. The card shows how many voices are sounding against
+how many the script allows. Under the knobs is one row per sample the script declares: its
+name, its length, **Load…** and **Clear**. When the script is not running, the card says why
+— no script yet, a script from another Nota you have not allowed (**Allow**), or one that was
+turned off (**Turn on**) — and the instrument stays silent. **Edit** in the header opens the
+script.
+
+## Edit the script
+
+The editor is the same window as the other custom devices'; its header says how many voices
+the script has. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac)
+swaps the new version in while playing: the notes that were sounding fade out over 10 ms and
+the next notes play the new script. Each apply is one undo step.
+
+```js
+export default device({
+  kind: "instrument",
+  name: "Two saws",
+  voices: 8,
+  params: { cutoff: hz(2400, 40, 18000), release: ms(300, 5, 4000) },
+  voice: {
+    process() {
+      const env = adsr(note.gate, 5, 200, 0.7, release);
+      const osc = (saw(note.hz * 1.004) + saw(note.hz / 1.004)) * 0.25;
+      const out = lowpass(osc, smooth(cutoff), 0.7) * env * note.velocity;
+      return [out, out];
+    },
+  },
+});
+```
+
+- **`voices`** (1–64) is how many notes play at once.
+- **`voice.process()`** runs once per sample for each sounding voice and returns one value or
+  `[left, right]`. **`voice.noteOn()`** runs when a note starts its voice and
+  **`voice.noteOff()`** when the note is let go; both are optional.
+- **`note`** is the voice's note: `pitch`, `hz`, `velocity` (0–1), `gate` (1 while held, then
+  0), and with an MPE controller `pressure` and `slide`, each note its own — `hz` follows the
+  note's own pitch bend.
+- Each voice has its own copy of every oscillator, filter and envelope in the script, and of
+  anything `noteOn` assigns; a new note starts them all from zero.
+- **`adsr(gate, attack, decay, sustain, release)`** is an envelope (times in ms) that follows
+  the gate.
+
+When every voice is busy, a new note takes one the way Nota's own instruments do: the voice
+already playing that pitch, then a free one, then the oldest released, then the oldest. A
+voice ends once its note is released and it has been silent for 50 ms.
+
+## Samples
+
+`const kick = sample()` at the top of the script declares a sample slot, up to 8. Each slot is
+a row on the card: **Load…** picks an audio file, or drop one from the browser on the row.
+The sound is stored mono, up to 10 minutes, and saved with the project, so it plays on another
+computer too. In a voice:
+
+- `kick.play(speed, loop)` plays it from the start of the note (`speed` 1 is its own pitch;
+  `loop` 1 loops it). `const [l, r] = kick.play(1)` gives two values.
+- `kick.read(position, channel)` reads one frame anywhere in it.
+- `kick.length` (frames) and `kick.rate` (its own sample rate).
+
+An empty slot plays silence. Loading a sample is not an undo step, but undoing an edit brings
+back the sample the instrument had then.
+
+## Patch and card
+
+Open **Patch** to build the device with boxes and wires, or **Card** to lay out its controls. See [Device patches and cards](../../custom-devices/) for the editor and library workflows.

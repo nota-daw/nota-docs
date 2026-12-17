@@ -1,0 +1,66 @@
+---
+title: "Langue"
+description: "Réglages ▸ Langue : la langue des menus, panneaux et messages de Nota : English, ou une langue téléchargée depuis nota-translations ; elle s’applique après un redémarrage."
+sidebar:
+  order: 11
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Language.cs
+  - src/managed/Nota.Application/Localization/UiLanguage.cs
+  - src/managed/Nota.App/LanguageDownloads.cs
+  - src/managed/Nota.Infrastructure/Languages/LanguageCatalog.cs
+  - src/managed/Nota.Infrastructure/Languages/InstalledLanguages.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/language" alt="Réglages ▸ Langue" />
+
+
+<At id="cmd:prefs.language" /> Règle la langue des menus, panneaux, boîtes de dialogue, infobulles, messages d’état et d’erreur de Nota et de la
+palette de commandes. Nota existe en **English** ; toute autre langue est téléchargée depuis
+[nota-translations](https://github.com/nota-daw/nota-translations), où les traducteurs les maintiennent. La liste montre
+l’anglais, les langues que vous avez et, quand Nota est en ligne, celles que vous pouvez télécharger, chacune sous son
+propre nom avec la part de cette version qu’elle couvre (**99 %** : quelques textes récents s’affichent encore en
+anglais).
+
+Choisissez une langue que vous n’avez pas et Nota la télécharge sur place (une petite barre montre la progression), la
+vérifie avec sa somme de contrôle publiée et la garde : elle fonctionne donc hors ligne ensuite. Si le téléchargement
+échoue, la ligne dit pourquoi et rien ne change. Quand une meilleure traduction de votre langue est publiée, un bouton
+**Mettre à jour** apparaît à côté de la liste ; **Supprimer** supprime la langue choisie (Nota revient à l’anglais dès
+le prochain démarrage).
+
+Le choix est enregistré et s’applique au prochain démarrage de Nota. Juste après en avoir choisi un, la ligne indique
+**S’applique après redémarrage**, avec un petit bouton **Redémarrer** à côté : il ferme Nota de la façon habituelle (en
+demandant d’abord pour les modifications non enregistrées ; annulez cela et Nota reste ouvert) et le rouvre dans la
+nouvelle langue. Choisissez à nouveau la langue qui tourne et la mention disparaît. Une copie de Nota qui ne peut pas se
+relancer elle-même (une version de développement) indique à la place **S’applique la prochaine fois que Nota démarre**.
+
+Si vous utilisiez le français avant que Nota ne télécharge les langues, il récupère le français en arrière-plan à son
+premier démarrage, encore en anglais, et la barre d’état indique **Français est prêt — redémarrer pour l’utiliser** ;
+cliquez dessus pour redémarrer. Avec **Rechercher les mises à jour automatiquement** désactivé (Réglages ▸
+[Mises à jour](../updates/)), Nota ne se connecte jamais tout seul : la ligne propose **Afficher les langues
+disponibles**, et vous téléchargez une langue en la choisissant.
+
+**Charger un fichier…** s’adresse aux traducteurs : choisissez un fichier de langue sur votre disque et Nota tourne
+avec après un redémarrage, en le relisant à cet endroit chaque fois, pour que vous puissiez le modifier et redémarrer
+pour voir vos changements. Les entrées qu’il ne peut pas utiliser sont listées sous la ligne (et elles s’affichent en
+anglais). La façon d’écrire et de publier une traduction est dans le README de nota-translations.
+
+Ce que la langue ne touche pas :
+
+- **Les noms d’appareils et de paramètres** (« Cutoff », « Attack », « Reverb », « Nota Volt ») restent en anglais dans
+  toutes les langues, comme dans le vocabulaire de studio et les tutoriels. Les infobulles et les descriptions autour
+  d’eux sont traduites.
+- **Vos propres noms** de projets, pistes, clips, scènes et sections ne sont jamais traduits, et la langue ne change
+  jamais ce qui est enregistré dans un projet.
+- [Nota Remote](../../control/nota-remote/), les descriptions d’outils du [contrôle par IA](../../ai/mcp/) et les
+  fichiers journaux ne sont pas traduits.
+
+Sur un Mac, le texte propre au système (**Masquer** et **Quitter** du menu de l’application, les panneaux d’ouverture
+et d’enregistrement) suit aussi la langue, dès le prochain démarrage. L’anglais est la langue par défaut quelle que
+soit la langue de votre système d’exploitation : rien ne change tant que vous ne choisissez pas. Un texte qui n’a pas
+encore de traduction s’affiche en anglais.

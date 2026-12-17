@@ -1,0 +1,82 @@
+---
+title: "Graphismes"
+description: "Réglages ▸ Graphismes : comment Nota dessine ses fenêtres : sur la carte graphique ou le CPU, quelle carte graphique et comment les images atteignent l’écran ; s’applique après un redémarrage."
+sidebar:
+  order: 10.5
+updated: "0.62.1"
+since: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Graphics.cs
+  - src/managed/Nota.App/GraphicsStartup.cs
+  - src/managed/Nota.App/GraphicsInUse.cs
+  - src/managed/Nota.Application/Graphics/GraphicsChoice.cs
+  - src/managed/Nota.Application/Graphics/GraphicsStartMarker.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/graphics" alt="Réglages ▸ Graphismes" />
+
+<At id="cmd:prefs.graphics" /> Choisit comment Nota dessine ses fenêtres. Vous en avez rarement besoin : **Automatique**
+fonctionne sur la plupart des ordinateurs. Venez ici quand la fenêtre reste noire ou scintille, quand Nota se ferme
+au démarrage, ou quand la tête de lecture et les vumètres saccadent.
+
+## Rendu
+
+<At id="cmd:prefs.graphics" /> Une seule liste : **Automatique**, les façons dont votre système peut dessiner sur la carte graphique, et **CPU**.
+
+| Système | Choix |
+|---------|---------|
+| Windows | **Automatique**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (expérimental)**, **CPU** |
+| macOS   | **Automatique**, **Metal**, **OpenGL**, **CPU** |
+| Linux   | **Automatique**, **EGL**, **GLX**, **Vulkan (expérimental)**, **CPU** |
+
+- **Automatique** dessine sur la carte graphique de la façon habituelle pour votre système et revient au CPU
+  quand celle-ci ne peut pas démarrer.
+- Une méthode nommée est essayée d’abord. Si elle ne peut pas démarrer sur votre ordinateur, Nota passe discrètement
+  aux méthodes habituelles et, en dernier, au CPU — donc un choix que votre pilote ne prend pas en charge ne vous
+  laisse jamais sans fenêtre.
+- **CPU** dessine sans la carte graphique. Il fonctionne partout, mais les grandes vues et les vumètres rapides
+  coûtent plus de temps processeur. Choisissez-le si la fenêtre reste noire ou si Nota se ferme au démarrage.
+
+## Carte graphique et présentation des images (Windows)
+
+- **Carte graphique** — sur un portable avec deux cartes graphiques : **Économie d’énergie** (celle intégrée, pour
+  l’autonomie) ou **Hautes performances** (celle séparée, plus rapide). **Automatique** laisse le choix
+  à Windows. La carte ne peut être choisie qu’avec un rendu **Automatique** ou **ANGLE (Direct3D)** ; avec
+  les autres méthodes, la liste est grisée et une ligne en dessous dit pourquoi.
+- **Présentation des images** — comment les images terminées atteignent l’écran. **Latence faible** peut stabiliser
+  la tête de lecture et les vumètres ; **Compatibilité** convient aux anciens pilotes et aux programmes
+  d’enregistrement d’écran qui affichent une fenêtre noire. **Automatique** convient à la plupart des ordinateurs.
+
+## Appliquer un changement
+
+<At id="cmd:prefs.graphics" /> La façon dont Nota dessine est fixée au démarrage, donc chaque choix est enregistré aussitôt et prend effet après un
+redémarrage. Dès que les réglages diffèrent de ceux avec lesquels Nota tourne, la page dit **S’applique après
+redémarrage**, avec un petit bouton **Redémarrer** qui ferme Nota de la façon habituelle (en demandant d’abord pour
+les modifications non enregistrées) et le rouvre. Rétablissez les réglages initiaux et la mention disparaît. Une copie de Nota
+qui ne peut pas se relancer elle-même dit à la place **S’applique la prochaine fois que Nota démarre**.
+
+## En cours d’utilisation
+
+**Rendu avec** dit avec quoi cette exécution dessine vraiment, et sur quelle carte graphique quand Nota peut
+le dire — par exemple **ANGLE (Direct3D) · NVIDIA GeForce RTX 3060** ou **CPU**, ou **Inconnu** quand
+Nota ne peut pas le déterminer. Il peut différer du choix ci-dessus : une ligne en dessous explique quand la méthode
+choisie n’a pas pu démarrer ici, quand le dernier démarrage a échoué, ou quand Nota tourne en mode graphique sécurisé.
+
+## Si Nota ne s’ouvre pas après un changement
+
+Nota remarque quand un démarrage avec vos réglages graphiques n’a jamais affiché sa fenêtre. La fois suivante où il
+démarre, il utilise **Automatique** à la place, remet la page sur **Automatique** et vous le dit dans un
+message **Réinitialisation des graphismes**, avec un bouton pour ouvrir ces réglages. Rien d’autre dans vos réglages
+ne change.
+
+<Aside title="Mode graphique sécurisé">
+Pour démarrer Nota avec un rendu CPU une seule fois, quel que soit le choix ici, démarrez-le avec `--safe-graphics`
+sur la ligne de commande, ou avec la variable d’environnement `NOTA_SAFE_GRAPHICS=1`. Votre choix enregistré
+reste tel quel, donc vous pouvez ouvrir cette page et le changer. Voir
+[Dépannage](../../reference/troubleshooting/#the-window-is-black-flickers-or-nota-closes-at-start).
+</Aside>

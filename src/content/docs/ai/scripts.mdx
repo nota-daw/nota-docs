@@ -1,0 +1,178 @@
+---
+title: "Scripts and your own tools"
+description: "Write small JavaScript scripts that drive Nota through the same operations the MCP server offers, and turn them into your own tools with parameters, keys and MIDI."
+sidebar:
+  order: 4
+since: "0.62.2"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/Scripting/ScriptsPanel.cs
+  - src/managed/Nota.App/Scripting/UserToolForm.cs
+  - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
+  - src/managed/Nota.App/MainWindow.Scripts.cs
+  - src/managed/Nota.Scripting/Runtime/Prelude.cs
+  - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
+  - src/managed/Nota.Scripting/Events/EventHub.cs
+  - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/ToolSharingUi.cs
+  - src/managed/Nota.App/Scripting/PatchEditor.cs
+  - src/managed/Nota.App/Scripting/PatchBoard.cs
+  - src/managed/Nota.App/Scripting/PatchBox.cs
+  - src/managed/Nota.Scripting/Patches/ToolBlocks.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A script is a few lines of JavaScript that do something in your project: set the tempo, rename
+tracks, nudge notes. It calls Nota's own operations — the same ones an AI client gets over
+[MCP](/ai/mcp/) — and a whole run is **one undo step**.
+
+## Open the Scripts panel
+
+Click the **Scripts** key in the title bar, choose **View → Scripts**, or run **Show scripts**
+from the command palette. The panel opens on the right, above the [Assistant](/basics/assistant/); with
+both open they share the height — drag the line between them, double-click it to reset.
+
+At the top, the picker lists your library's scripts and the project's, with a search and
+**New script**. Under the editor sits the folding **Script** or **Tool** section and the **Console**.
+
+<Shot id="ai/scripts" alt="The Scripts panel with the Tempo check script open, the Run button and the result in the console." />
+
+## Write and run a script
+
+<Steps>
+1. Click **+** in the panel's header (or **New script** in the picker).
+2. Write your code. `nota.<operation>({...})` calls an operation; `nota.list()` names them all
+   and `nota.describe(name)` shows one. `log(...)` and `warn(...)` print to the console.
+3. Press **Run** or <Kbd>Ctrl Enter</Kbd>. <Kbd>Ctrl S</Kbd> saves.
+</Steps>
+
+```js
+const { bpm } = nota.get_transport();
+log("Current tempo:", bpm);
+```
+
+If a run fails — an error, a limit, or **Stop** — everything it changed is put back and the
+editor marks the line. Scripts run in a sandbox: no files, network or timers, and limits of
+2 s, 10 million statements and 64 MB.
+
+## Make it your own tool
+
+End a script with `export default tool({...})` and it becomes a tool:
+
+```js
+export default tool({
+  name: "Set project tempo",
+  description: "Change the project tempo",
+  can: "change",
+  params: { bpm: number(20, 300, 120, "BPM") },
+  run({ bpm }) {
+    nota.set_tempo({ bpm });
+  },
+});
+```
+
+`can` is `read`, `change` or `destroy` and caps what the tool may call; a deleting call asks
+first. Parameters are made with helpers such as `number(min, max, default, unit)`,
+`percent(default)`, `ms(min, max, default)`, `yesNo(default)`, `choice(...)`, `text()` and
+`track()`.
+
+A tool then shows up:
+
+- **In the command palette**, under **Your tools**. A tool with parameters opens a form under
+  the list — value bars, switches, choices and a track list (**Selected track** by default).
+  <Kbd>Enter</Kbd> runs it, <Kbd>Esc</Kbd> goes back.
+- **In Settings → Shortcuts → Your tools**, where you can give it a key. The key follows the
+  tool through a rename.
+- **For MIDI**: turn on MIDI Learn, click the Scripts panel's **Run** button with the tool open,
+  and move a control. A note or button runs the tool with its defaults; a knob sets its first
+  number parameter, and one movement is one undo step.
+- **For AI**: the MCP server and the Assistant can call it as `user_<name>`.
+
+## Listen for events
+
+`on(event, handler)` runs a function when something happens while you play:
+
+```js
+on("section", ({ name, entering }) => {
+  if (name === "Chorus") nota.set_track_volume({ trackId: 3, volume: entering ? 0.9 : 0.7 });
+});
+on("bar", ({ bar }) => log(bar));
+```
+
+The events are `transportStart`, `transportStop`, `bar`, `beat`, `section`, `tempo`, `macro`,
+`param`, `midiNote`, `midiCc`, `selection`, `clipLaunch` and `sceneLaunch`. A third argument
+filters them: `on("section", fn, { section: "Chorus" })` runs only for the chorus.
+
+What a listener changes is performance, like automation: it never becomes an undo step. When
+the transport stops, the values it moved go back to where they were before you pressed play
+(**Restore**). If you moved one of them by hand meanwhile, it goes back to your value. Pass
+`{ onStop: "keep" }` to leave them as the listener set them.
+
+A listener runs one event at a time and skips to the latest one if it falls behind. It may
+change the project but never delete anything. If it fails three times in a row it turns
+itself off and says so in the console; save the script to turn it on again. The inspector's
+**Listens to** shows each listener with its filter and what happens on stop, and the list
+tags the script **listens**. Listeners start as soon as the script is allowed and on, so a
+trusted project's listeners start when it opens.
+
+## Draw a tool as a patch
+
+If you'd rather not write code, draw the tool instead. **New tool patch** at the foot of the
+Scripts list makes one and opens the **Patch editor**.
+
+<Shot id="ai/tool-patch" alt="The Patch editor: the box browser on the left, and on the board On bar start feeds Math (bar mod 2) and If, whose Yes and No outputs run two Set track mute boxes for the Keys track" />
+
+<Steps>
+
+1. Pick a box in the browser on the left: click it to put it in the middle of the board, or drag
+   it to where you want it. **Events** start things (**On run** makes the patch a tool;
+   **On bar start**, **On note in** and the others make it listen), **Operations** are
+   everything Nota can do, **Your tools** are your own, and **Logic and values** hold If,
+   For each, Repeat, Math, Compare and plain values.
+2. Drag from an output on the right of a box to an input on the left of another. Squares are
+   events and their wires are dashed: they say *when* a box runs. Diamonds are values, with
+   solid wires. A wire that can't work turns red and says why.
+3. An input you don't wire shows its value on the box: type it, pick it or flip the switch.
+
+</Steps>
+
+A box with a problem — a missing value, a loop — is outlined in red; point at it to read why.
+Every change is one **Undo** step and is saved at once. **Show as script** prints the
+JavaScript the patch runs as, read-only, which is a good way to learn the script API. If a run
+fails, the box it stopped at is outlined. In the Scripts panel a patch shows as that script,
+with **Open patch** to edit it. The Assistant can draft a patch too; you allow it the same way.
+
+### Example: mute every other bar
+
+1. Wire **Fired** on **On bar start** to **Run** on **If**, and **Bar** to **A** on **Math**.
+2. Set the **Math** operation to `mod` and **B** to 2. Wire **Out** to **Value** on **If**. Set **If** to `=` and **Than** to 1.
+3. Wire **Yes** and **No** to **Run** on two **Set track mute** boxes. Wire one **Track** box to **Track Id** on both. Turn **Mute** on for **Yes** and off for **No**.
+4. Enable the patch and start playback. The track mutes on odd-numbered bars. With **On stop** set to **restore**, stopping returns the track to its previous state.
+
+## Let the AI change a tool
+
+The Assistant knows which script is open, so you can say "fix this" or "add a parameter".
+What it proposes is a **draft**: the editor shows it as a diff, added lines and removed lines
+marked, with **Allow** and **Discard**. Your allowed version keeps working until you allow the
+draft.
+
+## Scripts in a project
+
+A script can be embedded in a project. A project that carries code from outside this Nota
+says so in a bar at the top of the panel, and that code stays off until you allow it. **Review**
+lists each script with its text — or, if you allowed an earlier version here, what changed
+since — and lets you **Allow** one, **Allow all** or **Keep off**.
+
+<Aside>A script you change outside Nota is turned off again until you allow it.</Aside>
+
+## Share a tool
+
+Choose **Export…** from a tool's menu to create a `.notatool` file. On the other computer, open the picker in **Scripts**, click **Import…** and choose the file. The imported tool appears in the library. Open and review it before allowing it to run.
+
+To keep a script with the project, choose **Move to this project** in the script's menu and save the project. If the project's tool and the library copy differ, **Update library** copies the project version to the library and **Update project** copies the library version to the project.
+
+To process audio or MIDI inside a device, use a [device patch](/devices/custom-devices/).

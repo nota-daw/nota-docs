@@ -1,0 +1,110 @@
+---
+title: "Assistant"
+description: "Posez une question avec vos propres mots — la réponse vient de ce manuel, dans Nota, et Montre-moi désigne les commandes."
+sidebar:
+  order: 7
+since: "0.61.0"
+updated: "0.62.2"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.Assistant.cs
+  - src/managed/Nota.App/Assistant/AssistantView.cs
+  - src/managed/Nota.App/Assistant/MarkdownView.cs
+  - src/managed/Nota.App/Assistant/ShowMeController.cs
+  - src/managed/Nota.Application/Assistant/ManualSearch.cs
+  - src/managed/Nota.Presentation/Assistant/AnchorRegistry.cs
+  - src/managed/Nota.App/PreferencesWindow.Assistant.cs
+  - src/managed/Nota.App/Assistant/AssistantTools.cs
+  - src/managed/Nota.App/Assistant/ConfirmationCard.cs
+  - src/managed/Nota.Infrastructure/Assistant/ChatStore.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+L’Assistant répond aux questions sur Nota à partir de ce manuel, directement dans l’application. Il se place à
+droite de la fenêtre principale, sur toute la hauteur de la zone de travail, et fonctionne hors ligne — le manuel
+est livré à l’intérieur de Nota, donc pas besoin d’Internet ni de modèle d’IA. Connectez un
+[modèle de langage](#connecter-un-modèle-de-langage) et l’Assistant rédige aussi ses réponses et peut
+[travailler dans votre projet](#demander-et-agir).
+
+
+<Shot id="basics/assistant" alt="Le panneau Assistant à droite de la fenêtre principale, répondant à « comment enregistrer plusieurs prises » avec des sections du manuel" />
+
+## Ouvrir l’Assistant
+
+<At id="ui:transport.assistant" /> Cliquez sur la touche à bulle de dialogue de la barre de transport, choisissez
+**Affichage ▸ Assistant**, ou appuyez sur <Kbd>⌘ ⇧ H</Kbd> (<Kbd>Ctrl Shift H</Kbd> sur Windows et Linux).
+La même touche le referme. Faites glisser son bord gauche pour l’élargir ou le rétrécir ; Nota retient la
+largeur et s’il était ouvert. Sur une fenêtre étroite, la touche passe dans le
+[menu ⋯](../transport/#when-the-bar-is-too-narrow) de la barre de transport.
+
+## Poser une question
+
+Tapez ce que vous voulez faire avec vos propres mots — *comment abaisser la basse quand le kick frappe*,
+*как записать несколько дублей* — et appuyez sur <Kbd>Return</Kbd> (<Kbd>⇧ Return</Kbd> commence une
+nouvelle ligne). La réponse cite les deux ou trois sections du manuel qui y répondent, chacune avec
+un lien vers sa page. Une question en russe reçoit le manuel russe, une en anglais le manuel
+anglais. Les fautes de frappe, une mauvaise disposition de clavier et les autres formes de mots sont tolérées. Si
+rien dans le manuel ne correspond, la réponse le dit et lie vers le manuel.
+
+Les réponses se lisent comme le manuel : titres, listes, tableaux, touches et encadrés Remarque, Astuce
+et Attention. Sélectionnez du texte pour en copier une partie, ou utilisez la touche de copie sous une réponse
+pour tout copier.
+<At id="ui:assistant.clear" /> La touche **+** en haut commence une nouvelle discussion. Sans modèle, la
+conversation n’est jamais enregistrée et disparaît quand vous quittez ; avec un modèle, voir [Discussions](#discussions).
+
+## Montre-moi
+
+Sous une section qui explique comment faire quelque chose, **Montre-moi** vous guide pas à pas. Chaque étape
+ouvre ce qu’il faut — la bonne vue, le Mixeur, le panneau de détail ou un onglet du navigateur — et
+encadre la commande en orange ; le panneau dit *Étape 2 sur 4* avec **Retour**, **Suivant**
+et **Terminé**. Faites l’étape sur la commande elle-même, puis appuyez sur **Suivant**. Si une étape demande
+quelque chose d’abord, comme une piste sélectionnée, le panneau le dit et pointe où le faire. Montre-moi ne
+fait que montrer : il ne change jamais votre projet et ne lance ni n’arrête jamais la lecture. <Kbd>Esc</Kbd>
+l’arrête.
+
+
+<Shot id="basics/assistant-show-me" alt="Montre-moi guidant une étape : l’onglet Effets audio du navigateur est encadré, le panneau montre Étape 1 sur 1" />
+
+## Rechercher par sens
+
+Les mots seuls trouvent la plupart des réponses. Pour les questions formulées très différemment du manuel,
+installez **Recherche dans le manuel** dans [Réglages ▸ Téléchargements ▸ Modèles d’IA](../../preferences/downloads/) —
+le modèle multilingual-e5-small, environ 135 Mo, qui fonctionne aussi hors ligne. La première fois que le
+panneau s’ouvre après cela, Nota lit le manuel une fois en arrière-plan (moins d’une minute) ; jusque-là,
+et pendant que vous enregistrez, l’Assistant répond par les mots.
+
+## Connecter un modèle de langage
+
+<At id="cmd:prefs.assistant" /> Ouvrez **Réglages ▸ Modèle de l’Assistant**. Sous **Réponses de**, choisissez
+**Ollama** ou **serveur compatible OpenAI** (LM Studio, llama-server et autres), tapez
+l’**Adresse** du serveur et appuyez sur **Connecter**. Si le serveur demande une **Clé**, saisissez-la et
+appuyez sur **Enregistrer la clé** : Nota la garde dans le trousseau de mots de passe du système. Les modèles
+du serveur sont listés avec leur taille et leur contexte ; **Outils** marque ceux qui peuvent travailler dans
+le projet. Cliquez sur l’un d’eux pour l’utiliser. Un serveur d’un autre ordinateur demande d’abord, car vos questions
+et ce que l’Assistant lit du projet y sont envoyés.
+
+Le sélecteur en haut du panneau montre d’où viennent les réponses — un modèle ou **Recherche uniquement**.
+Cliquez dessus pour changer de modèle ou ouvrir **Réglages du modèle…**. Avec un modèle, la réponse est rédigée
+pour votre question à partir des sections du manuel, avec des sources numérotées et **Montre-moi** en dessous.
+**Arrêter** met fin à une réponse plus tôt. Si le serveur ne répond pas, le manuel répond à sa place, comme
+sans modèle.
+
+## Demander et Agir
+
+<At id="none" /> Sous la discussion, **Demander** et **Agir** règlent ce que l’Assistant peut faire. En **Demander** il
+examine le projet et explique comment. En **Agir** il modifie aussi le projet avec les outils de Nota
+lui-même : il ajoute et renomme des pistes, règle le tempo, mixe, ajoute des appareils et plus. Chaque appel
+d’outil apparaît comme une étape que vous pouvez déplier. Avant de supprimer, écraser ou exporter quoi que ce
+soit il demande : **Autoriser**, **Autoriser pour cette demande** ou **Refuser**. Un seul <Kbd>⌘ Z</Kbd> annule
+toute la demande, et une Annulation pendant qu’il travaille l’arrête. Pendant que vous enregistrez, l’Assistant
+reste en Demander. Un modèle sans outils ne peut qu’expliquer.
+
+## Discussions
+
+<At id="none" /> Avec un modèle, chaque projet garde ses discussions. La touche de liste en haut du panneau
+les montre avec la date de la dernière utilisation de chacune : cliquez sur l’une d’elles pour la rouvrir, ou renommez-la
+ou supprimez-la. **+** commence une nouvelle discussion ; l’ancienne reste dans la liste. Les discussions sont
+gardées sur cet ordinateur, pas dans le fichier de projet.

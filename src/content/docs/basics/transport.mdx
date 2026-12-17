@@ -3,9 +3,13 @@ title: Transport
 description: Play, stop and record; tempo, time signature and project key; loop, metronome, count-in, grid and follow.
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.62.3"
 status: done
 sources:
+  - src/managed/Nota.App/DspMonitor.cs
+  - src/managed/Nota.App/DspAdvanced.cs
+  - src/managed/Nota.App/ClickPatternEditor.cs
+  - src/managed/Nota.App/MetronomeOptions.cs
   - src/managed/Nota.App/PreferencesWindow.Outputs.cs
   - src/managed/Nota.App/MainWindow.axaml
   - src/managed/Nota.App/MainWindow.axaml.cs
@@ -89,9 +93,10 @@ automation are not touched.
 
 Notes you hold across the loop end keep sounding, and release tails ring on into the next pass.
 
-The loop-record button next to it (<Kbd>⌘ ⇧ R</Kbd>) switches between **Overdub** (two stacked
-layers) and **Replace** (one layer with a turn arrow, tinted). It sets how MIDI recorded in the
-loop combines from pass to pass — see [Recording over a loop](../../editing/recording/#recording-over-a-loop).
+Open the arrow beside **Record** to check or change the loop recording mode.
+**Overdub** adds notes to earlier passes. In **Replace**, the first new note of a pass
+replaces earlier passes in this take. Opening the menu leaves recording off.
+<Kbd>⌘ ⇧ R</Kbd> switches modes. See [Recording over a loop](../../editing/recording/#recording-over-a-loop).
 
 ## Metronome and count-in
 
@@ -104,18 +109,18 @@ and grid accents. It has three tabs.
 
 ### Click pattern
 
-<Shot id="basics/metronome-pattern" alt="The Metronome popover on its Click pattern tab: a Pattern list, the number of clicks and a strip of beats" />
+<Shot id="basics/metronome-pattern" alt="Click pattern with numbered pads, a preset picker and Preview" />
 
-- **Pattern** — **Default** (a strong click on the first beat, normal ones after it), a
-  built-in pattern for an odd or compound meter (**3/4 · Waltz**, **6/8 · 3+3**,
-  **7/8 · 2+2+3** …) or one you saved. It shows **Custom** once you change a beat.
-- **Clicks** — how many clicks a bar has, 1 to 32.
-- The **beat strip** under it has one cell per click; the taller the bar, the stronger the
-  click: a tall orange bar is **Strong**, a half-height one **Normal**, a grey stub **Muted**.
-  Click a beat to step it strong → normal → muted, or right-click it to pick a level. While
-  you play, the click that is sounding lights up.
-- **Preset name** and **Save preset** keep the pattern under a name of your own, so it
-  appears in the Pattern list; <Kbd>Return</Kbd> saves too.
+Choose **Default**, a built-in grouping or a saved pattern. Set **Clicks per bar**
+from 1 to 32. Click a numbered pad to cycle through **Strong** (ring), **Normal**
+(dot) and **Muted** (dash). Right-click to choose a level directly.
+
+With the audio device running and playback stopped, choose **Preview** to hear the
+pattern at project tempo. The current pad lights up. **Stop** ends the preview.
+The playhead stays put and nothing is recorded.
+
+Click the bookmark beside the preset picker, enter a name and choose **Save preset**
+or press <Kbd>Return</Kbd>. Recalling the preset also restores both click sounds.
 
 ### Sounds
 
@@ -151,8 +156,9 @@ exported.
   [The snap grid](#the-snap-grid).
 - <At id="ui:transport.snap" /> **Snap** (the magnet) — clips snap to the grid while you drag them (<Kbd>⌘ 4</Kbd>). Hold
   <Kbd>⌥</Kbd> while dragging to place a clip freely just this once.
-- <At id="ui:transport.follow" /> **Follow** — the Arrangement scrolls to keep the playhead in view. Also in **View ▸ Follow
-  playhead**. Scroll away while it plays and Follow pauses so you can look around: the button
+- <At id="ui:transport.follow" /> **Follow** — the Arrangement scrolls to keep the playhead in view, and so does the piano roll
+  for a clip in the Arrangement (while recording, on into empty time past the last clip). Also in
+  **View ▸ Follow playhead**. Scroll away while it plays and Follow pauses so you can look around: the button
   turns into an outline, and <Kbd>P</Kbd>, a click on the button or the next Play picks it up
   again. It never scrolls under a clip you are dragging.
 - **Show playhead** — <Kbd>P</Kbd> (or **View ▸ Show playhead**) scrolls the Arrangement to the
@@ -200,6 +206,21 @@ Grid**.
   meter folds to just its number and is the last thing on the row to move into the
   [⋯ menu](#when-the-bar-is-too-narrow).
 - **Master** — master volume, with the master meter underneath.
+
+<Shot id="basics/dsp-monitor" alt="DSP monitor with buffer history, memory usage and the Audio settings button" />
+
+Click **DSP** on the bar or in **⋯**. In **Overview**, choose 10, 30 or 60 seconds.
+Hover over the graph or focus it and use the arrow keys to inspect a sample.
+The average, sampled peak and dropout count cover the selected interval.
+**Pause** freezes the display while measurements continue. **Reset history**
+clears only this window’s samples. **Audio settings** opens the device controls.
+
+DSP load compares estimated processing time with the time available per buffer.
+**Nota CPU** covers the whole process. The RAM breakdown counts only private
+resident pages under Nota. Shared memory is included once under **Other**.
+**Advanced** groups logical CPUs by core where available. The callback and
+each worker use a separate scale where 100% means one logical CPU.
+A dash means the reading is unavailable.
 
 <Aside type="tip">
 The transport keys work in every Nota window, including a detached device window and the

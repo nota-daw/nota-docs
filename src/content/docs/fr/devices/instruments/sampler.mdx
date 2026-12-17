@@ -3,12 +3,13 @@ title: "Nota Sampler"
 description: "Joue un échantillon sur le clavier : début et fin, boucles avec fondu enchaîné, inversion, une enveloppe d’ampli, un filtre avec suivi de touche et enveloppe, et des voix Poly, Mono ou Choke."
 sidebar:
   order: 2
-updated: "0.50.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/instruments/sampler/Sampler.h
   - src/managed/Nota.App/DeviceCards/Instruments/SamplerInstrumentCard.cs
   - src/managed/Nota.App/DeviceCards/Sampler/SamplerViews.cs
+  - src/managed/Nota.App/DeviceCards/Sampler/SamplerSlicePanel.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -20,23 +21,74 @@ pour des one-shots, des boucles découpées, ou n’importe quel enregistrement 
 <Shot id="devices/instruments/sampler/card" alt="Nota Sampler, onglet Sample avec un échantillon chargé" />
 
 **Faire entrer un échantillon :** déposez un fichier audio sur la carte (ou sur la piste), faites-en glisser un depuis le
-navigateur, ou faites glisser un clip audio de l’Arrangement sur la piste. Double-cliquer sur **Nota Sampler** dans le
-navigateur ajoute une piste et ouvre la carte, prête pour un dépôt.
+navigateur, ou faites glisser un clip audio de l’Arrangement sur la piste. Les clips audio
+déformés de l’Arrangement transfèrent aussi leur mode de warp, leur BPM source et leurs
+marqueurs vers Sampler. Double-cliquer sur **Nota Sampler** dans le navigateur ajoute une
+piste et ouvre la carte, prête pour un dépôt.
 
-**Chemin du signal :** échantillon (début / fin / boucle) → hauteur → enveloppe d’ampli → filtre → sortie.
+**Chemin du signal :** échantillon (début / Vel → Start / Rnd Start / fin / boucle / warp) → hauteur (+ Pitch Bend / LFO / Pitch env) → enveloppe d’ampli → filtre (+ 12/24 dB / Notch / Drive / Filter ADSR) → largeur / panoramique → sortie.
+
+## Molettes et expression en direct
+
+Le panneau **Wheels** à gauche offre des molettes **Pitch** (plage réglable `0–24 st` sous **Bend** dans **Pitch**) et **Mod** (`CC1`) sur chaque onglet. Les voix réagissent aussi à la pédale de **Sustain (CC64)** (activée par **Pedal** à droite), à l’**Aftertouch** et au **MPE** (Pitch Bend par note, **Press → Vol**, **Press → Cut** et **Slide → Cut**).
 
 ## Sample
 
-<At id="ui:device.instruments.sampler" /> La forme d’onde montre la partie qui joue, la boucle et son fondu enchaîné, et la tête de lecture. Faites glisser
-**Start** et **End** (les lignes brillantes) pour régler la fenêtre.
+<At id="ui:device.instruments.sampler" /> La forme d’onde montre la partie qui joue, la boucle et son fondu enchaîné, les marqueurs
+de warp en étirement temporel et la tête de lecture. Faites glisser **Start** et **End**
+(les lignes brillantes) pour régler la fenêtre ; faites défiler pour zoomer autour du curseur ;
+déplacez-vous avec la barre de défilement en bas, un glisser du bouton central (zoom vertical
+inclus) ou Shift + molette, et cliquez sur **reset** (ou double-cliquez) pour tout afficher.
 
 | Commande | Ce qu’elle fait |
 |---|---|
 | **Loop** | Off (one-shot), avant, ou aller-retour ; une boucle avant peut aussi tourner à l’envers |
 | **Loop start** · **Loop end** · **Crossfade** | La fenêtre de boucle et un fondu enchaîné qui cache la jointure |
-| **Reverse** | Joue l’échantillon à l’envers |
+| **Rev** | Joue l’échantillon ou la tranche à l’envers |
 | **Gain** | Niveau de l’échantillon avant l’enveloppe (±24 dB) |
+| **Vel → Start** · **Rnd Start** | Décale le point de départ avec la vélocité (±100 %) · aléatorise le départ dans la fenêtre active |
 | **Snap to zero** · **Trim silence** | Amène les bords aux passages par zéro · saute le silence au début et à la fin |
+
+## Découper et réorganiser
+
+Activez **Slice** dans **Sample**. Choisissez **Transients**, **Beats** ou **Regions**,
+réglez la sensibilité, la division rythmique ou le nombre de régions — le découpage s’adapte
+automatiquement à la fenêtre active **Start** / **End**, et déplacer les poignées extérieures
+**Start** / **End** directement sur la forme d’onde recalcule le découpage sur la plage choisie.
+Pour découper selon les temps, renseignez le **BPM**. En mode **Manual**, double-cliquez sur
+la forme d’onde pour ajouter un marqueur, faites glisser sa ligne pour le déplacer ou
+double-cliquez / cliquez avec le bouton droit (ou cliquez sur **Remove**) pour le supprimer.
+Faites défiler sur la forme d’onde pour zoomer et cliquez dans une région pour l’écouter. Une
+nouvelle génération conserve les marqueurs manuels.
+
+Les régions suivent des notes MIDI consécutives à partir de la première note (C2 / MIDI 36 par
+défaut). Une note choisit la région à sa hauteur enregistrée. Réglez **Fade in** et **Fade out**
+(0–500 ms) pour éviter les clics aux bords.
+
+| Commande | Ce qu’elle fait |
+|---|---|
+| **Trigger · Gate · Thru** | **Trigger** lit jusqu’à la fin de la tranche · **Gate** relâche à la fin de la note · **Thru** continue à travers les marqueurs suivants jusqu’à End |
+| **Loop (Off · Fwd · Ping)** | Boucle individuelle de chaque tranche tant que la touche est maintenue |
+| **MIDI** | Crée un clip MIDI ordonné au curseur de l’Arrangement |
+| **Rack** | Convertit l’échantillon découpé en une piste Drum Rack avec un pad par tranche et un clip MIDI ordonné |
+
+Dans un Instrument Rack, incluez les notes voulues dans la zone de la chaîne. Dans un Drum Rack,
+la note du pad déclenche sa région et l’éditeur permet d’écouter toutes les régions.
+
+<Shot id="devices/instruments/sampler/slice" alt="Nota Sampler avec un échantillon stéréo découpé en mode Sync" />
+
+## Repitch, Stretch et Sync
+
+- **Repitch** couple la hauteur et la vitesse, avec boucles classiques et jusqu’à 16 voix.
+- **Stretch** change la hauteur sans modifier la durée.
+- **Sync** suit aussi les variations de tempo pendant la lecture. Glissez ou saisissez le
+  **BPM**, cliquez sur **Detect**, et utilisez **÷2** / **×2** au besoin.
+
+En mode **Stretch** ou **Sync**, choisissez parmi cinq algorithmes de warp : **Complex**,
+**Complex Pro** (avec réglage **Formant** ±12 demi-tons), **Beats**, **Tones** et **Texture**.
+Quand **Slice** est désactivé en mode **Stretch** / **Sync**, double-cliquez sur la forme
+d’onde pour placer des **marqueurs de warp**, faites-les glisser ou supprimez-les par
+double-clic / clic droit. **Stretch** et **Sync** montent jusqu’à quatre voix simultanées.
 
 ## Pitch
 
@@ -49,16 +101,18 @@ comme « C3 » ou « F#2 » dans le nom du fichier.
 | Commande | Ce qu’elle fait |
 |---|---|
 | **Transpose** · **Detune** | Décale tout l’instrument de demi-tons · de cents |
-| **Keytrack** | De combien la touche déplace la hauteur : 100 % chromatique, 0 % chaque touche joue la Root |
+| **Keytrack** · **Bend** | De combien la touche déplace la hauteur · plage du pitch bend (0–24 st) |
 | **Glide** | Glisse depuis la dernière note ; en Mono, un glissando legato |
+
+**Glide** est disponible en mode **Repitch** lorsque **Slice** est désactivé.
 
 ## Env
 
 <Shot id="devices/instruments/sampler/env" alt="Nota Sampler, onglet Env" />
 
 L’enveloppe d’ampli (**Attack**, **Decay**, **Sustain**, **Release**) dessinée comme un graphique modifiable à la
-souris ; la voix la plus forte la suit sous forme de point bleu sarcelle. **Vel → Vol** règle de combien la vélocité
-change le niveau.
+souris ; la voix la plus forte la suit sous forme de point bleu sarcelle. **Press → Vol** ajuste le niveau selon
+l’Aftertouch / la pression MPE, et **Vel → Vol** règle de combien la vélocité change le niveau.
 
 ## Filter
 
@@ -66,15 +120,27 @@ change le niveau.
 
 | Commande | Ce qu’elle fait |
 |---|---|
-| **Type** · **Cutoff** · **Reso** | Le filtre et sa réponse : faites glisser la courbe pour la coupure (↔) et la résonance (↕) |
-| **Keytrack** | De combien la coupure suit la note |
-| **Env → Cutoff** | Activé / désactivé et une profondeur ± : l’enveloppe d’ampli balaie la coupure |
+| **Type** · **12/24 dB** · **Cutoff** · **Reso** | **LP / HP / BP / Notch**, pente 12 ou 24 dB/oct, et courbe glissable (↔ coupure, ↕ résonance) |
+| **Drive** | Saturation douce avant le filtre (0–24 dB) |
+| **Keytrack** · **Vel → Cut** · **Whl → Cut** | Suivi de note · vélocité vers coupure · molette Mod vers coupure (±6 oct) |
+| **F. Env** · **F. Atk / Dec / Sus / Rel** | Enveloppe ADSR dédiée au filtre, dosée par **ENV** (±6 oct) |
+| **Press → Cut** · **Slide → Cut** | Aftertouch / pression MPE et Slide (CC74) vers la coupure (±4 oct) |
+
+## Mod
+
+<Shot id="devices/instruments/sampler/mod" alt="Nota Sampler, onglet Mod avec LFO, enveloppe de hauteur et largeur stéréo" />
+
+| Commande | Ce qu’elle fait |
+|---|---|
+| **LFO** | Cinq formes (**Sine**, **Tri**, **Saw**, **Sqr**, **S&H**), fréquence libre (0.05–30 Hz) ou **Sync** rythmique (2/1 … 1/64), **Retrig**, mise à l’échelle **Whl → LFO**, et modulations vers **Pitch**, **Cutoff**, **Vol** et **Pan** |
+| **Pitch env** | Enveloppe de hauteur (**Attack**, **Decay**, **±48 st Amount**) |
+| **Spread** · **Pan rnd** | Largeur stéréo · panoramique aléatoire par note |
 
 ## Voix et sortie
 
-**Voices** : **Poly**, **Mono** ou **Choke** (une nouvelle note coupe celle qui sonne : charlestons, coups de
-one-shot). **Volume**, **Pan** et **Output** règlent le niveau et la position ; Output est le niveau après tout le
-reste.
+**Voices** : **Poly** (plafond réglable 1–16 voix, 4 en Stretch/Sync), **Mono** ou **Choke**
+(une nouvelle note coupe celle qui sonne). **Volume**, **Pan** et **Output** règlent le
+niveau et la position ; Output est le niveau après tout le reste.
 
 ## Préréglages
 
@@ -83,3 +149,5 @@ reste.
 (**Mono Bass**, **Slide Bass**, **Sub Drop**), claviers et sons pincés (**Soft Keys**, **Harp Pluck**, **Lo-Fi Keys**,
 **Music Box**), batteries (**Drum Hit**, **Choke Hat**, **Tuned Perc**, **Chop**) et effets (**Reverse Swell**,
 **Telephone**, **Dark Room**, **Envelope Sweep**).
+
+Les préréglages utilisateur et les projets conservent aussi la source et les marqueurs.

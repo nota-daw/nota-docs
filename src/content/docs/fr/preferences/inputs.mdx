@@ -1,0 +1,38 @@
+---
+title: "Entrées"
+description: "Réglages ▸ Entrées : le périphérique audio depuis lequel Nota enregistre (sous ASIO, la paire d’entrée du pilote), et chaque entrée avec un interrupteur et un nom à vous."
+sidebar:
+  order: 3
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.AudioIo.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/inputs" alt="Réglages ▸ Entrées" />
+
+| Réglage | Ce qu’il fait |
+|---|---|
+| **Entrée** | Le périphérique audio depuis lequel Nota enregistre. **Par défaut du système** suit le choix de l’ordinateur lui-même |
+
+## Entrées
+
+Sous le périphérique, chaque entrée qu’il a, sous le nom que le périphérique lui donne (**In 1**, **In 2** …), chacune
+avec un interrupteur et un champ pour un nom à vous. Puis les **Paires stéréo** (**In 1/2**,
+**In 3/4** …), qui peuvent aussi être nommées.
+
+Désactivez les entrées que vous n’utilisez pas : les menus d’entrée des pistes ne listent que les entrées qui sont
+activées, sous les noms que vous leur avez donnés. Les changements s’appliquent aussitôt et sont conservés pour ce
+périphérique, donc une autre interface garde sa propre configuration. Sans périphérique d’entrée, la section dit
+**Aucun périphérique d’entrée : en choisir un ci-dessus, ou en connecter un.**
+
+## ASIO (Windows)
+
+Avec **ASIO** choisi comme système audio sur [Audio](../audio/#asio-windows), le pilote est choisi
+là. Cette page le nomme, avec **À modifier dans la page Audio** pour y aller, et tant que le pilote
+tourne, **Entrée** choisit la paire de canaux que Nota enregistre, sous les noms du pilote lui-même. Un pilote
+sans entrées dit **Aucune entrée sur ce pilote**.

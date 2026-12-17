@@ -16,6 +16,7 @@
 #   scene: mixer (args: group "Name:Track,Track", fold, compact, select, width, height,
 #                 cue "Track,Track" = a pretend 4-output device with Cue on 3/4 and these tracks in Cue,
 #                 mute (a demo track), cueMissing (the Cue pair gone: the device shrinks to 2 outputs))
+#   scene: patch (args: select (a box id), script (true: Show as script), track (demo track, default Keys))
 #   scene: prefs (args: id = Settings page id — Audio, Outputs, Inputs, MIDI, Gamepads, Remote, MCP, Plug-ins, Downloads, Appearance, Language, Editing, Library, Shortcuts, Updates, height, cue as mixer)
 #   scene: assistant (args: query, select (demo track), showme (start a Show me of the reply), section
 #                     (part of the section id whose Show me to start), crop)
@@ -51,6 +52,7 @@ shots:
   - { id: start-here/about, source: app, scene: about }
   - { id: start-here/update-notice, source: app, scene: main, args: {view: "arrangement", update: "available", element: "UpdateHost"} }
   - { id: basics/unsaved-dialog, source: app, scene: unsaved }
+  - { id: basics/dsp-monitor, source: app, scene: main, args: {dspMonitor: true} }
   - { id: basics/transport-bar, source: app, scene: main, args: {view: "arrangement", element: "TransportBar"} }
   - { id: basics/metronome-pattern, source: app, scene: main, args: {view: "arrangement", metronome: "Click pattern"} }
   - { id: basics/metronome-sounds, source: app, scene: main, args: {view: "arrangement", metronome: "Sounds"} }
@@ -58,6 +60,12 @@ shots:
   - { id: basics/command-palette, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "тёплый пэд", crop: true} }
   - { id: basics/command-palette-replace, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "reverb for vocals", mods: "alt", crop: true} }
   - { id: basics/assistant, source: app, scene: assistant, args: {query: "how do I record several takes"} }
+  - { id: ai/scripts, source: app, scene: scripts }
+  - { id: ai/tool-patch, source: app, scene: patch, args: {select: "if"} }
+  - { id: devices/custom-devices/code, source: app, scene: customeditor, args: {view: code} }
+  - { id: devices/custom-devices/patch, source: app, scene: customeditor, args: {view: patch} }
+  - { id: devices/custom-devices/card, source: app, scene: customeditor, args: {view: card} }
+  - { id: devices/custom-devices/library, source: app, scene: customeditor, args: {view: library} }
   - { id: basics/assistant-show-me, source: app, scene: assistant, args: {query: "how do I add an effect to my track", select: "Keys", showme: true, section: "first-track"} }
   - { id: basics/history-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 7, height: 640} }
   - { id: start-here/clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Lead", element: "DetailPanel", width: 1200, detailHeight: 420} }
@@ -86,6 +94,8 @@ shots:
   # ── Editing
   - { id: editing/piano-roll/midi-clip, source: design, file: "Nota Clip Editor.html", label: "MIDI clip" }
   - { id: editing/audio-clips/audio-clip, source: design, file: "Nota Clip Editor.html", label: "Audio clip" }
+  - { id: editing/pattern, source: app, scene: main, args: {view: "arrangement", select: "Drums", clip: "Drums", pattern: true, element: "DetailPanel", width: 1200, detailHeight: 260} }
+  - { id: editing/pattern-scale, source: app, scene: main, args: {view: "arrangement", select: "Bass", clip: "Bass", pattern: true, patternScale: "9:1", element: "DetailPanel", width: 1200, detailHeight: 300} }
   - { id: editing/multi-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Bass", clipIndex: 1, with: "Bass:0,Keys:2,Keys:3", element: "DetailPanel", width: 1200, detailHeight: 460} }
   - { id: editing/audio-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Texture", audio: true, element: "DetailPanel", width: 1200, detailHeight: 420} }
   - { id: editing/automation-lanes, source: app, scene: main, args: {view: "arrangement", automation: true, fit: true, element: "Timeline", height: 760} }
@@ -160,6 +170,7 @@ shots:
   # ── Instruments — app card (both themes) + every mockup screen
   - { id: devices/instruments/synth/card, source: app, scene: device, args: {instrument: 0, tab: "L"} }
   - { id: devices/instruments/sampler/card, source: app, scene: device, args: {instrument: 1} }
+  - { id: devices/instruments/sampler/slice, source: app, scene: device, args: {instrument: 1, samplerSlice: true} }
   - { id: devices/instruments/physical/card, source: app, scene: device, args: {instrument: 2} }
   - { id: devices/instruments/aurora/card, source: app, scene: device, args: {instrument: 5} }
   - { id: devices/instruments/volt/card, source: app, scene: device, args: {instrument: 6} }
@@ -229,9 +240,10 @@ shots:
   # ── Device tabs (app) — one entry per tab a device page shows; edit by hand
   - { id: devices/instruments/synth/env, source: app, scene: device, args: {instrument: 0, tab: "L>Env"} }
   - { id: devices/instruments/synth/filter, source: app, scene: device, args: {instrument: 0, tab: "L>Filter"} }
-  - { id: devices/instruments/sampler/pitch, source: app, scene: device, args: {instrument: 1, tab: "Pitch"} }
+  - { id: devices/instruments/sampler/pitch, source: app, scene: device, args: {instrument: 1, tab: "Pitch#2"} }
   - { id: devices/instruments/sampler/env, source: app, scene: device, args: {instrument: 1, tab: "Env"} }
   - { id: devices/instruments/sampler/filter, source: app, scene: device, args: {instrument: 1, tab: "Filter"} }
+  - { id: devices/instruments/sampler/mod, source: app, scene: device, args: {instrument: 1, tab: "Mod#2"} }
   - { id: devices/instruments/physical/resonator, source: app, scene: device, args: {instrument: 2, tab: "Resonator"} }
   - { id: devices/instruments/aurora/import, source: app, scene: device, args: {instrument: 5, preset: "aurora/Glacier Pad", wt1: voice} }
   - { id: devices/instruments/aurora/filter, source: app, scene: device, args: {instrument: 5, tab: "Filter"} }

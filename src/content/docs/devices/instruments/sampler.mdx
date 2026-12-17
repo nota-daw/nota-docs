@@ -3,12 +3,13 @@ title: "Nota Sampler"
 description: "Plays a sample across the keyboard — start and end, loops with crossfade, reverse, an amp envelope, a filter with key tracking and envelope, and Poly, Mono or Choke voices."
 sidebar:
   order: 2
-updated: "0.50.1"
+updated: "0.62.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/instruments/sampler/Sampler.h
   - src/managed/Nota.App/DeviceCards/Instruments/SamplerInstrumentCard.cs
   - src/managed/Nota.App/DeviceCards/Sampler/SamplerViews.cs
+  - src/managed/Nota.App/DeviceCards/Sampler/SamplerSlicePanel.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -20,23 +21,75 @@ for one-shots, chopped loops, or any recording you want to play as an instrument
 <Shot id="devices/instruments/sampler/card" alt="Nota Sampler, Sample tab with a loaded sample" />
 
 **Getting a sample in:** drop an audio file on the card (or on the track), drag one from the
-browser, or drag an audio clip from the Arrangement onto the track. Double-clicking **Nota
-Sampler** in the browser adds a track and opens the card, ready for a drop.
+browser, or drag an audio clip from the Arrangement onto the track. Warped Arrangement
+clips carry their warp mode, source BPM and warp markers over when dropped on Sampler.
+Double-clicking **Nota Sampler** in the browser adds a track and opens the card, ready for a
+drop.
 
-**Signal flow:** sample (start / end / loop) → pitch → amp envelope → filter → output.
+**Signal flow:** sample (start / Vel → Start / Random Start / end / loop / warp) → pitch (+ Pitch Bend / LFO / Pitch env) → amp envelope → filter (+ 12/24 dB / Notch / Drive / Filter ADSR) → spread / pan → output.
+
+## Wheels and live expression
+
+The **Wheels** rail on the left gives hands-on **Pitch** bend (with adjustable **Bend** range `0–24 st` in **Pitch**) and **Mod** wheel (`CC1`) control across every tab. Sounding voices also respond to **Sustain pedal (CC64)** (toggled via **Pedal** in the right rail), **Aftertouch**, and **MPE** (per-note Pitch Bend, **Press → Vol**, **Press → Cut**, and **Slide → Cut**).
 
 ## Sample
 
-<At id="ui:device.instruments.sampler" /> The waveform shows the part that plays, the loop and its crossfade, and the playhead. Drag
-**Start** and **End** (the bright lines) to set the window.
+<At id="ui:device.instruments.sampler" /> The waveform shows the part that plays, the loop and its crossfade, warp markers when
+time-stretching, and the playhead. Drag **Start** and **End** (the bright lines) to set the
+window; scroll over the waveform to zoom around the pointer; pan horizontally via the bottom
+scrollbar, middle-mouse drag (also zooms vertically), or Shift-scroll; and click **reset**
+(or double-click) to restore the full view.
 
 | Control | What it does |
 |---|---|
 | **Loop** | Off (one-shot), forward, or ping-pong; a forward loop can also run in reverse |
 | **Loop start** · **Loop end** · **Crossfade** | The loop window and a crossfade that hides the seam |
-| **Reverse** | Play the sample backwards |
+| **Rev** | Play the sample or slice backwards |
 | **Gain** | Sample level before the envelope (±24 dB) |
+| **Vel → Start** · **Rnd Start** | Shift playback entry with velocity (±100 %) · randomize start offset within the active window |
 | **Snap to zero** · **Trim silence** | Move the edges to zero crossings · skip silence at the start and end |
+
+## Slice and resequence
+
+Switch on **Slice** in **Sample**. Choose **Transients**, **Beats**, or **Regions**, set
+the sensitivity, beat division, or region count knob — slices update automatically inside the
+active **Start** / **End** window, and dragging the outer **Start** / **End** handles on the
+Slice waveform re-slices to match that selection. Enter a source **BPM** to cut on beats.
+Use **Manual** to work by hand. Double-click the waveform to add a cut, drag a marker to move
+it, or double-click / right-click a marker (or select it and click **Remove**) to delete it.
+Scroll over the waveform to zoom around the pointer, and click inside a slice to audition it.
+Generating new markers preserves your manual cuts.
+
+The regions become consecutive MIDI notes from the first-note stepper (MIDI 36 / C2 by default).
+The notes select slices at their recorded pitch. Use **Transpose** or **Detune** to
+change the pitch. Use **Fade in** and **Fade out** (0–500 ms) to smooth slice edges.
+
+| Control | What it does |
+|---|---|
+| **Trigger · Gate · Thru** | **Trigger** plays to slice end · **Gate** releases on note-off · **Thru** continues across later markers to sample End |
+| **Loop (Off · Fwd · Ping)** | Loop individual slices while a key is held |
+| **MIDI** | Place an ordered MIDI clip playing the slices at their original beats at the cursor |
+| **Rack** | Convert the sliced instrument into a Drum Rack track with one pad per slice (sharing the sample) and an ordered MIDI clip |
+
+In an Instrument Rack, set the chain's key zone to include the notes you want to play. In a
+Drum Rack, each pad's trigger plays its assigned slice and you can audition any slice from
+the Sampler editor.
+
+<Shot id="devices/instruments/sampler/slice" alt="Nota Sampler with a sliced stereo sample in Sync mode" />
+
+## Repitch, Stretch and Sync
+
+- **Repitch** raises the pitch and speeds up playback together. It supports the existing
+  loop modes on an unsliced sample and up to 16 voices.
+- **Stretch** lets you change pitch while keeping the sample length.
+- **Sync** also follows the project's tempo during playback. Drag or type the source
+  **BPM** or click **Detect**, and use **÷2** / **×2** to fix half- or double-time hits.
+
+When **Stretch** or **Sync** is active, choose from five warp modes: **Complex**,
+**Complex Pro** (with **Formant** shift ±12 st), **Beats**, **Tones**, or **Texture**.
+When **Slice** is off in **Stretch** or **Sync**, double-click the waveform to insert
+**Warp markers**, drag them to lock beats to sample frames, or right-click / double-click
+a marker to remove it. **Stretch** and **Sync** support up to four simultaneous voices.
 
 ## Pitch
 
@@ -49,15 +102,18 @@ as "C3" or "F#2" from the file name.
 | Control | What it does |
 |---|---|
 | **Transpose** · **Detune** | Shift the whole instrument by semitones · cents |
-| **Keytrack** | How far the key moves the pitch: 100 % chromatic, 0 % every key plays the root |
+| **Keytrack** · **Bend** | How far the key moves the pitch · Pitch bend range (0–24 st) |
 | **Glide** | Slide from the last note; in Mono, a legato slide |
+
+Glide is available in **Repitch** with **Slice** off.
 
 ## Env
 
 <Shot id="devices/instruments/sampler/env" alt="Nota Sampler, Env tab" />
 
 The amp envelope — **Attack**, **Decay**, **Sustain**, **Release** — drawn as a graph you can drag;
-the loudest voice rides it as a teal dot. **Vel → Vol** sets how much velocity changes the level.
+the loudest voice rides it as a teal dot. **Press → Vol** scales voice level with Aftertouch / MPE Pressure;
+**Vel → Vol** sets how much velocity changes the level.
 
 ## Filter
 
@@ -65,15 +121,27 @@ the loudest voice rides it as a teal dot. **Vel → Vol** sets how much velocity
 
 | Control | What it does |
 |---|---|
-| **Type** · **Cutoff** · **Reso** | The filter and its response — drag the curve for cutoff (↔) and resonance (↕) |
-| **Keytrack** | How far the cutoff follows the note |
-| **Env → Cutoff** | On / off and a ± depth: the amp envelope sweeps the cutoff |
+| **Type** · **12/24 dB** · **Cutoff** · **Reso** | **LP / HP / BP / Notch**, 12 or 24 dB/oct slope, and draggable response curve (↔ cutoff, ↕ reso) |
+| **Drive** | Pre-filter soft saturation (0–24 dB) |
+| **Keytrack** · **Vel → Cut** · **Whl → Cut** | Note pitch tracking · velocity filter sweep · Mod wheel depth (±6 oct) |
+| **F. Env** · **F. Atk / Dec / Sus / Rel** | Dedicated Filter ADSR envelope sweeping the cutoff by **ENV** (±6 oct) |
+| **Press → Cut** · **Slide → Cut** | Aftertouch / MPE Pressure and Slide (CC74) to cutoff (±4 oct) |
+
+## Mod
+
+<Shot id="devices/instruments/sampler/mod" alt="Nota Sampler, Mod tab with LFO, Pitch env, and stereo controls" />
+
+| Control | What it does |
+|---|---|
+| **LFO** | Five shapes (**Sine**, **Tri**, **Saw**, **Sqr**, **S&H**), free rate (0.05–30 Hz) or tempo **Sync** divisions (2/1 … 1/64), **Retrig** per note, **Whl → LFO** wheel scaling, and bipolar/positive depths to **Pitch**, **Cutoff**, **Vol**, and **Pan** |
+| **Pitch env** | Dedicated pitch **Attack**, **Decay**, and **±48 st Amount** envelope |
+| **Spread** · **Pan rnd** | Stereo width across voices · per-note random pan offset |
 
 ## Voices and output
 
-**Voices** — **Poly**, **Mono** or **Choke** (a new note cuts the one sounding: hi-hats, one-shot
-hits). **Volume**, **Pan** and **Output** set the level and position; Output is the level after
-everything.
+**Voices** — **Poly** (with a configurable 1–16 voice cap, clamped to 4 in Stretch/Sync),
+**Mono** or **Choke** (a new note cuts the one sounding: hi-hats, one-shot hits). **Volume**,
+**Pan** and **Output** set the level and position; Output is the level after everything.
 
 ## Presets
 
@@ -82,3 +150,5 @@ Velocity**, **Octave Up**, **Half Speed**, pads (**Warm Pad**, **Glass Pad**, **
 basses (**Mono Bass**, **Slide Bass**, **Sub Drop**), keys and plucks (**Soft Keys**, **Harp
 Pluck**, **Lo-Fi Keys**, **Music Box**), drums (**Drum Hit**, **Choke Hat**, **Tuned Perc**,
 **Chop**) and effects (**Reverse Swell**, **Telephone**, **Dark Room**, **Envelope Sweep**).
+
+User presets and projects also carry the source and the slice map.

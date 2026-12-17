@@ -1,9 +1,9 @@
 ---
 title: Audio clips and warp
-description: Editing audio clips — trimming, gain, pitch, reverse, warping to the tempo with markers, volume and pan envelopes, and the clip ADSR.
+description: Editing audio clips — the edit tools, trimming, gain, pitch, reverse, warping to the tempo with markers, volume and pan envelopes, splitting, and the clip ADSR.
 sidebar:
   order: 2
-updated: "0.59.2"
+updated: "0.62.2"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Editing.cs
@@ -15,6 +15,9 @@ sources:
   - src/native/nota.engine/modules/media/include/nota/media/Warp.h
   - src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h
   - src/managed/Nota.App/LocateMenu.cs
+  - src/managed/Nota.App/ClipToolPalette.cs
+  - src/managed/Nota.App/ClipSidePanel.cs
+  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -26,7 +29,20 @@ import At from '@components/At.astro';
 **File ▸ Import audio…**, or by [recording](../recording/). Double-click an audio clip — in the
 Arrangement or a Session slot — to open it in the clip editor.
 
-<Shot id="editing/audio-clip-editor" alt="An audio clip in the clip editor: Sample tab with the waveform, clip start and length, gain and pitch" />
+<Shot id="editing/audio-clip-editor" alt="An audio clip in the clip editor: one header row with the tool palette, the side panel with Clip, Playback and Warp, the waveform beside it" />
+
+## The editor
+
+<At id="ui:audio-editor" /> The audio clip editor is laid out like the [piano roll](../piano-roll/#the-editor). The
+**header**, from left to right: the clip's name, **Sample | Envelope | ADSR** (with the envelope's
+target while you edit one), the [tool palette](#edit-tools), the snap grid chip, the **Warp** chip
+— its switch and the clip's tempo; click the tempo to set it in the panel — and the button that
+hides or shows the side panel.
+
+The **side panel** has a section rail with **Clip**, **Playback** and **Warp** (in **ADSR**, the
+**Envelope** section instead). It never scrolls, and sits on the left unless
+[Settings ▸ Editing](../../preferences/editing/) ▸ **Side panel** says **Right**. The **status
+line** under the waveform says what the picked tool does, and shows the file.
 
 ## Tempo and key when you drop a file
 
@@ -48,7 +64,7 @@ shared with the piano roll: it shows the step (**Auto · 1/16**) and opens the g
 trim brackets, the warp markers and the envelope points land on the lines in the waveform —
 in **Auto** they get finer as you zoom in. Hold <Kbd>⌥</Kbd> while dragging to place one
 freely. An unwarped clip has no beat grid, so in **Sample** nothing snaps until you turn on
-**Warp** — the hint at the bottom of the settings column says so.
+**Warp** — the status line says so.
 
 The **Sample** tab shows the waveform with the part of the file the clip plays. It always draws the
 **Smooth** style — an outline of the peaks around a body that follows the loudness — whatever
@@ -58,7 +74,7 @@ readout shows time. Click or drag the ruler, or drag the playhead line, to move 
 there (on the grid on a warped clip; hold <Kbd>⌥</Kbd> to place it freely). The playhead shows
 while stopped too.
 
-The settings column beside the waveform fits without scrolling:
+The side panel's sections:
 
 - **Clip** — **Start** and **Length**, side by side. Drag the brackets on the waveform to trim;
   on a warped clip they land on the grid.
@@ -100,8 +116,24 @@ same goes for undo, a saved project and a clip you split or trim while warp is o
 ## Envelope
 
 <At id="ui:audio-editor" /> **Envelope** draws **Volume** and **Pan** curves across the clip. Click to add a point, drag
-to move it, right-click to delete it. Points snap in time to the grid, which here follows the
-clip as it plays — from its start, left to right even when the clip is reversed.
+to move it, right-click to delete it. Drag the line between two points to bend it; double-click
+it to straighten it. Points snap in time to the grid, which here follows the clip as it plays —
+from its start, left to right even when the clip is reversed.
+
+## Edit tools
+
+<At id="ui:audio-editor" /> The audio editor's palette has five of the [piano roll's tools](../piano-roll/#edit-tools), on the
+same keys, with the same secondary tool (<Kbd>⇧</Kbd> + its number, hold <Kbd>Tab</Kbd>):
+
+| Tool | Key | What it does |
+|---|---|---|
+| **Select** | <Kbd>1</Kbd> | Everything described above: trim, markers, points |
+| **Draw** | <Kbd>2</Kbd> | In **Sample**, a click pins a warp marker on the grid; in **Envelope**, a click adds a point and a drag moves one |
+| **Line** | <Kbd>4</Kbd> | In **Envelope**, drag a ramp in the shape you picked (**Line**, **Curve**, **Steps**). Start it at the clip's edge on **Volume** and the ramp starts from silence: a fade in or out |
+| **Erase** | <Kbd>5</Kbd> | Click or drag across envelope points, or warp markers in **Sample**, to delete them |
+| **Split** | <Kbd>6</Kbd> | Click to split the clip there — on the warp grid when the clip is warped (not in a Session slot) |
+
+With any tool but **Select**, a right-click deletes the point or warp marker under the pointer.
 
 ## ADSR
 
