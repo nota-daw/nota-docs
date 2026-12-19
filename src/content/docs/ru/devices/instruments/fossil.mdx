@@ -1,0 +1,44 @@
+---
+title: "Nota Fossil"
+description: "Синтез из четырёх слоёв аудио из Arrangement"
+sidebar:
+  order: 21
+since: "0.63.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/fossil/Fossil.cpp
+  - src/managed/Nota.App/DeviceCards/Instruments/FossilInstrumentCard.cs
+  - src/managed/Nota.Application/Instruments/FossilModel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.instruments.fossil" /> Сыграйте аккорд с пресетом **Amber choir**. Откройте **Sources** и выберите удар барабана для **Attack**, вокальную ноту для **Body**, гитару для **Harmonics** и запись комнаты для **Tail**. Отключите три слоя, чтобы услышать четвёртый. Ручка рядом с источником задаёт его уровень.
+
+<Shot id="devices/instruments/fossil/card" alt="Nota Fossil · card" />
+
+## Sources
+
+Нажмите на график или имя источника и выберите аудиоклип. Fossil анализирует до 480 000 первых отсчётов фрагмента в моно. Он измеряет энергию в восьми частотных полосах, шум и изменение громкости. Затем исходник можно удалить. Тембр хранится в самом патче. Чтобы обновить его после правки, выберите клип ещё раз. **Restore factory layer** возвращает исходный слой.
+
+<Shot id="devices/instruments/fossil/sources" alt="Nota Fossil · sources" />
+
+## Envelope
+
+**Attack**, **Decay**, **Sustain** и **Release** задают огибающую всей ноты. Короткая атака сохраняет начало удара. Увеличьте время отпускания, чтобы расслышать хвост.
+
+<Shot id="devices/instruments/fossil/envelope" alt="Nota Fossil · envelope" />
+
+## Modulation
+
+**Rate** и **Shape** задают скорость и форму модуляции. **Depth** меняет громкость, **Drift** — высоту. Выберите **Poly** для аккордов до 16 нот или **Legato** для связной мелодии.
+
+<Shot id="devices/instruments/fossil/modulation" alt="Nota Fossil · modulation" />
+
+## S
+
+**Blend** смещает баланс от основы к обертонам. **Age** приглушает верх и немного расстраивает голоса. **Motion** меняет баланс во времени. **Volume** задаёт громкость. Нажмите **L**, чтобы вернуться к полному редактору.
+
+<Shot id="devices/instruments/fossil/mini" alt="Nota Fossil · mini" />

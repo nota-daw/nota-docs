@@ -140,6 +140,7 @@ sections:
       - {kind: 7,  name: Nota Bass,      page: devices/instruments/bass,      engine: BassSynth.h,      card: BassInstrumentCard.cs,      mockup: Nota Bass.html, status: done}
       - {kind: 8,  name: Nota Pendulum,  page: devices/instruments/pendulum,  engine: PendulumSynth.h,  card: PendulumInstrumentCard.cs,  mockup: Nota Pendulum.html, status: done}
       - {kind: 9,  name: Nota Operator,  page: devices/instruments/operator,  engine: OperatorSynth.h,  card: OperatorInstrumentCard.cs,  mockup: Nota Operator.html, status: done}
+      - {kind: 21, name: Nota Fossil, page: devices/instruments/fossil, engine: Fossil.h, card: FossilInstrumentCard.cs, status: done}
       - {kind: 10, name: Nota Grain,     page: devices/instruments/grain,     engine: GrainSynth.h,     card: GrainInstrumentCard.cs,     mockup: Nota Grain.html, status: done}
       - {kind: 11, name: Nota Flux,      page: devices/instruments/flux,      engine: FluxSynth.h,      card: FluxInstrumentCard.cs,      mockup: Nota Flux.html, status: done}
       - {kind: 12, name: Nota Rhythm,    page: devices/instruments/rhythm,    engine: RhythmMachine.h,  card: RhythmInstrumentCard.cs,    mockup: Nota Rhythm.html, status: done}
