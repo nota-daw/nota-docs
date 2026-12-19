@@ -1,9 +1,9 @@
 ---
 title: "Appearance"
-description: "Settings ▸ Appearance — the look (New or Classic) and how clips draw, the colour theme (Dark, Light or Follow system, with Studio and Ember themes and your own), the accent colour, how waveforms draw, which side the track headers sit on, the interface scale and the text size."
+description: "Settings ▸ Appearance — the look (New or Classic) and how clips draw, the colour theme (Dark, Light or Follow system, with Studio and Ember themes and your own), the accent colour, how waveforms draw, the interface scale and the text size."
 sidebar:
   order: 10
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -27,7 +27,8 @@ import At from '@components/At.astro';
 <Shot id="preferences/appearance" alt="Settings ▸ Appearance" />
 
 The interface language is on its own page, [Language](../language/); the editing switches that
-used to sit here are on [Editing](../editing/), and AI control on [AI control (MCP)](../mcp/).
+used to sit here are on [Editing](../editing/), which side the track headers sit on is on
+[Layout](../layout/), and AI control on [AI control (MCP)](../mcp/).
 
 | Setting | What it does |
 |---|---|
@@ -37,7 +38,6 @@ used to sit here are on [Editing](../editing/), and AI control on [AI control (M
 | **Accent** | The colour of what is live or chosen: a preset swatch, or **Custom** for your own colour — see [Accent colour](#accent-colour) |
 | **Waveform** | How audio clips draw in the Arrangement: **Smooth** (the default), **Solid** or **Bars**. See [Waveform](#waveform) |
 | **Detail panel tabs** | Choose **Icons** (default) or **Text** for **Devices**, **Pattern** and **Clip**. The change applies immediately to all three tabs. |
-| **Track headers** | **Left** or **Right** — which side of the Arrangement the track list sits on. **Right** starts the timeline at the left edge, next to the browser. The same switch is **View ▸ Track headers on the right** |
 | **Text size** | **Smaller**, **Default**, **Larger** or **Largest** — every text a step smaller or larger without changing the layout. Long labels may shorten with an ellipsis at the larger sizes |
 | **Menu bar** | Windows and Linux. **Hidden** (the default) — the whole menu is under the **☰** key at the start of the transport bar, and <Kbd>Alt</Kbd> or <Kbd>F10</Kbd> opens it. **Shown** — the classic row of File, Edit, View… under the title bar, and the ☰ key steps aside. The same switch is **View ▸ Show menu bar**. Not on macOS, where the menus are in the system menu bar |
 | **Interface scale** | **75 %**, **100 %**, **125 %**, **150 %** or **200 %** — the size of the whole interface. See [Interface scale](#interface-scale) |
