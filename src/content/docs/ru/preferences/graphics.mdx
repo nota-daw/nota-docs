@@ -3,7 +3,7 @@ title: "Graphics"
 description: "Settings ▸ Graphics — как Nota рисует свои окна: видеокартой или процессором, какой видеокартой и как кадры попадают на экран; применяется после перезапуска."
 sidebar:
   order: 10.5
-updated: "0.62.1"
+updated: "0.63.1"
 since: "0.61.1"
 status: done
 sources:
@@ -34,6 +34,10 @@ import At from '@components/At.astro';
 | Windows | **Automatic**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (experimental)**, **CPU** |
 | macOS   | **Automatic**, **Metal**, **OpenGL**, **CPU** |
 | Linux   | **Automatic**, **EGL**, **GLX**, **Vulkan (experimental)**, **CPU** |
+
+В Linux режимы **Automatic** и **EGL** используют Wayland напрямую, если композитор
+это поддерживает. В остальных случаях Nota использует X11. Для **GLX**, **Vulkan**,
+**CPU** и безопасного режима графики нужен X11 или XWayland.
 
 - **Automatic** рисует на видеокарте обычным для системы способом, а если он не запускается —
   переходит на процессор.

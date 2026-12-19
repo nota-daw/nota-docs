@@ -3,7 +3,7 @@ title: "Graphics"
 description: "Settings ▸ Graphics — how Nota draws its windows: on the graphics card or the CPU, which graphics card and how frames reach the screen; applies after a restart."
 sidebar:
   order: 10.5
-updated: "0.62.1"
+updated: "0.63.1"
 since: "0.61.1"
 status: done
 sources:
@@ -33,6 +33,10 @@ starts, or when the playhead and meters stutter.
 | Windows | **Automatic**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (experimental)**, **CPU** |
 | macOS   | **Automatic**, **Metal**, **OpenGL**, **CPU** |
 | Linux   | **Automatic**, **EGL**, **GLX**, **Vulkan (experimental)**, **CPU** |
+
+On Linux, **Automatic** and **EGL** use native Wayland when the compositor supports it.
+Otherwise Nota uses X11. **GLX**, **Vulkan**, **CPU** and safe graphics mode require X11
+or XWayland.
 
 - **Automatic** draws on the graphics card the usual way for your system and falls back to the CPU
   when that can't start.
