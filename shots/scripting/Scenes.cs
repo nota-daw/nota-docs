@@ -11,9 +11,14 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkiaSharp;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Nota.App;
 using Nota.Application;
 using Nota.Application.Features;
+using Nota.Application.Localization;
+using Nota.Application.Samples;
 using Nota.Engine;
 using Nota.Application.Patches;
 using Nota.Infrastructure;
@@ -45,7 +50,6 @@ public sealed class Scenes
             ? theme
             : Activator.CreateInstance(param, false, theme == AppTheme.Light ? "studio-light" : "studio-dark", "studio-dark", "studio-light")!;
         set.Invoke(null, new[] { arg });
-        FeatureFlags.Override(FeatureFlags.Scripting, true);
     }
 
     public void Run(Shot shot)
@@ -55,6 +59,7 @@ public sealed class Scenes
             case "patch": Patch(shot); break;
             case "scripts": Scripts(shot); break;
             case "customeditor": CustomEditor(shot); break;
+            case "devicecard": DeviceCard(shot); break;
             default: throw new ArgumentException($"Unknown scripting scene '{shot.Scene}'");
         }
     }
@@ -216,6 +221,202 @@ public sealed class Scenes
         svc.Delete(item);
     }
 
+
+    private void DeviceCard(Shot shot)
+    {
+        var engine = (Engine)App.Services!.GetService(typeof(Engine))!;
+        var tracks = engine.Tracks;
+        var factory = (IFactoryPresets)App.Services!.GetService(typeof(IFactoryPresets))!;
+        var samples = (SampleProvenance)App.Services!.GetService(typeof(SampleProvenance))!;
+        var kits = App.Services!.GetService(typeof(IDrumKits)) as IDrumKits;
+        var catalog = App.Services!.GetService(typeof(IPluginCatalog)) as IPluginCatalog;
+        var mosaic = App.Services!.GetService(typeof(IMosaicPacks)) as IMosaicPacks;
+
+        engine.Reset();
+        var data = Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!;
+        string synthWav = Path.Combine(data, "shot-synth.wav");
+        string auxWav = Path.Combine(data, "shot-aux.wav");
+        if (!File.Exists(synthWav)) WriteDemoWav(synthWav, isAux: false);
+        if (!File.Exists(auxWav)) WriteDemoWav(auxWav, isAux: true);
+
+        var track = tracks.AddAudio();
+        track.Name = shot.Str("trackName") ?? "Bass";
+        if (shot.Str("clip") is string clipKind)
+            track.Clips.AddAudio(clipKind == "aux" ? auxWav : synthWav, 0);
+
+        int fxKind = shot.Int("effect") ?? throw new ArgumentException("devicecard requires 'effect'");
+        int deviceIndex = track.Devices.AddAudioEffectIndex(fxKind);
+
+        if (shot.Str("sidechain") is string scKind)
+        {
+            var src = tracks.AddAudio();
+            src.Name = shot.Str("sidechainName") ?? "Pad";
+            src.Clips.AddAudio(scKind == "synth" ? synthWav : auxWav, 0);
+            track.Devices.SetAudioEffectSidechainKey(deviceIndex, src.Id, SidechainKey.WholeTrack);
+        }
+        else if (shot.Str("midiKey") is string keyName)
+        {
+            var keyTrack = tracks.AddInstrument();
+            keyTrack.Name = keyName;
+            keyTrack.Devices.SetInstrument(6); // Nota Volt
+            int midiClip = keyTrack.Clips.AddMidi(0, 16);
+            var notes = new[]
+            {
+                new MidiNote(48, 0, 16, 0.85f), // C3
+                new MidiNote(51, 0, 16, 0.80f), // D#3
+                new MidiNote(55, 0, 16, 0.80f), // G3
+                new MidiNote(58, 0, 16, 0.78f), // A#3
+            };
+            keyTrack.Clips.SetNotes(midiClip, notes);
+            track.Devices.SetAudioEffectSidechainKey(deviceIndex, keyTrack.Id, SidechainKey.WholeTrack);
+        }
+
+        if (shot.Str("preset") is string preset)
+        {
+            string warn = factory.ApplyInPlace(track, engine.History, samples, preset, deviceIndex);
+            if (!string.IsNullOrEmpty(warn) && warn.StartsWith("Unknown"))
+                throw new ArgumentException($"{warn} ({preset})");
+        }
+        if (shot.Str("set") is string sets)
+        {
+            foreach (var kv in sets.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pv = kv.Split('=');
+                int p = int.Parse(pv[0]);
+                float v = float.Parse(pv[1], System.Globalization.CultureInfo.InvariantCulture);
+                track.Devices.SetAudioEffectParameter(deviceIndex, p, v);
+            }
+        }
+
+        var buf = new float[1024 * 2];
+        engine.Transport.Seek(0);
+        engine.Transport.Play();
+        int nb = shot.Int("blocks") ?? 48;
+        for (int k = 0; k < nb; k++) engine.RenderOffline(buf);
+
+        var view = new DeviceChainView(tracks, factory, engine.Audio, catalog, kits, mosaic, engine.Midi, engine.Transport, engine.Mixer, engine.History, samples);
+        var bg = Avalonia.Application.Current!.TryGetResource("Brush.BgApp", Avalonia.Application.Current.ActualThemeVariant, out var vBg) && vBg is ISolidColorBrush sb
+            ? sb : Brushes.Black;
+        var win = new Window { Width = 1100, Height = 360, Content = view, Background = bg };
+        Scale2(win);
+        win.Show();
+        view.Show(track.Id);
+        Pump(15);
+        view.RefreshSynthLive();
+        Pump(10);
+
+        if (shot.Str("tab") is string tab)
+        {
+            foreach (var part in tab.Split('>', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                ClickText(win, part);
+                view.RefreshSynthLive();
+                Pump(10);
+            }
+        }
+
+        int liveBlocks = shot.Int("live") ?? 0;
+        for (int k = 0; k < liveBlocks; k++)
+        {
+            engine.RenderOffline(buf);
+            view.RefreshSynthLive();
+            Pump(1);
+        }
+        view.RefreshSynthLive();
+        Pump(10);
+
+        var chain = view.GetVisualDescendants().OfType<StackPanel>()
+            .First(p => p.Orientation == Orientation.Horizontal && p.Children.Count > 0 && p.Bounds.Height > 120);
+        var card = chain.Children[shot.Int("card") ?? 0];
+        Save(win, shot.Id, card);
+        engine.Transport.Stop();
+        win.Close();
+    }
+
+    private static void ClickText(Visual win, string text)
+    {
+        int nth = 1, hash = text.LastIndexOf('#');
+        if (hash > 0 && int.TryParse(text[(hash + 1)..], out int n) && n >= 1) { nth = n; text = text[..hash]; }
+        var tb = win.GetVisualDescendants().OfType<TextBlock>().Where(x => x.Text == text && x.IsEffectivelyVisible).Skip(nth - 1).FirstOrDefault()
+                 ?? throw new ArgumentException($"no '{text}' #{nth} on screen");
+        if (tb.GetVisualAncestors().OfType<Button>().FirstOrDefault() is { } button)
+        {
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+            return;
+        }
+        var host = (Control?)tb.GetVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Cursor is not null) ?? tb;
+        var ptr = new Avalonia.Input.Pointer(Avalonia.Input.Pointer.GetNextFreeId(), PointerType.Mouse, true);
+        var mods = KeyModifiers.None;
+        var props = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
+        host.RaiseEvent(new PointerPressedEventArgs(host, ptr, host, new Point(4, 4), 0, props, mods));
+        var rel = new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased);
+        host.RaiseEvent(new PointerReleasedEventArgs(host, ptr, host, new Point(4, 4), 0, rel, mods, MouseButton.Left));
+        Pump();
+    }
+
+    private static void WriteDemoWav(string path, bool isAux)
+    {
+        const int sr = 44100;
+        const int seconds = 8;
+        int frames = sr * seconds;
+        using var fs = File.Create(path);
+        using var bw = new BinaryWriter(fs);
+        bw.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+        bw.Write(36 + frames * 4);
+        bw.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+        bw.Write(16);
+        bw.Write((short)1); // PCM
+        bw.Write((short)2); // stereo
+        bw.Write(sr);
+        bw.Write(sr * 4);
+        bw.Write((short)4);
+        bw.Write((short)16);
+        bw.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+        bw.Write(frames * 4);
+
+        double[] notes = isAux ? [196.0, 233.08, 293.66, 392.0] : [65.41, 130.81, 155.56, 196.0];
+        var rng = new Random(isAux ? 42 : 7);
+        for (int i = 0; i < frames; i++)
+        {
+            double t = i / (double)sr;
+            double beat = t * 2.0;
+            double sub = beat - Math.Floor(beat);
+            double env = isAux
+                ? Math.Exp(-sub * 7.5) * 0.65 + 0.35
+                : 0.78 + 0.22 * Math.Sin(2 * Math.PI * 0.5 * t);
+            double l = 0, r = 0;
+            for (int k = 0; k < notes.Length; k++)
+            {
+                double f = notes[k] * (1.0 + 0.002 * (k - 1.5));
+                for (int h = 1; h <= 10; h++)
+                {
+                    if (f * h > 16000) break;
+                    double ph = 2 * Math.PI * f * h * t + k * 0.7;
+                    double amp = 1.0 / (h * (isAux ? 0.9 : 1.05));
+                    double pan = 0.5 + 0.3 * Math.Sin(k * 1.4);
+                    double s = Math.Sin(ph) * amp;
+                    l += s * (1.0 - pan);
+                    r += s * pan;
+                }
+            }
+            if (!isAux)
+            {
+                // Subtle growl grit for Color bass spectrum richness
+                double n = (rng.NextDouble() * 2 - 1) * 0.04;
+                l = Math.Tanh((l * 0.55 + n) * 1.4) * env * 0.65;
+                r = Math.Tanh((r * 0.55 + n) * 1.4) * env * 0.65;
+            }
+            else
+            {
+                double hit = Math.Exp(-sub * 32.0) * (rng.NextDouble() * 2 - 1) * 0.18;
+                l = Math.Clamp((l * 0.45 * env + hit) * 0.65, -0.95, 0.95);
+                r = Math.Clamp((r * 0.45 * env + hit) * 0.65, -0.95, 0.95);
+            }
+            bw.Write((short)Math.Clamp(l * 32767, -32767, 32767));
+            bw.Write((short)Math.Clamp(r * 32767, -32767, 32767));
+        }
+    }
 
     private void Save(Window window, string id, Control? crop = null)
     {

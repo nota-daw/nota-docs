@@ -203,7 +203,7 @@ if (remote.length) {
 const app = wanted.filter((s) => s.source === 'app');
 // The scripting scenes use the managed engine capabilities. The older demo-song harness
 // still uses the former engine facade, so it is built only for the scenes that need it.
-const scriptingScenes = new Set(['scripts', 'patch', 'customeditor']);
+const scriptingScenes = new Set(['scripts', 'patch', 'customeditor', 'devicecard']);
 const appProjects = [
   ['shots/app/NotaDocsShots.csproj', app.filter((shot) => !scriptingScenes.has(shot.scene))],
   ['shots/scripting/NotaDocsScriptingShots.csproj', app.filter((shot) => scriptingScenes.has(shot.scene))],

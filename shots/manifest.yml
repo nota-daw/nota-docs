@@ -214,6 +214,13 @@ shots:
   - { id: devices/audio-effects/phaser/card, source: app, scene: device, args: {effect: 24} }
   - { id: devices/audio-effects/chorus/card, source: app, scene: device, args: {effect: 25} }
   - { id: devices/audio-effects/vocoder/card, source: app, scene: device, args: {effect: 26, clip: voice} }
+  - { id: devices/audio-effects/color/card, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", set: "2=1,3=0.65,4=0.45,7=1,21=0.23", blocks: 24, live: 18} }
+  - { id: devices/audio-effects/color/midi, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", midiKey: "Keys", set: "2=1,3=0.55,7=1,21=0.2,22=1,23=0.3", blocks: 24, live: 18} }
+  - { id: devices/audio-effects/color/mini, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", set: "2=1,3=0.65,7=1", tab: "S", blocks: 24, live: 16} }
+  - { id: devices/audio-effects/fusion/card, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "2=0.60,3=0.28,4=0,6=0.72,17=1,18=0.58", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/fusion/transients, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "4=0.2143,12=1,14=0.48,15=0.65,16=0.75,17=1,18=0.62", tab: "Transients", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/fusion/filters, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "23=0.38,24=0.78,28=0.0,29=0.88,33=0.25,34=1.0", tab: "Filters", blocks: 24, live: 8} }
+  - { id: devices/audio-effects/fusion/mini, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "2=0.58,3=0.35,4=0.0714", tab: "S", blocks: 24, live: 8} }
 
   # ── MIDI effects (on a Nota Synth track)
   - { id: devices/midi-effects/arp/card, source: app, scene: device, args: {midi: 0, instrument: 0} }

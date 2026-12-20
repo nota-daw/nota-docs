@@ -1,0 +1,283 @@
+---
+title: "Nota Fusion"
+description: "A real-time AUX sidechain morphing effect with 15 DSP algorithms, a 2D Morph/X-fade pad, formant shifting, transient preservation, a 3-channel aligned mixer, and a soft-knee limiter."
+sidebar:
+  order: 28
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/fusion/Fusion.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionParams.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionProcess.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionMorphPath.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionEnvelope.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionEnvelopeGlide.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionPartials.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionSpectralMorph.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionLattice.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionVoiceConvolve.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionBraidTime.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionShapeBank.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionResonateBank.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionTransientOut.cpp
+  - src/managed/Nota.App/DeviceCards/Bodies/FusionDeviceBody.cs
+  - src/managed/Nota.App/DeviceCards/Bodies/FusionDevicePanels.cs
+  - src/managed/Nota.App/Controls/FusionPadControl.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.fusion" /> Nota Fusion blends the track it sits on (**A**) with an **AUX** sidechain track (**B**) in real time. Rather than cross-fading two recordings, it analyses both signals and fuses their partials, spectral envelopes, vocal-tract formants, rhythms, phases, or grains through **15 distinct DSP algorithms** — from zero-latency analog-style spectral imprinting to SMS partial optimal transport, Bark-warped LSF vocal tracts, 2N linear cross-convolution, and live concatenative mosaicing.
+
+<Shot id="devices/audio-effects/fusion/card" alt="Nota Fusion (L), Morph tab: AUX selector, algorithm menu and resolution switch on the left; 2D Morph/X-fade pad in the centre; 3-channel mixer, meters, Limiter, Dry/wet and Output on the right" />
+
+**Layout:** the **L** card has three columns:
+- **Left (B / AUX):** **Pre / Post** tap switch, **AUX** source picker, **A** and **B** input trims (±24 dB), **Algorithm** dropdown, **Resolution** selector (**Fast / Balanced / Fine**), the **Processing** bar with the **Formant** toggle, and three context-sensitive knobs (two algorithm-specific controls flanking **Formant**).
+- **Centre:** three tabbed views — **Morph** (the 2D **Morph / X-fade** pad), **Transients** (parallel onset preservation with live formant contour preview), and **Filters** (per-channel Low cut / High cut strips).
+- **Right (Levels):** **Limiter** toggle with gain-reduction LED, the **Morph / Input A / Input B** aligned 3-channel mixer (with **M** mute and **S** solo chips), stereo peak meters for **A**, **B**, and **Out**, plus **Dry/wet** and **Output**.
+
+The **S / L** switch in the header folds the card to **S**: the compact 2D pad beside the **Algorithm** menu, **Morph**, **X-fade**, and **Dry/wet**.
+
+<Shot id="devices/audio-effects/fusion/mini" alt="Nota Fusion (S): compact 2D pad, algorithm selector, Morph, X-fade, and Dry/wet" />
+
+## Signal flow and shared architecture
+
+```text
+Track A (input) ──┬─► A trim ──┬─► Transient split (HP 180 Hz) ─┬─► Residual A/B
+                  │            │                                │     ├─► Forward path U (A → B) ─┐
+AUX Track B ──────┼─► B trim ──┘                                │     └─► Reverse path V (B → A) ─┤
+  (Pre / Post)    │                                             │                                 ▼
+                  │                                             └─► Delayed attacks ──► Cos/Sin X-fade
+                  │                                                  [opt. 24-band shift]   │
+                  │                                                                         ▼
+                  │                         ┌─ Morph ch (Low/High cut, M/S) ◄── hybrid + attacks
+                  ├─► Delay-aligned A ──────┼─ Input A ch (Low/High cut, M/S)
+                  ├─► Delay-aligned B ──────┼─ Input B ch (Low/High cut, M/S)
+                  │                         └─► Sum → Output gain → Soft-knee Limiter (−0.1 dBFS)
+                  ▼                                                                         │
+          Delay-aligned raw A ────────────────────► Dry/wet ◄───────────────────────────────┘
+```
+
+When no **AUX** track is routed (and no browser preview key is active), Nota Fusion passes **Input A** straight through at unity gain, delayed only by the active algorithm's latency so delay compensation stays locked.
+
+### The 2D Morph / X-fade pad
+
+The centre pad drives two parameters simultaneously:
+- **Vertical axis — Morph (0–100 %):** how far the hybrid travels from its guide source (bottom) toward its carrier source (top).
+- **Horizontal axis — X-fade (0–100 %):** equal-power cosine/sine blend between the **forward direction `U` (A → B)** on the left and the **reverse direction `V` (B → A)** on the right.
+
+Each corner therefore resolves cleanly to one pure source:
+
+| Corner | Morph | X-fade | Result |
+|---|---:|---:|---|
+| Bottom-left | 0 % | 0 % | Pure **A** |
+| Top-left | 100 % | 0 % | Pure **B** (via `U`: A → B) |
+| Bottom-right | 0 % | 100 % | Pure **B** |
+| Top-right | 100 % | 100 % | Pure **A** (via `V`: B → A) |
+
+Drag anywhere on the pad to perform both axes at once, hold <Kbd>Shift</Kbd> for 10× finer moves, click a corner label (`A` or `B`) to jump straight to that corner, or double-click the pad to reset. For MIDI Learn, the left half targets **X-fade** and the right half targets **Morph**.
+
+### Shared DSP foundations
+
+All STFT-based algorithms share a deterministic, zero-allocation real-time core:
+
+- **Windowing:** periodic `sqrt-Hann` analysis/synthesis windows of length `N` with hop `H = N / 4` (75 % overlap) for exact unity WOLA reconstruction.
+- **Sample-rate scaling (`s`):** window sizes scale automatically with sample rate: `s = 1` (≤ 75 kHz), `s = 2` (75–150 kHz), `s = 4` (≥ 150 kHz), capped at `16 384` samples.
+- **Click-free live switching:** changing **Algorithm** or **Resolution** uses a dual-path engine that warms the destination path on the continuous shared input rings and cross-fades cleanly without dropouts.
+- **F0-adaptive Iterative Cepstral True Envelope:** up to 5 over-relaxed cepstral peak-hugging passes (`over-relax = 0.55`, early exit when max peak deficit drops below ~2 dB). When a harmonic fundamental `f₀` is detected, the cepstral order is capped below `0.72 × (N / 2) / f₀_bins` so high voices do not leak harmonic ripples into the formant contour.
+- **Envelope Glide (1D Optimal Transport):** instead of cross-fading two static formant humps, `computeEnvelopeGlide` projects both True Envelopes onto a 64-point perceptual ERB grid and runs exact `O(64)` 1D Wasserstein / McCann displacement interpolation so formant peaks translate smoothly across frequency as **Morph** sweeps from 0 to 1.
+- **HPR decomposition & transient phase reset:** each frame fuses inter-frame phase coherence with a **5-frame horizontal (time) vs. 5-bin vertical (frequency) median filter** to split energy into harmonic, percussive, and residual components. On strong broadband onsets (`transientStrength > 0.35`), STFT phase-vocoder states reset toward the attacking source to minimize pre-echo smearing.
+- **Per-component dynamic EQ (`Gamma`):** shapes the spectral envelope dynamic range via `exp = 0.25 + 1.45 × Gamma` — `0 %` lifts quiet formants upward (OTT-style), `50 %` preserves natural formants (`~1.0`), and `100 %` carves deep robotic talk-box valleys (`1.70`).
+- **Two-stage cross-synthesis curve:** used by **Weave**, **Lattice**, **Shape smooth/crisp**, **Pulse**, and **Transplant**. Moving **Morph** from `0 → 50 %` transitions the fine-structure carrier from guide to carrier while holding **100 %** of the guide's spectral envelope (so `50 %` is a zero-bleed imprint); moving `50 → 100 %` glides the envelope toward the carrier.
+- **Studio-grade Formant shift (±24 st):** when **Formant** is enabled, the synthesized hybrid's F0-adaptive True Envelope is warped via Catmull–Rom cubic interpolation (`scale = 2^(−s/12)`), blending smoothly into a high-shelf knee above 84 % of Nyquist to avoid brick-wall darkening on deep downward shifts, with per-bin gain clamped to `[0.05, 16.0]` and RMS compensation.
+- **Sample-clocked determinism:** all stochastic noise substitution and shard permutations derive pseudo-random values strictly from the sample clock, so offline bounces are identical regardless of buffer size.
+
+---
+
+## The 15 morph algorithms
+
+### 0 · Spectral
+**Best for:** organic, musical morphs — voice ↔ cello, pads, chords, pitched instruments.
+
+Uses sinusoidal + noise (SMS) modeling with peak-basin analysis, parabolic / instantaneous-frequency sub-bin refinement, and persistent partial phase tracking. When both inputs have a confident fundamental `f₀`, matching harmonic orders glide linearly in semitones (`f_G^(1−m) · f_C^m`). For polyphonic or inharmonic sounds, Nota Fusion runs **mass-splitting 1D Optimal Transport** so a single partial can split smoothly into two destinations (or merge). Each transported partial is resynthesized with a **5-bin periodic `sqrt-Hann` mainlobe kernel** (`cos(πd) / (1 − 4d²)`), eliminating amplitude-modulation flutter. The stochastic residual morphs via **Envelope Glide** with transient phase reset. At `Detail ≈ 0 %`, the envelope flattens to broadband amplitude modulation.
+- **Knobs:** **Detail** (envelope resolution / partial tracking), **Gamma** (formant contrast).
+
+### 1 · Weave
+**Best for:** clean, hyper-articulate talking synths — voice on FM/wavetable leads, speech on pads or strings.
+
+Follows the two-stage cross-synthesis curve. Both sources are locally whitened by their F0-adaptive True Envelopes so the **carrier's** pitch/fine-structure stays pure at **Morph = 50 %** with zero pitch bleed from the guide. **Envelope Glide** sweeps the formant contour smoothly across frequency, while Laroche–Dolson Identity Phase Locking (IPL) keeps harmonics coherent. A temporally smoothed **frame-level unvoiced score** (spectral flatness + HF/LF ratio above 2.2 kHz) transfers consonants (`s`, `sh`, `f`, `t`) without per-bin flickering.
+- **Knobs:** **Detail** (formant glide sharpness), **Gamma** (formant contrast).
+
+### 2 · Braid
+**Best for:** gritty, metallic, cybernetic intermodulation and sci-fi sound design.
+
+Runs a **continuous time-domain 2×-oversampled band-split cross-modulator** outside the STFT hop loop (preventing hop-rate buzz). Each input is split into low and high bands and cross-modulated using both **DSB ring modulation** (`f_A ± f_B` sum/difference sidebands) and **SSB single-sideband modulation** driven by an **Olli Niemitalo 4th-order allpass Hilbert phase-difference network** (90° ± 0.5° across 20 Hz – 20 kHz), softly saturated at 2× rate and decimated. The result combines with log-frequency clustered complex interleaving (`6–64` ERB clusters).
+- **Knobs:** **Detail** (cluster density & DSB/SSB blend), **Gamma** (harmonic drive / grit).
+
+### 3 · Pulse
+**Best for:** drums, plucks, and rhythmic loop transfer with tight timing.
+
+Computes `8–64` perceptual ERB band envelopes gated against an absolute **−58 dBFS** noise floor with attack/hold hysteresis (`0.45` decay) on positive spectral flux. Band envelopes morph geodesically with a mid-pad flux boost, and strong band attacks smoothly pull synthesis phase toward the attacking source.
+- **Knobs:** **Detail** (8–64 ERB bands), **Gamma** (envelope contrast).
+
+### 4 · Shape smooth
+**Best for:** zero-latency live tracking, smooth spectral imprinting, warm bus glue.
+
+Strictly **0-sample latency** at all resolutions. Both inputs pass through a log-spaced (`42 Hz – min(18 kHz, 0.44·sr)`) **2-stage complex 1-pole gammatone analytic filter bank** (`16 / 32 / 48` bands). Each band's complex output gives a ripple-free instantaneous envelope (`√(Re² + Im²)`). Complex magnitude and phase calibration is pre-solved iteratively on the discrete unit circle (36 passes) for flat summed reconstruction. Log-domain gains update every 8 samples with linear per-sample ramps. **Smooth** applies a slower analytic envelope and 3-tap inter-band diffusion (`0.15 / 0.70 / 0.15`).
+- **Knobs:** **Gamma** (formant contrast), **Crest** (transient peak accentuation).
+
+### 5 · Shape crisp
+**Best for:** zero-latency drums, percussive impacts, sharp talking effects.
+
+Uses the same **0-sample latency** 16/32/48-band complex gammatone analytic bank as **Shape smooth**, but removes inter-band diffusion and runs a much faster envelope with stronger **Crest** peak expansion (`1.65×` scale vs. `0.65×` in Smooth) for punchy, razor-tight spectral imprinting.
+- **Knobs:** **Gamma** (formant contrast), **Crest** (transient peak expansion).
+
+### 6 · Harmonic
+**Best for:** clean musical mash-ups, harmonic interlock, spectral ducking.
+
+Detects peak basins on the **composite magnitude spectrum** (`M_G + M_C`) so each partial lobe is assigned atomically with no sequential overwrite bias. A sharpness-6 competition curve (`r⁶ / (r⁶ + 1)`) picks the winning source per lobe, smoothed over time (`10 ms` attack / `45 ms` release) to eliminate musical noise. Energy from the losing source that exceeds the winning mask is tracked as **true spectral excess** and leaked back with a configurable decay.
+- **Knobs:** **Bleed** (excess bleed amount), **Release** (`10–1000 ms` leaky follower decay). Resolution is fixed.
+
+### 7 · Resonate
+**Best for:** tuned strings, bells, glass harmonics, sympathetic ambient cavities.
+
+Extracts up to **48 strongest sub-bin peaks** per frame and matches them to persistent resonator slots using **greedy nearest-neighbor matching in cents** (`±150 ct` capture window). Matched modes glide smoothly in frequency; unmatched old modes decay cleanly to silence (**death**); new peaks spawn at zero gain and fade in (**birth**) — preventing cross-pitch chirping. Alternating modes receive subtle micro-detuning (`±1.5 ct`) and complementary stereo pan spread (`±14 %`). When **Formant** is enabled, the shifted True Envelope weights modal gains while preserving each mode's pitch.
+- **Knobs:** **Ring** (modal decay / RT60), **Gamma** (amplitude weighting exponent `0.30–1.15`). Resolution is fixed.
+
+### 8 · Clear
+**Best for:** transparent, wide-bandwidth studio fusion up to Nyquist with airy high end.
+
+Combines **Envelope Glide** with geometric fine-structure magnitude blending and **phase-vocoder peak phase accumulation** using blended Laroche–Dolson Identity Phase Locking across tonal bins (preserving inter-channel stereo phase relationships). Stochastic bins (`1 − tonality`) are filled with deterministic sample-clocked **noise substitution** shaped by the glided envelope, followed by **32-band ERB loudness compensation**.
+- **Knobs:** **Detail** (envelope resolution), **Gamma** (formant contrast).
+
+### 9 · Lattice
+**Best for:** liquid vocal-tract cross-synthesis, talking neuro basses, creature voices.
+
+Models the vocal tract via **frequency-warped Linear Predictive Coding (LPC)**: the spectrum is bilinearly warped along a Bark/mel-like all-pass axis (`λ = 0.50`) before inverse FFT autocorrelation and Levinson–Durbin recursion (even orders `8–32`, parcor clamped to `0.980`). The polynomials are converted into strictly interlaced **Line Spectral Frequencies (LSF)** using Chebyshev root search (320-point grid + 12 bisection steps) and interpolated linearly in LSF space — guaranteeing minimum-phase stability and smooth formant glides.
+- **Knobs:** **Detail** (warped LPC order), **Gamma** (bidirectional LSF formant Q contrast).
+
+### 10 · Fracture
+**Best for:** reactive cybernetic glitches, crystalline stutters, IDM spectral shards.
+
+Divides the spectrum into `8–96` ERB atoms. Whenever guide spectral flux exceeds threshold **or** the transport hits a **16th-note pulse**, selected atoms latch and freeze their carrier spectrum with **IPL-coherent blur-freeze** (blending 30 % old / 70 % new magnitude and rotating frozen phases rigidly by their instantaneous frequency). A deterministic hash seed driven by the sample clock evolves which atoms freeze on each trigger.
+- **Knobs:** **Detail** (`8–96` ERB atoms), **Gamma** (hold decay time & trigger threshold).
+
+### 11 · Voice
+**Best for:** voice ↔ voice, voice ↔ instrument, and creature morphing with independent pitch and breath.
+
+Estimates both fundamentals (`f₀,G`, `f₀,C`), F0-adaptive True Envelopes, and per-band aperiodicity. When both inputs are voiced, the output fundamental glides along `f₀ = f₀,G · (f₀,C / f₀,G)^t`, where `t = lerp(smoothstep(m / 0.25), m, Pitch)` — letting you lock onto the carrier's pitch early or glide linearly across the full pad. Harmonics are synthesized with the exact 5-bin `sqrt-Hann` kernel while preserving stereo width, blended with deterministic shaped aperiodic breath noise weighted by **Breath**. Unvoiced or chordal passages fall back smoothly to Envelope Glide + breath-weighted fine structure.
+- **Knobs:** **Pitch** (`Detail` — pitch glide follow), **Breath** (`Gamma` — aperiodic noise & breath balance).
+
+### 12 · Convolve
+**Best for:** impact × texture hybrids, metallic resonances from vocals, cinematic trailer sound design.
+
+Zero-pads both `N`-sample windowed frames to **`2N`** and runs forward/inverse `2N` FFTs for **true linear cross-convolution** with zero circular wrap-around aliasing. Magnitudes are combined as `|G|^α · |C|^β` (biased by **Tilt** and optionally smoothed by **Smear**) with summed cross-phase centered cleanly at `N / 2`. At mid-pad and neutral Tilt, a smoothed guide onset envelope (`160 ms`) transfers directional articulation so swapping A and B changes how hits speak.
+- **Knobs:** **Smear** (0–8 bin magnitude smoothing to tame spikes), **Tilt** (A/B spectral exponent balance).
+
+### 13 · Mosaic
+**Best for:** real-time audio mosaicing — talking drums, foley re-triggered by track rhythm, live glitch re-sequencing.
+
+Continuously records stereo **A** and **B** into a pre-allocated **2.5-second rolling ring buffer** indexed by **48 time-spaced descriptors** (`log-RMS`, normalized spectral centroid, HF brightness, and onset flux). On each grain boundary or sharp onset (`transientStrength > 0.65`), Mosaic searches valid non-expired descriptors for the closest feature match (`1.4·ΔRMS² + 2.2·Δcentroid² + 1.1·Δbrightness² + 0.8·Δflux²`), adding a switching penalty scaled by **Inertia** (`0.35 × Inertia`) to stay locked onto a recording. Matched grains play through a dual-head equal-power Hann cross-fader; **Formant** shifts the grain envelope without changing playback speed.
+- **Knobs:** **Grain** (`20–180 ms` grain length), **Inertia** (descriptor switching hysteresis). Resolution is fixed.
+
+### 14 · Transplant
+**Best for:** surgical sound design — wearing one sound's spectral colour over the other sound's exact rhythm, pitch, and phase.
+
+Uses the two-stage trajectory: at **Morph = 50 %**, **100 %** of the guide's magnitude (log-blended between bin-exact magnitudes and gamma-shaped True Envelopes via **Smooth**) is stamped onto **100 %** of the carrier's intact unit-circle phase structure. Tonal peak basins are phase-locked with blended Identity Phase Locking and transient-aware phase reset so all four corners remain exact and click-free.
+- **Knobs:** **Smooth** (bin-exact magnitude → True Envelope colour), **Gamma** (formant contrast).
+
+---
+
+## Latency & resolution matrix
+
+Let `s` be the sample-rate scale factor (`1` ≤ 75 kHz, `2` 75–150 kHz, `4` ≥ 150 kHz; capped at `16 384` samples):
+
+| # | Algorithm | Fast | Balanced (default) | Fine | Resolution affects | Left knob | Right knob |
+|---:|---|---:|---:|---:|---|---|---|
+| 0 | **Spectral** | `512·s` | `2048·s` | `4096·s` | Window / latency | **Detail** | **Gamma** |
+| 1 | **Weave** | `512·s` | `2048·s` | `4096·s` | Window / latency | **Detail** | **Gamma** |
+| 2 | **Braid** | `512·s` | `2048·s` | `4096·s` | Window / latency | **Detail** | **Gamma** |
+| 3 | **Pulse** | `256·s` | `512·s` | `1024·s` | Window / latency | **Detail** | **Gamma** |
+| 4 | **Shape smooth** | `0` | `0` | `0` | 16 / 32 / 48 bands | **Gamma** | **Crest** |
+| 5 | **Shape crisp** | `0` | `0` | `0` | 16 / 32 / 48 bands | **Gamma** | **Crest** |
+| 6 | **Harmonic** | `2048·s` | `2048·s` | `2048·s` | Fixed | **Bleed** | **Release** |
+| 7 | **Resonate** | `1024·s` | `1024·s` | `1024·s` | Fixed | **Ring** | **Gamma** |
+| 8 | **Clear** | `1024·s` | `2048·s` | `4096·s` | Window / latency | **Detail** | **Gamma** |
+| 9 | **Lattice** | `512·s` | `1024·s` | `2048·s` | Window / latency | **Detail** | **Gamma** |
+| 10 | **Fracture** | `512·s` | `2048·s` | `4096·s` | Window / latency | **Detail** | **Gamma** |
+| 11 | **Voice** | `1024·s` | `2048·s` | `4096·s` | Window / latency | **Pitch** | **Breath** |
+| 12 | **Convolve** | `512·s` | `1024·s` | `2048·s` | Window / latency | **Smear** | **Tilt** |
+| 13 | **Mosaic** | `512·s` | `512·s` | `512·s` | Fixed | **Grain** | **Inertia** |
+| 14 | **Transplant** | `512·s` | `2048·s` | `4096·s` | Window / latency | **Smooth** | **Gamma** |
+
+---
+
+## Transients tab
+
+<Shot id="devices/audio-effects/fusion/transients" alt="Nota Fusion, Transients tab: live formant contour graph with transient activity percentage, Keep/Punch/Fine/Shift switches, and Amount, Length, Sensitivity knobs" />
+
+The **Transients** tab splits sharp attacks out of both **A** and **B** **before** the morph engine runs, holds them in a latency-aligned delay ring, and recombines them at the output — so kicks, snares, plucks, and consonants stay punchy even with heavy spectral algorithms. A **180 Hz high-pass side detector** prevents sub-bass fundamentals from false-triggering.
+
+The graph shows the live **Formant** contour preview and **Transient activity** percentage.
+
+| Control | Range / Options | What it does |
+|---|---|---|
+| **Keep** | Off / On (Off) | Enables parallel transient splitting and recombination |
+| **Punch / Fine** | Punch (default), Fine | **Punch**: `0.5 / 9 ms` fast, `28 ms` slow, `1.35–2.75` ratio threshold. **Fine**: `0.25 / 3.5 ms` fast, `9 ms` slow, `1.12–2.52` threshold for crisp clicks and micro-percussion |
+| **Shift** | Off / On (Off) | Runs recombined transients through a 24-band SVF formant shifter (`45 Hz – 18 kHz`, `Q = 2.2`) so attacks follow **Formant** shift |
+| **Amount** | 0–200 % (100 %) | Scales the level of recombined transients at interior morph positions |
+| **Length** | 2–80 ms | Release time of the transient extraction gate |
+| **Sensitivity** | 0–100 % (55 %) | Lowers the fast/slow ratio threshold so softer attacks trigger extraction |
+
+## Filters tab
+
+<Shot id="devices/audio-effects/fusion/filters" alt="Nota Fusion, Filters tab: independent Low cut and High cut strips for Morph, Input A, and B (AUX)" />
+
+The **Filters** tab gives each of the three latency-aligned mixer channels (**Morph**, **Input A**, and **B**) its own Butterworth-Q state-variable **Low cut** (`Off` / `20 Hz – 2 kHz`) and **High cut** (`200 Hz – 20 kHz` / `Off`) filters. Filters stay continuously warm and cross-fade smoothly at the bypass boundary (`Off`) so automating a cut never clicks.
+
+## Levels, mixer & limiter (Right panel)
+
+| Control | Range (default) | What it does |
+|---|---|---|
+| **Limiter** | Off / On (On) | Soft-knee ceiling limiter at **−0.1 dBFS** (knee starts at `−2.5 dBFS`, `60 ms` release). The adjacent LED lights amber during limiting and red past **3 dB** of gain reduction |
+| **Morph / Input A / Input B** | `−∞` to `+12 dB` | Latency-aligned parallel mixer levels for the morphed hybrid, direct **Input A**, and direct **AUX (B)**. Each row has **M** (Mute) and **S** (Solo) chips |
+| **A / B / Out meters** | Peak | Live stereo peak meters for trimmed **A**, trimmed **B**, and post-limiter **Out** |
+| **Dry/wet** | 0–100 % (100 %) | Final blend against delay-aligned raw **Input A** (pre-gain, pre-mixer) |
+| **Output** | −24 to +24 dB (0 dB) | Output gain before the limiter |
+
+## Left panel (AUX & Processing)
+
+| Control | Range (default) | What it does |
+|---|---|---|
+| **Pre / Post** | Pre / Post | Where the **AUX** track is tapped: before or after its effects and fader. With **Pre**, you can mute the AUX track to hear only the fusion |
+| **Pick AUX…** | Any eligible track / part | Selects the sidechain source **B** |
+| **A / B** | −24 to +24 dB (0 dB) | Input trims before transient splitting and morph analysis |
+| **Algorithm** | 15 algorithms | Selects the morphing engine (hover any entry for a short description) |
+| **Fast / Balanced / Fine** | 3 steps | Window/latency resolution (or 16/32/48 bands in **Shape** modes); dimmed for fixed-resolution modes (**Harmonic**, **Resonate**, **Mosaic**) |
+| **Formant** toggle + knob | Off / On, ±24 st (0 st) | Enables studio-grade envelope formant shifting |
+| **Context knobs** | Algorithm-dependent | Left and right knobs adapt to the active algorithm (see the matrix above) |
+
+## Presets
+
+**18 factory presets** under **Fusion**:
+
+- **Spectral / Clear:** **Init**, **Glass spectrum**, **Clear shimmer**
+- **Weave / Voice / Lattice:** **Whisper weave**, **Low voice**, **Talking bass**, **Vocal creature**
+- **Braid / Fracture / Convolve / Transplant:** **Metal braid**, **Glass and drums**, **Cyber fracture**, **Glass impact**, **Phase transplant**
+- **Pulse / Shape / Mosaic:** **Attack sparks**, **Bowed bloom**, **Crisp imprint**, **Rhythm mosaic**
+- **Harmonic / Resonate:** **Harmonic ghost**, **Resonant bell**
+
+Pick an **AUX** track after loading a preset — presets never store track IDs.
+
+## Tips
+
+- **Zero-latency live performance:** pick **Shape crisp** or **Shape smooth**; both run at **0 samples** of latency so you can monitor live vocals, guitars, or drums through a synth carrier with no delay.
+- **Classic talking synth without pitch bleed:** load **Weave**, set **Morph** near `50 %` and **X-fade** to `0 %` (voice as A, synth as AUX), then raise **Gamma** past `60 %` to carve deeper vowel formants.
+- **Tighten a heavy hybrid on drums:** enable **Keep** on the **Transients** tab, switch to **Fine** for crisp hi-hats or **Punch** for kicks, and use **Filters ▸ Morph Low cut** to keep your dry **Input A** sub-bass clean underneath.
+- **Creative reversed roles:** sweep **X-fade** from `0 %` to `100 %` to cross smoothly from **A wearing B's tone** to **B wearing A's tone** without re-routing tracks.
+
+## Agents
+
+Over MCP, Nota Fusion is an audio effect with **kind 29**. Route the **AUX** track with `set_device_sidechain`. Changing **Algorithm** or **Resolution** triggers automatic delay-compensation updates (`isLatencyConfigParam`).
