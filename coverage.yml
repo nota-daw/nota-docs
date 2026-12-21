@@ -180,6 +180,7 @@ sections:
       - {kind: 26, name: Nota Vocoder,      page: devices/audio-effects/vocoder,      engine: Vocoder.h,    card: VocoderDeviceBody.cs,    status: done}   # no mockup file (see nota specs/028-vocoder-effect)
       - {kind: 27, name: Nota Color,        page: devices/audio-effects/color,        engine: Color.h,      card: ColorDeviceBody.cs,      status: done}   # no mockup (nota specs/113-nota-color)
       - {kind: 28, name: Custom audio effect, page: devices/audio-effects/custom, engine: CustomAudioEffect.h, card: ../CustomDevices/CustomDeviceBody.cs, status: done}   # written by the user as a DSP script (nota specs/127)
+      - {kind: 30, name: Nota Shifter,      page: devices/audio-effects/shifter,      engine: Shifter.h,    card: ShifterDeviceBody.cs,    status: done}
       - {kind: 29, name: Nota Fusion,       page: devices/audio-effects/fusion,       engine: Fusion.h,     card: FusionDeviceBody.cs,     status: done}   # no mockup (nota specs/141-fusion-morph-effect)
     # MIDI effects. Card: src/managed/Nota.App/DeviceCards/Midi/<X>MidiBody.cs
     midi-effects:
