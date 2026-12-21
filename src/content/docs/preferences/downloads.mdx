@@ -1,6 +1,6 @@
 ---
 title: "Downloads"
-description: "Settings ▸ Downloads — free plug-ins, sample packs, AI models and community themes, installed with one click."
+description: "Settings ▸ Downloads — free plug-ins, sample packs, AI models, community themes and skills for agents, installed with one click."
 sidebar:
   order: 9
 updated: "0.61.1"
@@ -12,11 +12,13 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Models.cs
   - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
   - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
+  - src/managed/Nota.App/PreferencesWindow.Skills.cs
+  - src/managed/Nota.Infrastructure/SkillStore/SkillStore.cs
 ---
 
 import Shot from '@components/Shot.astro';
 
-**Downloads** has its own group in the Settings sidebar. One page holds four kinds of download,
+**Downloads** has its own group in the Settings sidebar. One page holds five kinds of download,
 picked with the switch beside its title:
 
 | Side | What's there |
@@ -25,6 +27,7 @@ picked with the switch beside its title:
 | **Sample packs** | Free sample packs, licensed for any music — see [Sample packs](../../library/sample-packs/) |
 | **AI models** | htdemucs and basic-pitch — see [AI models](../../ai/models/) |
 | **Themes** | Community colour themes from the public theme registry — see [Themes](#themes) |
+| **Skills** | Notes for AI agents on devices, plug-ins, genres and workflows — see [Skills](#skills) |
 
 <Shot id="preferences/downloads" alt="Settings ▸ Downloads ▸ Plug-ins" />
 
@@ -49,3 +52,22 @@ don't need a GitHub account to browse or install.
 
 To share a theme you made, see
 [Submit a theme to the registry](../appearance/#submit-a-theme-to-the-registry).
+
+## Skills
+
+**Skills** lists the [Nota skill registry](https://github.com/nota-daw/nota-skill-registry):
+short notes that tell an AI agent working in Nota (the [Assistant](../../basics/assistant/) or an
+[MCP](../../ai/mcp/) client) how to use a device or a plug-in, how a genre is usually built, or
+how to run a workflow such as gain staging. They are text and data only — nothing in them runs.
+
+- The switch at the top filters by kind — **Devices**, **Plug-ins**, **Genres**, **Workflows** —
+  or shows what you have **Installed**; the search box looks through names, ids, summaries and tags.
+- **Install** downloads the skill, checks it against the registry's checksum, and puts it in the
+  `skills` folder of Nota's data folder (the path is at the bottom of the page). **Update to**
+  appears when the registry has a newer version.
+- **Remove** deletes it. A built-in device skill you replaced with a downloaded one comes back.
+- **Refresh** reads the registry again. Otherwise Nota keeps the list for a day and uses it when
+  you're offline; the page says when it is showing the saved list.
+
+An agent can install skills too; Nota asks you first — see
+[Installs an agent asks for](../../ai/mcp/#installs-an-agent-asks-for).
