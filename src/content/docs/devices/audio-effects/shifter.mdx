@@ -1,0 +1,59 @@
+---
+title: "Nota Shifter"
+description: "Shift pitch in semitones, move frequencies in Hz, or create metallic sidebands with a stereo LFO, feedback delay and MIDI control."
+sidebar:
+  order: 29
+updated: "0.63.1"
+since: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/shifter/Shifter.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/ShifterParams.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/ShifterLfo.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/Shifter.cpp
+  - src/managed/Nota.App/DeviceCards/Bodies/ShifterDeviceBody.cs
+  - src/managed/Nota.App/Controls/ShifterWave.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.audio-effects.shifter" /> Add **Nota Shifter** from **Audio effects → Modulation**. To hear the difference between modes, play a sustained note and set **Dry/Wet** to 100%.
+
+<Shot id="devices/audio-effects/shifter/card" alt="Nota Shifter in Pitch mode with a stepped stereo waveform and a quarter-note delay" />
+
+## Choose a mode
+
+The header follows the selected mode and shows **MIDI** when notes control tuning. Hover over a mode for an explanation. Dimmed controls keep their settings until they become available again.
+
+- **Pitch** transposes the whole sound. Try **Coarse** at +12 st for an octave up. Adjust **Fine** in cents. Longer **Window** settings suit sustained bass notes, shorter ones keep drum hits tighter.
+- **Freq** adds the same number of Hz to every partial. A 440 Hz tone at +100 Hz becomes 540 Hz.
+- **Ring** produces both the difference and the sum. The same settings give 340 and 540 Hz. Turn on **Drive** for more harmonics.
+
+With **Wide** on, **Fine** becomes **Spread** and moves the two channels in opposite directions. A small spread mixed with the original makes a subtle double.
+
+## Build a shifting echo
+
+Pick **Falling fifths**, or set **Pitch** to −7 st, turn on **Delay**, select **Sync** and set the time to 1/4. Raise **Feedback** to hear each repeat fall another fifth. Lower **Tone** to darken later repeats. The **ms** setting keeps a fixed delay as the song tempo changes.
+
+## Add movement
+
+Pick a waveform under the graph, set **Rate** in Hz or note divisions, then raise **Amount**. Drag horizontally on the graph to change **Duty**. Drag vertically to adjust **Phase** between channels or choose **Spin** for different speeds. **Random** uses phase. **Random S&H** uses **Width**. Only vertical drags change this shape. At 0% both channels match and at 100% they move in opposite directions. In **Sync**, use **Offset** to move the waveform against the beat.
+
+Enable **Envelope** to make the shift respond to input level. **Attack** and **Release** set how quickly it follows rising and falling levels. A negative **Amount** shifts down on loud hits. A dashed arc and highlighted value on **Coarse** show that the LFO or the envelope is modulating manual tuning.
+
+## Play the effect from another track
+
+<Shot id="devices/audio-effects/shifter/midi" alt="The MIDI tab with Keys as the source in Ring mode" />
+
+Open the **MIDI** tab in the centre panel. Switch **Control** to **MIDI** and choose an instrument track under **MIDI from**. Shifter receives its notes after MIDI effects. In **Pitch**, middle C (C4) leaves the pitch unchanged. In **Freq** and **Ring**, the note sets the frequency. Use **Glide** to slide between overlapping notes and **Pitch bend** to set the pitch wheel range from 0 to 24 semitones. Select **Internal** to return to the tuning knobs.
+
+## Compact view
+
+<Shot id="devices/audio-effects/shifter/mini" alt="Nota Shifter in compact S view with the stereo LFO graph, mode selector and four knobs" />
+
+Switch **S / L** in the header to collapse the card to **S**, keeping the stereo LFO trace, **Pitch / Freq / Ring** selector, **Coarse**, **Fine / Spread**, **LFO** depth and **Dry/Wet**.
+
+When **MIDI** is active, **Glide** and **Pitch bend** replace the two tuning knobs. Switch back to **Internal** in the large view to restore them.
+
+<Shot id="devices/audio-effects/shifter/mini-midi" alt="Compact Shifter controlled by MIDI with Glide and Pitch bend next to LFO and Dry/Wet" />
