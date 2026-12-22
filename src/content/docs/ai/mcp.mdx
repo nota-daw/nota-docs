@@ -99,9 +99,32 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
 - **Themes** — read, check, preview, save and wear colour themes, so an assistant can design one
   with you. See [Design a theme](#design-a-theme).
 
+- **Skills** — notes on devices, plug-ins, genres and workflows (`list_skills`, `search_skills`,
+  `get_skill`), and new ones from the skill registry. See
+  [Installs an agent asks for](#installs-an-agent-asks-for).
+
 <Aside>
-Some things stay yours: an AI can't delete versions or install models.
+Some things stay yours: an AI can't delete versions or install models, and every install it asks
+for waits for your yes.
 </Aside>
+
+## Installs an agent asks for
+
+An agent can ask Nota to install or remove skills from the
+[skill registry](../../preferences/downloads/#skills), plug-ins from the
+[plug-in store](../../plugins/get-plugins/) and [sample packs](../../library/sample-packs/).
+Nota itself asks you, whatever your MCP client allows on its own: one window per request lists
+every item with its kind, download size, licence and source, each with a checkbox.
+
+- **Approve** installs only the ticked items, with progress as in Settings ▸ Downloads; **Deny**
+  or closing the window installs nothing. The agent is told, item by item, what was installed,
+  denied, cancelled or failed.
+- After a plug-in install Nota rescans the store's plug-in folder, so the agent can add the
+  plug-in to a track straight away.
+- Only Nota's own stores are used. For a plug-in they don't have — any commercial one — the
+  agent gets the vendor's link from that plug-in's skill, if you have it, and nothing is
+  downloaded.
+- If a second request comes while the window is open, it waits its turn.
 
 ## Design a theme
 
