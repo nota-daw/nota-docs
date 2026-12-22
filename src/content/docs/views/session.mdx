@@ -4,7 +4,7 @@ description: The clip grid for playing live and sketching — launching clips an
 sidebar:
   order: 2
 since: "0.50.1"
-updated: "0.62.1"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/SessionView.cs
@@ -124,6 +124,10 @@ turns its grid with it, unless you pick a layout on the phone itself.
 
 **A clip:**
 
+- **Length** — how long the clip loops. Pick a preset from the arrow beside it (1 beat to
+  64 bars), drag the value up or down (a beat a step; with <Kbd>⇧</Kbd>, a 16th), or
+  double-click it and type bars.beats — `3` is 3 bars, `1.1` is a bar and a beat. A clip loops
+  from a quarter beat up to 256 bars.
 - **Launch** mode — **Trigger** (start and keep playing), **Gate** (play while held),
   **Toggle** (start / stop on each launch) or **Repeat** (retrigger in time while held).
 - **Quantize** — its own launch quantize, or the global one.
@@ -144,6 +148,18 @@ after a number of bars.
 it off so launching this scene keeps that track playing instead of stopping it — and
 **Take length**, the length of the next take recorded into it (see
 [A take length per slot](#a-take-length-per-slot)).
+
+### Setting a clip's length
+
+A Session clip's length is the length of its loop. Set it in three places; each change is one
+undo step, and shortening a clip keeps the notes past its new end, so they come back when it
+grows again:
+
+- the clip's **Length** in the inspector (above);
+- the clip's right-click menu: **Double length** and **Halve length** (MIDI clips), greyed out
+  when the result would be longer than 256 bars or shorter than a quarter beat;
+- the [clip editor](../../editing/piano-roll/#clip-boundaries): drag the clip's end on the
+  ruler, or set **Length** in the side panel's **Clip** section.
 
 The **Follow** switch in the toolbar turns all follow actions on or off at once.
 
