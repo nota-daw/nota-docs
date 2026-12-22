@@ -3,7 +3,7 @@ title: "Downloads"
 description: "Settings ▸ Downloads — free plug-ins, sample packs, AI models, community themes and skills for agents, installed with one click."
 sidebar:
   order: 9
-updated: "0.61.1"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Downloads.cs
@@ -12,7 +12,7 @@ sources:
   - src/managed/Nota.App/PreferencesWindow.Models.cs
   - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
   - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
-  - src/managed/Nota.App/PreferencesWindow.Skills.cs
+  - src/managed/Nota.App/SkillsPage.cs
   - src/managed/Nota.Infrastructure/SkillStore/SkillStore.cs
 ---
 
@@ -60,12 +60,15 @@ short notes that tell an AI agent working in Nota (the [Assistant](../../basics/
 [MCP](../../ai/mcp/) client) how to use a device or a plug-in, how a genre is usually built, or
 how to run a workflow such as gain staging. They are text and data only — nothing in them runs.
 
+Nota already has the device, genre and workflow skills: they say **Built into Nota**, work offline
+and need no install. Install the ones Nota doesn't have, such as plug-in skills and new genres.
+
 - The switch at the top filters by kind — **Devices**, **Plug-ins**, **Genres**, **Workflows** —
   or shows what you have **Installed**; the search box looks through names, ids, summaries and tags.
 - **Install** downloads the skill, checks it against the registry's checksum, and puts it in the
   `skills` folder of Nota's data folder (the path is at the bottom of the page). **Update to**
   appears when the registry has a newer version.
-- **Remove** deletes it. A built-in device skill you replaced with a downloaded one comes back.
+- **Remove** deletes it. A built-in skill you replaced with a downloaded one comes back.
 - **Refresh** reads the registry again. Otherwise Nota keeps the list for a day and uses it when
   you're offline; the page says when it is showing the saved list.
 
