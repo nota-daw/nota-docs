@@ -8,6 +8,7 @@ status: done
 sources:
   - src/managed/Nota.App/ArrangementView.Automation.cs
   - src/managed/Nota.App/ArrangementView.AutoEditor.cs
+  - src/managed/Nota.App/ArrangementView.AutoRangeMove.cs
   - src/native/nota.engine/modules/engine/include/nota/engine/Automation.h
   - src/managed/Nota.App/ArrangementView.Controls.cs
   - src/native/nota.engine/modules/engine/src/core/TempoMap.h
@@ -50,7 +51,12 @@ on the master chain. Touching a master device's knob in automation mode shows it
 | Double-click a point | Delete it |
 | <Kbd>⌥</Kbd>-drag a segment | Bend it into a curve |
 | <Kbd>⇧</Kbd>-drag | Select a range of the lane |
+| Drag inside the selected range | Move all its values up or down (<Kbd>⇧</Kbd> for fine steps) |
 | <Kbd>⌘ C</Kbd> <Kbd>⌘ X</Kbd> <Kbd>⌘ V</Kbd> · <Kbd>⌘ D</Kbd> | Copy, cut, paste · duplicate the selected range |
+
+Moving a range keeps its shape and leaves the line outside it where it was: the line steps at the
+range's edges. You hear the change as you drag, <Kbd>Esc</Kbd> puts the lane back, and a parameter
+with fixed steps, such as a filter type, moves a whole step at a time.
 
 A single click moves the playhead, as anywhere else in the Arrangement. Right-click the lane
 for **Copy**, **Cut**, **Paste** and **Delete automation**.
