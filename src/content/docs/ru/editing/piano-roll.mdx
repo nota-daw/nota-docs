@@ -6,6 +6,7 @@ sidebar:
 updated: "0.63.1"
 status: done
 sources:
+  - src/managed/Nota.Application/Midi/MidiRandomize.cs
   - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
@@ -499,7 +500,18 @@ velocity нот, **Volume** — выход инструмента, пока иг
 | **Span** | Переписывает длительности — от стаккато через легато до наложения |
 | **Strum** | Раскладывает ноты аккорда во времени, как бой по струнам |
 | **Time Warp** | Изгибает ось времени: фраза ускоряется, затягивается или дышит |
+| **Randomize** | Меняет высоту, октаву, velocity и время начала нот, может убирать ноты |
 | **Velocity Shaper** | Проводит кривую через velocity вместо правки каждой ноты |
+
+### Randomize
+
+Выделите ноты или оставьте выделение пустым для всего клипа. Откройте **Generate → Transform → Randomize**
+или найдите **Randomize** в палитре команд. Попробуйте **Chance** 100% и **Note** ±3.
+Слушайте результат во время настройки. **Apply** сохраняет обычные ноты, отменить правку можно одним действием.
+
+Для повтора **Nota Random** задайте тот же **Seed** и номер зафиксированного такта в **Lock bar**.
+**Chance** соответствует **Roll**, а **Drop** работает независимо. **Timing** допускает сдвиг в обе стороны.
+**Stay in scale** использует включённый лад редактора. Для совпадения с устройством выберите до мажор.
 
 ## Pattern
 

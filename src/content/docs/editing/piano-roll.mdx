@@ -6,6 +6,7 @@ sidebar:
 updated: "0.63.1"
 status: done
 sources:
+  - src/managed/Nota.Application/Midi/MidiRandomize.cs
   - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
@@ -490,7 +491,18 @@ swaps them; **Reroll** tries another **Seed**, **Revert** goes back.
 | **Span** | Rewrites note lengths — from staccato through legato to overlapping |
 | **Strum** | Rolls the notes of a chord out in time instead of hitting them together |
 | **Time Warp** | Bends the time axis so a phrase accelerates, drags or breathes |
+| **Randomize** | Varies pitch, octave, velocity and onset and can drop notes |
 | **Velocity Shaper** | Draws a curve through the velocities instead of editing them one by one |
+
+### Randomize
+
+Select notes or leave the selection empty for the whole clip. Open **Generate → Transform → Randomize**
+or search for **Randomize** in the command palette. Try **Chance** 100% and **Note** ±3.
+Listen as you adjust the preview. **Apply** writes editable notes in one undo step.
+
+To repeat a locked **Nota Random** roll, match **Seed** and the held bar number in **Lock bar**.
+**Chance** corresponds to **Roll** and **Drop** works independently. **Timing** can move notes
+earlier or later. **Stay in scale** follows the enabled editor scale. Choose C major to match the device.
 
 ## Pattern
 

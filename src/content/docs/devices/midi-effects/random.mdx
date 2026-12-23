@@ -3,7 +3,7 @@ title: "Nota Random"
 description: "Varies notes by chance — pitch, velocity, timing, skips and octaves — with a bell, flat or walking distribution, per note or per bar, a seed you can lock, and scale snapping."
 sidebar:
   order: 6
-updated: "0.50.1"
+updated: "0.63.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/midi_fx/random/MidiRandom.h
@@ -22,25 +22,29 @@ plays every time.
 
 | Dimension | Range |
 |---|---|
-| **Note** | ± semitones |
+| **Note** | ±12 semitones |
 | **Velocity** | ±64 |
 | **Timing** | 0–100 ms late (a real-time effect can only delay) |
-| **Skip** | Drop the note |
+| **Drop** | Silence 0–100% of notes independently of Roll |
 | **Octave** | ±2 octaves |
 
 ## Dice
 
 | Control | What it does |
 |---|---|
-| **Chance** | How likely a note is varied at all |
+| **Roll** | At 0% only Drop applies. At 100% every note rolls, but an offset can round to zero |
 | **Distribution** | **Gauss** (a bell — small changes more often), **Even** (flat) or **Walk** (drifts from note to note) |
 | **Per note** / **Per bar** | Draw for each note, or once for the bar |
 | **Seed** · **Reroll** | The roll's seed; reroll for a new one |
 | **Lock** | Hold the bar showing and repeat it every bar |
 | **Stay in scale** | Snap varied pitches into C major |
 
-The **Output** window shows one bar of demo notes — input dashed, output filled (brighter =
-louder, a link when the pitch moved, × when skipped). Every bar is a fresh roll until you lock it.
+**Output** starts with a preview phrase. Play a clip to see the first 64 notes of the last
+played bar. Outlines show input, fills show output and × marks drops. Counts cover the
+whole bar. **Dice** shows the **Note** range in semitones.
+
+In older projects **Skip** becomes **Drop**. Below 100% **Roll** you may hear more rests.
+To keep a variation, open **Randomize** in the clip editor.
 
 ## Presets
 
