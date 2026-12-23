@@ -1,0 +1,50 @@
+---
+title: "Nota Fossil"
+description: "Four-layer resynthesis from Arrangement audio"
+sidebar:
+  order: 21
+since: "0.63.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/fossil/Fossil.cpp
+  - src/managed/Nota.App/DeviceCards/Instruments/FossilInstrumentCard.cs
+  - src/managed/Nota.Application/Instruments/FossilModel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.instruments.fossil" /> Play a chord with **Amber choir**. Open **Sources** and choose a drum hit for **Attack**, a sung note for **Body**, a guitar for **Harmonics** and a room recording for **Tail**. Switch off the other three layers to listen to one. Turn its knob to balance it.
+
+<Shot id="devices/instruments/fossil/card" alt="Nota Fossil · card" />
+
+## Playing by touch
+
+The 24 presets are grouped into Pads, Keys, Plucks, Bass, Leads and Textures. Try **Bamboo tap** with alternating soft and hard notes. A stronger strike brings out the transient and upper partials. Hold a chord on **Slow tide**. On an MPE controller, press into one note to swell it, slide to shift between Body and Harmonics, or bend its pitch independently. Raise the mod wheel for vibrato and more movement.
+
+## Sources
+
+Click a trace or a source name to capture an audio clip. Fossil analyses up to the first 480,000 mono frames of the clip region. It measures eight frequency bands, noise and energy over time. You can remove the recording afterwards. The patch keeps the timbre. Choose the clip again to update it after an edit, or **Restore factory layer** to start over.
+
+Choose a track on the left. Its colour and miniature timeline match Arrangement. The right pane shows only that track’s clips in time order, with waveforms and start and end times. It opens near the captured take or the playhead. Search by track, clip, file or time. Click a clip to capture it. Browsing tracks leaves the sound unchanged.
+
+<Shot id="devices/instruments/fossil/sources" alt="Nota Fossil · sources" />
+
+## Envelope
+
+Set **Attack**, **Decay**, **Sustain** and **Release** for the whole note. A short attack lets the captured transient through. Try a longer release to hear the tail.
+
+<Shot id="devices/instruments/fossil/envelope" alt="Nota Fossil · envelope" />
+
+## Modulation
+
+Set **Rate** and **Shape** for the oscillator. **Depth** changes volume and **Drift** moves pitch. Choose **Poly** for chords of up to 16 notes or **Legato** for connected lines.
+
+<Shot id="devices/instruments/fossil/modulation" alt="Nota Fossil · modulation" />
+
+## S
+
+**Blend** moves from the body towards the harmonics. **Age** darkens and detunes the sound. **Motion** animates the blend. **Volume** sets output level. Click **L** to return to the full editor.
+
+<Shot id="devices/instruments/fossil/mini" alt="Nota Fossil · mini" />

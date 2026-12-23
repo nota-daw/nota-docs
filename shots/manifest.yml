@@ -177,6 +177,11 @@ shots:
   - { id: devices/instruments/bass/card, source: app, scene: device, args: {instrument: 7} }
   - { id: devices/instruments/pendulum/card, source: app, scene: device, args: {instrument: 8} }
   - { id: devices/instruments/operator/card, source: app, scene: device, args: {instrument: 9} }
+  - { id: devices/instruments/fossil/card, source: app, scene: device, args: {instrument: 21} }
+  - { id: devices/instruments/fossil/sources, source: app, scene: device, args: {instrument: 21, tab: "Sources"} }
+  - { id: devices/instruments/fossil/envelope, source: app, scene: device, args: {instrument: 21, tab: "Envelope"} }
+  - { id: devices/instruments/fossil/modulation, source: app, scene: device, args: {instrument: 21, tab: "Modulation"} }
+  - { id: devices/instruments/fossil/mini, source: app, scene: device, args: {instrument: 21, tab: "S"} }
   - { id: devices/instruments/grain/card, source: app, scene: device, args: {instrument: 10} }
   - { id: devices/instruments/flux/card, source: app, scene: device, args: {instrument: 11} }
   - { id: devices/instruments/rhythm/card, source: app, scene: device, args: {instrument: 12} }
