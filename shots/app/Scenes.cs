@@ -13,9 +13,12 @@ using Nota.App;
 using Nota.Application;
 using Nota.Application.Input;
 using Nota.Application.Localization;
+using Nota.Application.Samples;
+using Nota.Engine;
 using Nota.Infrastructure;
 using Nota.Presentation;
 using SkiaSharp;
+using Track = Nota.Engine.Track;
 
 namespace NotaDocsShots;
 
@@ -58,7 +61,8 @@ public sealed class Scenes
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
     private readonly string _out;
     private readonly AppTheme _theme;
-    private readonly IAudioEngine _engine;
+    private readonly Engine _engine;
+    private readonly SampleProvenance _provenance;
     private readonly FactoryPresetCatalog _presets = new();
     private readonly Demo _demo;
     private readonly Redactor _redactor;
@@ -67,7 +71,8 @@ public sealed class Scenes
     {
         _out = outDir;
         _theme = theme;
-        _engine = (IAudioEngine)App.Services!.GetService(typeof(IAudioEngine))!;
+        _engine = (Engine)App.Services!.GetService(typeof(Engine))!;
+        _provenance = (SampleProvenance)App.Services!.GetService(typeof(SampleProvenance))!;
         var settings = (ISettingsService)App.Services!.GetService(typeof(ISettingsService))!;
         var data = Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!;
         // The sample and project folders default to the real ~/Music and ~/Documents, which
@@ -75,6 +80,10 @@ public sealed class Scenes
         settings.Current.SamplesFolder = Path.Combine(data, "Nota Samples");
         settings.Current.ProjectsFolder = Path.Combine(data, "Nota Projects");
         settings.Current.Theme = theme;
+        settings.Current.AssistantShown = false;   // a run that stopped in an assistant scene leaves it open
+        // The manual shows Nota as on a Mac, whatever machine takes the pictures: no ☰ key in the
+        // transport bar (and the window named after the project alone, see MainWindow below).
+        typeof(MainWindow).GetProperty("HasMenuKey", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
         SetTheme(theme);
         _redactor = new Redactor(data);
         RenameDevices();
@@ -100,8 +109,8 @@ public sealed class Scenes
     private double? _masterRowDefault;
     private void MasterLaneScene(Shot shot, ArrangementView tl)
     {
-        int master = _engine.MasterTrackId;
-        for (int i = _engine.AutomationLaneCount(master) - 1; i >= 0; i--) _engine.RemoveAutomationLane(master, i);
+        var lanes = _engine.MasterTrack.Automation;
+        for (int i = lanes.Count - 1; i >= 0; i--) lanes.Remove(i);
         _masterRowDefault ??= (double)typeof(ArrangementView).GetField("_masterHeight", Private)!.GetValue(tl)!;
         void MasterRow(double h)
         {
@@ -117,9 +126,9 @@ public sealed class Scenes
             typeof(ArrangementView).GetMethod("SetAutoTarget", Private)!.Invoke(tl, new object[] { masterVm, AutomationTarget.Volume, -1, -1 });
             return;
         }
-        double bpm = _engine.Bpm;
-        int lane = _engine.AddAutomationLane(master, AutomationTarget.Tempo, -1, -1);
-        _engine.SetAutomationPoints(master, lane, new[]
+        double bpm = _engine.Transport.Bpm;
+        int lane = lanes.Add(AutomationTarget.Tempo);
+        lanes.SetPoints(lane, new[]
         {
             new AutomationPoint(0, (float)bpm, 0), new AutomationPoint(16, (float)bpm, -0.6f),
             new AutomationPoint(32, (float)(bpm - 24), 0), new AutomationPoint(32, (float)(bpm + 10), 0),
@@ -160,7 +169,6 @@ public sealed class Scenes
             case "prefs": Prefs(shot); break;
             case "start": Start(shot); break;
             case "about": Simple(shot, new AboutWindow()); break;
-            case "patch": Patch(shot); break;
             case "whatsnew": WhatsNew(shot); break;
             case "export": Simple(shot, new ExportWindow(128, 32, 124)); break;
             case "connect": Connect(shot); break;
@@ -180,21 +188,23 @@ public sealed class Scenes
 
     private void Device(Shot shot)
     {
+        // The main window opens the audio device, and the engine renders only silence offline while it runs.
+        if (_engine.Audio.IsRunning) _engine.Audio.Stop();
         _engine.Reset();
-        int track;
+        Track track;
         int deviceIndex = -1;
         if (shot.Int("effect") is int fx)
         {
-            track = _engine.AddAudioTrack();
-            if (shot.Str("clip") is string clip) _engine.AddAudioClip(track, _demo.Sample(clip), 0);
-            deviceIndex = _engine.AddBuiltinDevice(track, fx);
+            track = _engine.Tracks.AddAudio();
+            if (shot.Str("clip") is string clip) track.Clips.AddAudio(_demo.Sample(clip), 0);
+            deviceIndex = track.Devices.AddAudioEffectIndex(fx);
             // A keyed effect (a vocoder's modulator, a compressor's key): another track with a sample.
             if (shot.Str("sidechain") is string key)
             {
-                int src = _engine.AddAudioTrack();
-                _engine.AddAudioClip(src, _demo.Sample(key), 0);
-                _engine.SetTrackName(src, shot.Str("sidechainName") ?? "Lead vox");
-                _engine.SetDeviceSidechainSource(track, deviceIndex, src);
+                Track src = _engine.Tracks.AddAudio();
+                src.Clips.AddAudio(_demo.Sample(key), 0);
+                src.Name = shot.Str("sidechainName") ?? "Lead vox";
+                track.Devices.SetAudioEffectSidechainSource(deviceIndex, src.Id);
             }
         }
         else if (shot.Int("instrument") == 4)
@@ -202,26 +212,26 @@ public sealed class Scenes
             // Drum Rack: loaded with a factory kit (or the kit named in `kit`) so the pads are filled.
             var kits = Kits;
             var kit = shot.Str("kit") ?? kits.All()[0].Id;
-            track = kits.CreateTrack(_engine, kit, out _);
-            if (track <= 0) throw new InvalidOperationException($"drum kit '{kit}' did not load");
+            track = _engine.Tracks.FindById(kits.CreateTrack(_engine.Tracks, _engine.History, _provenance, kit, out _))
+                ?? throw new InvalidOperationException($"drum kit '{kit}' did not load");
         }
         else if (shot.Int("instrument") == 3)
         {
-            track = _engine.AddInstrumentRackTrack();
-            if (shot.Int("chainInstrument") is int ck && _engine.RackAddChain(track, ck) < 0)   // a new rack has no chains
+            track = _engine.Tracks.AddInstrument(InstrumentKind.InstrumentRack);
+            if (shot.Int("chainInstrument") is int ck && track.Rack.AddChain(ck) < 0)   // a new rack has no chains
                 throw new InvalidOperationException($"chain instrument {ck} did not load");
-            if (shot.Str("trackName") is string tn) _engine.SetTrackName(track, tn);
+            if (shot.Str("trackName") is string tn) track.Name = tn;
         }
         else
         {
-            track = _engine.AddInstrumentTrack();
+            track = _engine.Tracks.AddInstrument();
             int kind = shot.Int("instrument") ?? 0;
-            _engine.SetTrackBuiltinInstrument(track, kind);
+            track.Devices.SetInstrument(kind);
             if (kind == 1)
             {
-                _engine.SetTrackSamplerSample(track, _demo.Sample("pad"), 60);
-                if (shot.Bool("samplerSlice") && _engine.TryGetSamplerInfo(track, out var sampler) &&
-                    _engine.TryGetSampleInfo(sampler.SampleId, out var source))
+                track.SetSamplerSample(_demo.Sample("pad"), 60);
+                if (shot.Bool("samplerSlice") && track.TryGetSamplerInfo(out var sampler) &&
+                    _engine.Audio.TryGetSampleInfo(sampler.SampleId, out var source))
                 {
                     var program = SamplerSliceProgram.Default with
                     {
@@ -230,11 +240,11 @@ public sealed class Scenes
                         Bpm = 120,
                         Cuts = Enumerable.Range(1, 8).Select(i => new SamplerCut(i * source.Frames / 9, i % 3 == 0)).ToArray(),
                     };
-                    _engine.SetInstrumentStateUndoable(track, program.Encode());
+                    track.SetInstrumentStateUndoable(program.Encode());
                 }
             }
-            if (kind == 10) _engine.SetTrackGrainSample(track, _demo.Sample("pad"), 60);
-            if (shot.Int("midi") is int midi) deviceIndex = _engine.AddMidiEffect(track, midi);
+            if (kind == 10) track.SetGrainSample(_demo.Sample("pad"), 60);
+            if (shot.Int("midi") is int midi) deviceIndex = track.Devices.AddMidiEffect(midi);
         }
         // `rack: demo` fills a rack with chains, zones, devices and macros (frames 1a–1f of the
         // "Nota Racks" design), so its card shows what the rack does.
@@ -244,8 +254,8 @@ public sealed class Scenes
             // An effect preset loads onto its device, an instrument preset onto the track's
             // instrument (index -1); a MIDI-effect preset adds its device.
             var result = shot.Int("midi") is null
-                ? _presets.ApplyInPlace(_engine, preset, track, deviceIndex)
-                : _presets.Apply(_engine, preset, track);
+                ? _presets.ApplyInPlace(track, _engine.History, _provenance, preset, deviceIndex)
+                : _presets.Apply(_engine.Tracks, _engine.History, _provenance, preset, track);
             if (!string.IsNullOrEmpty(result) && result.StartsWith("Unknown")) throw new ArgumentException($"{result} ({preset})");
             // A Nota Mosaic preset carries its multisample; load it the way PresetService does and
             // wait for the samples, so the zone map has something to draw.
@@ -253,44 +263,41 @@ public sealed class Scenes
                 && Nota.Infrastructure.Mosaic.MosaicSourceLibrary.Program(mdoc.MosaicSource) is { } prog)
             {
                 prog.Name = mdoc.DisplayName.Length > 0 ? mdoc.DisplayName : prog.Name;
-                _engine.MosaicSetProgram(track, prog.Serialize());
+                track.SetMosaicProgram(prog.Serialize());
                 for (int w = 0; w < 400; w++)
                 {
-                    if (_engine.TryGetMosaicStatus(track, out var st) && st.FilesTotal > 0 && st.FilesDone >= st.FilesTotal) break;
+                    if (track.TryGetMosaicStatus(out var st) && st.FilesTotal > 0 && st.FilesDone >= st.FilesTotal) break;
                     Thread.Sleep(50);
                 }
             }
         }
         // `wt1` / `wt2`: a demo sample imported as Aurora Osc 1 / Osc 2's wavetable (nota
-        // specs/053). Called by reflection so the harness still builds against an app without it.
+        // specs/053).
         foreach (var (key, osc) in new[] { ("wt1", 0), ("wt2", 1) })
             if (shot.Str(key) is string wt)
             {
-                var et = _engine.GetType();
-                var build = et.GetMethod("AuroraTableBuild") ?? throw new InvalidOperationException("this Nota has no wavetable import");
-                var a = new object?[] { _demo.Sample(wt), null };
-                if ((int)build.Invoke(_engine, a)! != 0) throw new InvalidOperationException($"wavetable '{wt}' did not build");
-                et.GetMethod("AuroraSetTable")!.Invoke(_engine, new object[] { track, osc, a[1]!, false });
-                et.GetMethod("AuroraTableFree")!.Invoke(_engine, new[] { a[1]! });
+                if (AuroraWavetable.Build(_demo.Sample(wt), out var table) != AuroraWavetableResult.Ok || table is null)
+                    throw new InvalidOperationException($"wavetable '{wt}' did not build");
+                using (table) track.Aurora.SetTable(osc, table, undoable: false);
             }
         // A little audio through the device so meters, spectra and envelopes have something to draw.
-        _engine.Play();
+        _engine.Transport.Play();
         var buf = new float[1024 * 2];
         // `set`: "param=value,…" normalised device params before the audio runs.
         if (shot.Str("set") is string sets)
             foreach (var kv in sets.Split(','))
             {
                 var pv = kv.Split('=');
-                _engine.DeviceSetParam(track, deviceIndex, int.Parse(pv[0]), float.Parse(pv[1], System.Globalization.CultureInfo.InvariantCulture));
+                track.Devices.SetAudioEffectParameter(deviceIndex, int.Parse(pv[0]), float.Parse(pv[1], System.Globalization.CultureInfo.InvariantCulture));
             }
-        for (int k = 0, nb = shot.Int("blocks") ?? 40; k < nb; k++) _engine.RenderOffline(buf, 1024);
-        _engine.StopTransport();
+        for (int k = 0, nb = shot.Int("blocks") ?? 40; k < nb; k++) _engine.RenderOffline(buf);
+        _engine.Transport.Stop();
         // `strata`: a take on a looper (Quantize Off while it records) — two bars on the first
         // pass, a full overdub, then halfway through a third pass, so one layer is still recording.
         // `strataMute` mutes layer 1; layer 2 sits at −3.5 dB.
         if (shot.Str("strata") is not null)
         {
-            void Blocks(int n) { for (int k = 0; k < n; k++) _engine.RenderOffline(buf, 1024); }
+            void Blocks(int n) { for (int k = 0; k < n; k++) _engine.RenderOffline(buf); }
             // Strata applies a command at its next step (the first pass waits for the song's bar),
             // so render until the looper's scope shows no command pending (S_Pending in the card).
             var sc = new float[64];
@@ -298,35 +305,36 @@ public sealed class Scenes
             {
                 for (int k = 0; k < 400; k++)
                 {
-                    int n = _engine.DeviceScope(track, deviceIndex, sc, sc.Length);
+                    int n = track.Devices.ReadAudioEffectScope(deviceIndex, sc, sc.Length);
                     if (n > 33 && sc[33] < 0) return;
-                    _engine.RenderOffline(buf, 1024);
+                    _engine.RenderOffline(buf);
                 }
-                throw new InvalidOperationException("Strata never applied the command");
+                throw new InvalidOperationException($"Strata never applied command {sc[33]} (mode {sc[0]}, {sc[3]} layers, bar {_engine.Transport.PositionBeats / 4:0.##})");
             }
-            _engine.DeviceSetParam(track, deviceIndex, 3, 0f);
-            _engine.Seek(0); _engine.Play();
-            _engine.DeviceAction(track, deviceIndex, 0, 0, 0); Settle(); Blocks(160);   // Record: the first pass, just short of two bars
-            _engine.DeviceAction(track, deviceIndex, 2, 0, 0); Settle(); Blocks(2);   // Play: close the loop (at the song's next bar)
-            _engine.Seek(0); _engine.DeviceAction(track, deviceIndex, 1, 0, 0); Settle(); Blocks(174);   // Overdub: layer 2
-            _engine.Seek(0); _engine.DeviceAction(track, deviceIndex, 1, 0, 0); Settle(); Blocks(80);    // Overdub: layer 3, half way
-            if (shot.Str("strataMute") is not null) _engine.DeviceAction(track, deviceIndex, 6, 0, 1f);
-            _engine.DeviceAction(track, deviceIndex, 7, 1, -3.5f);
-            _engine.DeviceSetParam(track, deviceIndex, 3, 1f);
+            track.Devices.SetAudioEffectParameter(deviceIndex, 3, 0f);
+            _engine.Transport.Seek(0); _engine.Transport.Play();
+            track.Devices.SendAudioEffectAction(deviceIndex, 0, 0, 0); Settle(); Blocks(160);   // Record: the first pass, just short of two bars
+            track.Devices.SendAudioEffectAction(deviceIndex, 2, 0, 0); Settle(); Blocks(2);   // Play: close the loop (at the song's next bar)
+            _engine.Transport.Seek(0); track.Devices.SendAudioEffectAction(deviceIndex, 1, 0, 0); Settle(); Blocks(174);   // Overdub: layer 2
+            _engine.Transport.Seek(0); track.Devices.SendAudioEffectAction(deviceIndex, 1, 0, 0); Settle(); Blocks(80);    // Overdub: layer 3, half way
+            if (shot.Str("strataMute") is not null) track.Devices.SendAudioEffectAction(deviceIndex, 6, 0, 1f);
+            track.Devices.SendAudioEffectAction(deviceIndex, 7, 1, -3.5f);
+            track.Devices.SetAudioEffectParameter(deviceIndex, 3, 1f);
             Blocks(4);
         }
 
-        var view = new DeviceChainView(_engine, _presets, null, Kits);
+        var view = new DeviceChainView(_engine.Tracks, _presets, _engine.Audio, kits: Kits, midi: _engine.Midi,
+            transport: _engine.Transport, mixer: _engine.Mixer, history: _engine.History, samples: _provenance);
         // An instrument preset names itself in the card's picker, as when the app applies it.
         if (shot.Str("preset") is string ip && deviceIndex < 0 && _presets.Document(ip) is { } idoc)
         {
             var remember = typeof(DeviceChainView).GetMethod("RememberPreset", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var instrumentChain = Enum.Parse(remember.GetParameters()[1].ParameterType, "Instrument");
-            remember.Invoke(view, new object[] { track, instrumentChain, -1, idoc.DisplayName, ip });
+            remember.Invoke(view, new object[] { track.Id, instrumentChain, -1, idoc.DisplayName, ip });
         }
         var win = Host(view, 1100, 360);
         win.Show();
-        view.Show(track);
+        view.Show(track.Id);
         Pump();
         view.RefreshSynthLive();
         Pump();
@@ -346,8 +354,8 @@ public sealed class Scenes
         bool live = shot.Int("live") is int lv && lv > 0;
         if (live)
         {
-            _engine.Play();
-            for (int k = 0; k < shot.Int("live"); k++) { _engine.RenderOffline(buf, 1024); view.RefreshSynthLive(); Pump(1); }
+            _engine.Transport.Play();
+            for (int k = 0; k < shot.Int("live"); k++) { _engine.RenderOffline(buf); view.RefreshSynthLive(); Pump(1); }
         }
         if (shot.Str("window") is string open)
         {
@@ -365,60 +373,62 @@ public sealed class Scenes
         var chain = view.GetVisualDescendants().OfType<StackPanel>().First(p => p.Orientation == Orientation.Horizontal && p.Children.Count > 0 && p.Bounds.Height > 200);
         var card = chain.Children[shot.Int("card") ?? 0];
         Save(win, shot.Id, card);
-        if (live) _engine.StopTransport();
+        if (live) _engine.Transport.Stop();
         win.Close();
     }
 
-    private void FurnishRack(int t, int di, int kind)
+    private static void FurnishRack(Track t, int di, int kind)
     {
-        var e = _engine;
         switch (kind)
         {
             case 3: // Instrument Rack: three layers with zones, an Arp in front of the Volt
             {
-                while (e.RackChainCount(t) > 0) e.RackRemoveChain(t, 0);
-                int a = e.RackAddChain(t, 6), b = e.RackAddChain(t, 14), c = e.RackAddChain(t, 16);
-                e.RackSetChainZone(t, a, 0, 70, 0, 127);
-                e.RackSetChainZone(t, b, 58, 127, 0, 127);
-                e.RackSetChainZone(t, c, 36, 84, 96, 127);
-                e.RackAddChainDevice(t, a, 25);
-                e.RackAddChainDevice(t, c, 2);
-                e.RackChainMidiAdd(t, a, 0); // an Arp in front of the Volt (#329)
-                e.RackSetMacroName(t, 0, "Bright"); e.RackMacroSet(t, 0, 0.6f);
-                e.RackSetMacroName(t, 1, "Space"); e.RackMacroSet(t, 1, 0.35f);
-                e.RackSetMacroName(t, 2, "Attack"); e.RackMacroSet(t, 2, 0.1f);
-                e.RackAddMacroMapping(t, 0, a, -1, 16, 0.3f, 0.9f);
-                int m1 = e.RackAddMacroMapping(t, 0, b, -1, 40, 0.2f, 0.8f);
-                e.RackSetMappingCurve(t, m1, 2);
-                e.RackAddMacroMapping(t, 1, c, 0, 0, 0.2f, 0.8f);
-                e.RackAddMacroMapping(t, 2, a, -1, 36, 0f, 0.7f);
-                e.RackSetGlide(t, 0.3f);
+                var r = t.Rack;
+                while (r.ChainCount > 0) r.RemoveChain(0);
+                int a = r.AddChain(6), b = r.AddChain(14), c = r.AddChain(16);
+                r.SetChainZone(a, 0, 70, 0, 127);
+                r.SetChainZone(b, 58, 127, 0, 127);
+                r.SetChainZone(c, 36, 84, 96, 127);
+                r.AddChainDevice(a, 25);
+                r.AddChainDevice(c, 2);
+                r.AddChainMidi(a, 0); // an Arp in front of the Volt (#329)
+                r.SetMacroName(0, "Bright"); r.SetMacro(0, 0.6f);
+                r.SetMacroName(1, "Space"); r.SetMacro(1, 0.35f);
+                r.SetMacroName(2, "Attack"); r.SetMacro(2, 0.1f);
+                r.AddMacroMapping(0, a, -1, 16, 0.3f, 0.9f);
+                int m1 = r.AddMacroMapping(0, b, -1, 40, 0.2f, 0.8f);
+                r.SetMappingCurve(m1, 2);
+                r.AddMacroMapping(1, c, 0, 0, 0.2f, 0.8f);
+                r.AddMacroMapping(2, a, -1, 36, 0f, 0.7f);
+                r.Glide = 0.3f;
                 break;
             }
             case 5: // Audio Effect Rack in Select mode
             {
-                while (e.RackDevChainCount(t, di) > 0) e.RackDevRemoveChain(t, di, 0);
-                int x = e.RackDevAddChain(t, di, -1), y = e.RackDevAddChain(t, di, -1);
-                e.RackDevAddChainDevice(t, di, x, 6); e.RackDevAddChainDevice(t, di, x, 1);
-                e.RackDevAddChainDevice(t, di, y, 2); e.RackDevAddChainDevice(t, di, y, 16);
-                e.RackDevSetChainZone(t, di, x, 0, 63); e.RackDevSetChainZone(t, di, y, 48, 127);
-                e.RackDevSetMode(t, di, 2); e.RackDevSetChainSelect(t, di, 0.24f);
-                e.RackDevSetMacroName(t, di, 0, "Drive"); e.RackDevMacroSet(t, di, 0, 0.45f);
-                e.RackDevAddMacroMapping(t, di, 0, x, 0, 1, 0f, 10f);
+                var r = t.Devices.EffectRackAt(di);
+                while (r.ChainCount > 0) r.RemoveChain(0);
+                int x = r.AddChain(-1), y = r.AddChain(-1);
+                r.AddAudioEffect(x, 6); r.AddAudioEffect(x, 1);
+                r.AddAudioEffect(y, 2); r.AddAudioEffect(y, 16);
+                r.SetChainZone(x, 0, 63); r.SetChainZone(y, 48, 127);
+                r.Mode = 2; r.ChainSelect = 0.24f;
+                r.SetMacroName(0, "Drive"); r.SetMacro(0, 0.45f);
+                r.AddMacroMapping(0, x, 0, 1, 0f, 10f);
                 break;
             }
             case 6: // MIDI Effect Rack: an arp above C3, chords below, accents on hard hits
             {
-                e.MidiRackAddChain(t, di); e.MidiRackAddChain(t, di);
-                e.MidiRackSetChainName(t, di, 0, "Arp lead"); e.MidiRackSetChainName(t, di, 1, "Chords"); e.MidiRackSetChainName(t, di, 2, "Accents");
-                e.MidiRackSetChainZone(t, di, 0, 60, 127, 0, 127); e.MidiRackSetChainZone(t, di, 1, 0, 59, 0, 127); e.MidiRackSetChainZone(t, di, 2, 36, 96, 110, 127);
-                e.MidiRackChainDeviceAdd(t, di, 0, 0); e.MidiRackChainDeviceAdd(t, di, 0, 2);
-                e.MidiRackChainDeviceAdd(t, di, 1, 1); e.MidiRackChainDeviceAdd(t, di, 1, 4);
-                e.MidiRackChainDeviceAdd(t, di, 2, 5);
-                e.MidiRackSetChainTranspose(t, di, 2, 12);
-                e.MidiRackSetChainSelect(t, di, 0, 0, 63); e.MidiRackSetChainSelect(t, di, 1, 64, 127);
-                e.MidiRackSetMacroName(t, di, 0, "Rate"); e.MidiRackMacroSet(t, di, 0, 0.5f); e.MidiRackAddMacroMapping(t, di, 0, 0, 0, 0, 0f, 3f);
-                e.MidiRackSetMacroName(t, di, 1, "Strum"); e.MidiRackMacroSet(t, di, 1, 0.2f); e.MidiRackAddMacroMapping(t, di, 1, 1, 0, 6, 0f, 200f);
+                var r = t.Devices.MidiRackAt(di);
+                r.AddChain(); r.AddChain();
+                r.SetChainName(0, "Arp lead"); r.SetChainName(1, "Chords"); r.SetChainName(2, "Accents");
+                r.SetChainZone(0, 60, 127, 0, 127); r.SetChainZone(1, 0, 59, 0, 127); r.SetChainZone(2, 36, 96, 110, 127);
+                r.AddChainDevice(0, 0); r.AddChainDevice(0, 2);
+                r.AddChainDevice(1, 1); r.AddChainDevice(1, 4);
+                r.AddChainDevice(2, 5);
+                r.SetChainTranspose(2, 12);
+                r.SetChainSelect(0, 0, 63); r.SetChainSelect(1, 64, 127);
+                r.SetMacroName(0, "Rate"); r.SetMacro(0, 0.5f); r.AddMacroMapping(0, 0, 0, 0, 0f, 3f);
+                r.SetMacroName(1, "Strum"); r.SetMacro(1, 0.2f); r.AddMacroMapping(1, 1, 0, 6, 0f, 200f);
                 break;
             }
         }
@@ -458,6 +468,7 @@ public sealed class Scenes
                 },
                 tempo: bpm => { vm.Transport.Bpm = (decimal)bpm; Pump(2); });
             foreach (var bar in mw.GetVisualDescendants().OfType<NativeMenuBar>()) bar.IsVisible = false;
+            if (mw.FindControl<TextBlock>("DocTitleText") is { } title) title.Text = "Night Drive";   // Windows: "Nota — Night Drive"
             mw.FindControl<ArrangementView>("Timeline")!.Refresh();
             Pump(20);
             Scale2(mw);
@@ -692,13 +703,12 @@ public sealed class Scenes
         return undo.Count == 0 ? null : () => { foreach (var u in undo) u(); Pump(10); };
     }
 
-    // Fold (or unfold) devices on a track and redraw its chain. Through reflection, so the
-    // harness still builds against an app from before device folding (specs/021).
+    // Fold (or unfold) devices on a track and redraw its chain (specs/021).
     private void Fold(MainWindow mw, int trackId, string which, bool folded)
     {
-        var set = typeof(IAudioEngine).GetMethod("SetDeviceFolded") ?? throw new ArgumentException("this app can't fold devices");
+        var devices = _engine.Tracks.FindById(trackId)!.Devices;
         foreach (var part in which.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            set.Invoke(_engine, new object[] { trackId, part == "i" ? -1 : int.Parse(part), folded });
+            devices.SetDeviceFolded(part == "i" ? -1 : int.Parse(part), folded);
         if (folded) Invoke(mw, "ShowDevices", trackId, true);
     }
 
@@ -782,7 +792,8 @@ public sealed class Scenes
         Pump(20);
         Save(mw, shot.Id, shot.Bool("crop") ? mw.FindControl<Control>("AssistantPanel") : null);
         showMe.GetType().GetMethod("Stop")!.Invoke(showMe, null);
-        view.GetType().GetMethod("Clear")!.Invoke(view, null);
+        var clear = (Task)view.GetType().GetMethod("ClearAsync")!.Invoke(view, null)!;
+        for (int i = 0; i < 200 && !clear.IsCompleted; i++) Pump(1);   // it resumes on the UI thread
         Invoke(mw, "HideAssistant");
         Pump(5);
     }
@@ -795,11 +806,14 @@ public sealed class Scenes
         int groupId = -1;
         if (shot.Str("group") is string g && g.Split(':') is [var gname, var members])
         {
-            groupId = _engine.CreateGroup(members.Split(',').Select(_demo.Track).ToArray());
-            if (groupId > 0) _engine.SetTrackName(groupId, gname);
+            if (_engine.Tracks.Group(members.Split(',').Select(_demo.Track).ToArray()) is { } made)
+            {
+                made.Name = gname;
+                groupId = made.Id;
+            }
         }
         var cue = shot.Str("cue") is string cueTracks ? CueOn(cueTracks, shot.Str("mute"), shot.Bool("cueMissing")) : null;
-        var view = new MixerView(_engine);
+        var view = new MixerView(_engine, new MidiRoutesPanel(_engine.Tracks, _engine.Midi));
         var foldType = typeof(App).Assembly.GetType("Nota.App.GroupFold");
         var foldProp = typeof(MixerView).GetProperty("Fold", BindingFlags.NonPublic | BindingFlags.Instance);
         object? fold = foldType is not null && foldProp is not null ? Activator.CreateInstance(foldType, true) : null;
@@ -820,7 +834,7 @@ public sealed class Scenes
         }
         Save(win, shot.Id);
         win.Close();
-        if (groupId > 0) _engine.Ungroup(groupId);   // the demo song is shared by every shot
+        if (_engine.Tracks.FindById(groupId) is { } grouped) _engine.Tracks.Ungroup(grouped);   // the demo song is shared by every shot
         cue?.Invoke();
     }
 
@@ -831,7 +845,7 @@ public sealed class Scenes
         var themes = shot.Bool("themes") ? SeedThemes() : null;
         var cue = shot.Str("cue") is string cueTracks ? CueOn(cueTracks, null, false) : null;
         ConnectControllers(shot);
-        var win = new PreferencesWindow(new SettingsViewModel(settings), vm);
+        var win = new PreferencesWindow(settings, vm);
         Scale2(win);
         win.Show();
         Pump(10);
@@ -933,7 +947,7 @@ public sealed class Scenes
         return folder;
     }
 
-    // ---- Cue output (specs/089, app 0.60+), through reflection so the harness builds against older apps
+    // ---- Cue output (specs/089, app 0.60+)
 
     // A pretend 4-output device: Main on 1/2, Cue on 3/4, the click to Cue at −6 dB; the named demo
     // tracks in Cue. Returns the undo, since the engine and settings are shared by every shot.
@@ -941,14 +955,11 @@ public sealed class Scenes
     {
         var app = typeof(App).Assembly;
         var appl = typeof(Settings).Assembly;
-        var et = _engine.GetType();
-        var setDevice = et.GetMethod("SetTestOutputDevice") ?? throw new MissingMethodException("NotaEngine", "SetTestOutputDevice (needs app 0.60+)");
         var settings = (ISettingsService)App.Services!.GetService(typeof(ISettingsService))!;
         var push = app.GetType("Nota.App.OutputSetupAccess")!.GetMethod("Push")!;
-        setDevice.Invoke(_engine, new object[] { 4 });
-        object? Prop(string name) => typeof(IAudioEngine).GetProperty(name)?.GetValue(_engine) ?? et.GetProperty(name)?.GetValue(_engine);
-        string uid = (string)(typeof(IAudioEngine).GetMethod("EffectiveOutputUid") ?? et.GetMethod("EffectiveOutputUid"))!.Invoke(_engine, null)!;
-        string key = (string)appl.GetType("Nota.Application.OutputSetups")!.GetMethod("KeyOf")!.Invoke(null, new[] { Prop("AudioSystem"), uid, Prop("AsioDriver") })!;
+        var audio = _engine.Audio;
+        _engine.Diagnostics.SetTestOutputDevice(4);
+        string key = OutputSetups.KeyOf(audio.Backend, audio.EffectiveOutputUid, audio.AsioDriver);
         var setupType = appl.GetType("Nota.Application.OutputSetup")!;
         var setup = Activator.CreateInstance(setupType)!;
         setupType.GetProperty("CueFirst")!.SetValue(setup, 3);
@@ -956,20 +967,19 @@ public sealed class Scenes
         setupType.GetProperty("ClickDb")!.SetValue(setup, -6);
         var setups = (System.Collections.IDictionary)typeof(Settings).GetProperty("OutputSetups")!.GetValue(settings.Current)!;
         setups[key] = setup;
-        push.Invoke(null, new object[] { _engine });
-        var setCue = typeof(IAudioEngine).GetMethod("SetTrackCue")!;
-        var ids = tracks.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(_demo.Track).ToArray();
-        foreach (var id in ids) setCue.Invoke(_engine, new object[] { id, true });
-        if (mute is not null) _engine.SetTrackMute(_demo.Track(mute), true);
-        if (missing) setDevice.Invoke(_engine, new object[] { 2 });
+        push.Invoke(null, new object[] { audio, _engine.Transport });
+        var cued = tracks.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(_demo.Find).ToArray();
+        foreach (var track in cued) track.SetCue(true);
+        if (mute is not null) _demo.Find(mute).SetMute(true);
+        if (missing) _engine.Diagnostics.SetTestOutputDevice(2);
         Pump(5);
         return () =>
         {
-            foreach (var id in ids) setCue.Invoke(_engine, new object[] { id, false });
-            if (mute is not null) _engine.SetTrackMute(_demo.Track(mute), false);
+            foreach (var track in cued) track.SetCue(false);
+            if (mute is not null) _demo.Find(mute).SetMute(false);
             setups.Remove(key);
-            setDevice.Invoke(_engine, new object[] { 0 });
-            push.Invoke(null, new object[] { _engine });
+            _engine.Diagnostics.SetTestOutputDevice(0);
+            push.Invoke(null, new object[] { audio, _engine.Transport });
             Pump(5);
         };
     }
@@ -1068,14 +1078,11 @@ public sealed class Scenes
     private void ConnectControllers(Shot shot)
     {
         if (shot.Str("controllers") is not string ports || Controllers() is not { } svc) return;
-        var engine = App.Services!.GetService(typeof(IAudioEngine))!;
-        var add = engine.GetType().GetMethod("MidiTestPortAdd");
-        if (add is null) return;
         foreach (var raw in ports.Split(','))
         {
             string name = raw.Trim();
             if (name.Length == 0 || _testPorts.ContainsKey(name)) continue;
-            _testPorts[name] = (int)add.Invoke(engine, new object[] { name })!;
+            _testPorts[name] = _engine.Midi.AddTestPort(name);
         }
         TickControllers();
         svc.GetType().GetMethod("RescanNow")?.Invoke(svc, null);
@@ -1096,7 +1103,7 @@ public sealed class Scenes
         object? c = list.Cast<object>().FirstOrDefault(x => (string?)x.GetType().GetProperty("Name")!.GetValue(x) == port);
         var winType = typeof(App).Assembly.GetType("Nota.App.Controllers.ControllerSetupWindow");
         if (c is null || winType is null) return;
-        var win = (Window)Activator.CreateInstance(winType, svc, c)!;
+        var win = (Window)Activator.CreateInstance(winType, svc, c, null)!;
         Scale2(win);
         win.Show();
         Pump(10);
@@ -1104,20 +1111,10 @@ public sealed class Scenes
         Pump(3);
         var poll = winType.GetMethod("Poll", BindingFlags.NonPublic | BindingFlags.Instance)!;
         void Polls(int n) { for (int i = 0; i < n; i++) { Pump(1); TickControllers(); poll.Invoke(win, null); Thread.Sleep(40); } }
-        var engine = App.Services!.GetService(typeof(IAudioEngine))!;
-        var injectInfo = engine.GetType().GetMethod("MidiTestInject")!;
-        // MidiTestInject takes a ReadOnlySpan<byte>, which reflection can't pass: compile a call.
-        var src = System.Linq.Expressions.Expression.Parameter(typeof(int));
-        var bytes = System.Linq.Expressions.Expression.Parameter(typeof(byte[]));
-        var spanType = injectInfo.GetParameters()[1].ParameterType;
-        var injectCall = System.Linq.Expressions.Expression.Lambda<Action<int, byte[]>>(
-            System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(engine), injectInfo, src,
-                System.Linq.Expressions.Expression.Convert(bytes, spanType, spanType.GetMethod("op_Implicit", new[] { typeof(byte[]) }))),
-            src, bytes).Compile();
         if (shot.Bool("learn"))
         {
             // Knob 1: a sign-bit encoder turned right, then left; then Play as a note.
-            injectCall(_testPorts[port], new byte[] { 0xB0, 16, 1, 0xB0, 16, 1, 0xB0, 16, 0x41, 0xB0, 16, 0x41 });
+            _engine.Midi.TryInjectTestMessage(_testPorts[port], new byte[] { 0xB0, 16, 1, 0xB0, 16, 1, 0xB0, 16, 0x41, 0xB0, 16, 0x41 });
             Polls(30);
         }
         if (shot.Str("step") is string tab)
@@ -1127,7 +1124,7 @@ public sealed class Scenes
         }
         if (shot.Bool("hearing"))
         {
-            injectCall(_testPorts[port], new byte[] { 0xB0, 30, 127 });
+            _engine.Midi.TryInjectTestMessage(_testPorts[port], new byte[] { 0xB0, 30, 127 });
             Polls(2);
         }
         Save(win, shot.Id);
@@ -1157,15 +1154,6 @@ public sealed class Scenes
         Pump(3);
         var poll = winType.GetMethod("Poll", np)!;
         void Polls(int n) { for (int i = 0; i < n; i++) { Pump(1); TickControllers(); poll.Invoke(win, null); Thread.Sleep(40); } }
-        var engine = App.Services!.GetService(typeof(IAudioEngine))!;
-        var injectInfo = engine.GetType().GetMethod("MidiTestInject")!;
-        var src = System.Linq.Expressions.Expression.Parameter(typeof(int));
-        var bytes = System.Linq.Expressions.Expression.Parameter(typeof(byte[]));
-        var spanType = injectInfo.GetParameters()[1].ParameterType;
-        var injectCall = System.Linq.Expressions.Expression.Lambda<Action<int, byte[]>>(
-            System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(engine), injectInfo, src,
-                System.Linq.Expressions.Expression.Convert(bytes, spanType, spanType.GetMethod("op_Implicit", new[] { typeof(byte[]) }))),
-            src, bytes).Compile();
         object Row(string name)
         {
             foreach (var r in (System.Collections.IList)winType.GetField("_rows", np)!.GetValue(win)!)
@@ -1178,7 +1166,7 @@ public sealed class Scenes
             winType.GetMethod("Render", np)!.Invoke(win, null);
             Pump(3);
         }
-        void Button(int cc) { injectCall(_testPorts[port], new byte[] { 0xBF, (byte)cc, 127, 0xBF, (byte)cc, 0 }); Polls(14); }
+        void Button(int cc) { _engine.Midi.TryInjectTestMessage(_testPorts[port], new byte[] { 0xBF, (byte)cc, 127, 0xBF, (byte)cc, 0 }); Polls(14); }
         if (shot.Str("learn") is string learn) { Listen(learn); Button(104); }
         if (shot.Bool("conflict")) { Listen("Stop"); Button(115); }
         if (shot.Str("scroll") is string to && Row(to).GetType().GetProperty("View")!.GetValue(Row(to)) is Control v) { v.BringIntoView(); Pump(5); }
@@ -1187,44 +1175,6 @@ public sealed class Scenes
         winType.GetField("_closing", np)!.SetValue(win, true);
         win.Close();
         Pump(5);
-    }
-
-    /// <summary>The Patch editor (Nota specs/127 US5) on the "Alternate mute" tool patch: On bar
-    /// start → bar mod 2 → If = 1 → mute or unmute a demo track. `script: true` opens Show as
-    /// script; `select` picks a box by id.</summary>
-    private void Patch(Shot shot)
-    {
-        MainWindow(shot);
-        var svc = (Nota.Scripting.ScriptingService)App.Services!.GetService(typeof(Nota.Scripting.ScriptingService))!;
-        foreach (var old in svc.Items.Where(i => i.Name == "Alternate mute").ToList()) svc.Delete(old);
-        int track = _demo.Track(shot.Str("track") ?? "Keys");
-        var doc = new Nota.Scripting.Patches.PatchDocument("tool", "Alternate mute");
-        doc.Description = "Mutes a track on every other bar";
-        doc.AddBlock("event.bar", 12, 30, id: "bar");
-        doc.AddBlock("logic.math", 186, 196, new System.Text.Json.Nodes.JsonObject { ["op"] = "mod", ["b"] = 2 }, "odd");
-        doc.AddBlock("logic.if", 344, 30, new System.Text.Json.Nodes.JsonObject { ["op"] = "=", ["than"] = 1 }, "if");
-        doc.AddBlock("value.track", 186, 340, new System.Text.Json.Nodes.JsonObject { ["value"] = track }, "trk");
-        doc.AddBlock("op.set_track_mute", 524, 20, new System.Text.Json.Nodes.JsonObject { ["mute"] = true }, "on");
-        doc.AddBlock("op.set_track_mute", 524, 220, new System.Text.Json.Nodes.JsonObject { ["mute"] = false }, "off");
-        foreach (var (f, t) in new[] { ("bar.fired", "if.run"), ("bar.bar", "odd.a"), ("odd.out", "if.value"), ("if.yes", "on.run"), ("if.no", "off.run"), ("trk.out", "on.trackId"), ("trk.out", "off.trackId") })
-            doc.AddWire(Nota.Scripting.Patches.PatchWire.Parse(f, t)!);
-        var item = svc.Create("Alternate mute", doc.ToJson(), Nota.Scripting.Model.ScriptKind.ToolPatch);
-        var type = typeof(App).Assembly.GetTypes().First(t => t.Name == "PatchEditor");
-        Func<string, string, string, Task<bool>> ask = (_, _, _) => Task.FromResult(true);
-        var win = (Window)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { svc, item, ask }, null)!;
-        if (shot.Bool("script")) type.GetMethod("ToggleScript", Private)!.Invoke(win, null);
-        Scale2(win);
-        win.Show();
-        Pump(20);
-        if (shot.Str("select") is string sel)
-        {
-            var board = type.GetField("_board", Private)!.GetValue(win)!;
-            board.GetType().GetMethod("Select")!.Invoke(board, new object?[] { sel });
-            Pump(5);
-        }
-        Save(win, shot.Id);
-        win.Close();
-        svc.Delete(item);
     }
 
     private void Simple(Shot shot, Window win)
@@ -1250,7 +1200,7 @@ public sealed class Scenes
         for (int i = 0; i < 200 && !apply.IsCompleted; i++) Pump(1);
         var viewType = typeof(App).Assembly.GetTypes().First(t => t.Name == "ConnectPhoneView");
         var view = (Control)Activator.CreateInstance(viewType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null,
-            new object[] { remote, settings, _engine }, null)!;
+            new object[] { remote, settings, _engine.Tracks, (Func<int, IBrush>)(_ => Brushes.Gray) }, null)!;
         var holder = new Border { Padding = new Thickness(0), Child = view, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         var win = Host(holder, 400, shot.Int("height") ?? 640);
         win.Show();
@@ -1265,22 +1215,16 @@ public sealed class Scenes
     /// <summary>Real audio / MIDI / gamepad devices on this machine show under stock names.</summary>
     private void RenameDevices()
     {
-        T? Svc<T>() where T : class => App.Services!.GetService(typeof(T)) as T;
         void Map(IEnumerable<string> real, string[] stock)
         {
             int i = 0;
             foreach (var name in real.Distinct().OrderByDescending(n => n.Length))
                 _redactor.Rename(name, i < stock.Length ? stock[i++] : $"{stock[^1]} {++i}");
         }
-        if (Svc<IAudioDeviceService>() is { } audio)
-        {
-            Map(audio.OutputDevices().Select(d => d.Name), new[] { "MacBook Pro Speakers", "External Headphones", "USB Audio Interface" });
-            Map(audio.InputDevices().Select(d => d.Name), new[] { "MacBook Pro Microphone", "USB Audio Interface In" });
-        }
-        if (Svc<IMidiDeviceService>() is { } midi)
-            Map(midi.InputDevices().Select(d => d.Name), new[] { "USB MIDI Keyboard", "IAC Driver Bus 1", "MIDI Controller" });
-        if (Svc<IGamepadService>() is { } pads)
-            Map(pads.Pads().Select(d => d.Name), new[] { "Wireless Controller" });
+        Map(AudioIo.GetOutputDevices().Select(d => d.Name), new[] { "MacBook Pro Speakers", "External Headphones", "USB Audio Interface" });
+        Map(AudioIo.GetInputDevices().Select(d => d.Name), new[] { "MacBook Pro Microphone", "USB Audio Interface In" });
+        Map(MidiIo.GetInputDevices().Select(d => d.Name), new[] { "USB MIDI Keyboard", "IAC Driver Bus 1", "MIDI Controller" });
+        Map(_engine.Gamepads.GetDevices().Select(d => d.Name), new[] { "Wireless Controller" });
     }
 
     // ── plumbing ───────────────────────────────────────────────────────────────────────
@@ -1317,12 +1261,14 @@ public sealed class Scenes
         }
     }
 
+    /// <summary>Call a method of the app by name; optional parameters may be left out, as in C#.</summary>
     private static void Invoke(object target, string method, params object?[] args)
     {
         var m = target.GetType().GetMethods(Private | BindingFlags.Public)
-            .FirstOrDefault(x => x.Name == method && x.GetParameters().Length == args.Length)
+            .Where(x => x.Name == method && x.GetParameters().Length >= args.Length && x.GetParameters().Skip(args.Length).All(p => p.IsOptional))
+            .MinBy(x => x.GetParameters().Length)
             ?? throw new MissingMethodException(target.GetType().Name, method);
-        m.Invoke(target, args);
+        m.Invoke(target, args.Concat(m.GetParameters().Skip(args.Length).Select(p => p.DefaultValue)).ToArray());
         Pump();
     }
 

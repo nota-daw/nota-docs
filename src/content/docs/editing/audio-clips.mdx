@@ -11,6 +11,12 @@ sources:
   - src/managed/Nota.App/SnapChip.cs
   - src/managed/Nota.App/ClipAdsrKit.cs
   - src/managed/Nota.App/ClipEnvelopeEditor.cs
+  - src/managed/Nota.App/EnvelopeMenus.cs
+  - src/managed/Nota.App/EnvelopeFields.cs
+  - src/managed/Nota.App/EnvelopePointsSection.cs
+  - src/managed/Nota.App/EnvelopeShapesSection.cs
+  - src/managed/Nota.App/EnvelopeCleanUpSection.cs
+  - src/managed/Nota.App/EnvelopeCommands.cs
   - src/managed/Nota.App/ClipPropsView.cs
   - src/managed/Nota.App/MainWindow.AudioImport.cs
   - src/native/nota.engine/modules/media/include/nota/media/Warp.h
@@ -35,13 +41,13 @@ Arrangement or a Session slot — to open it in the clip editor.
 ## The editor
 
 <At id="ui:audio-editor" /> The audio clip editor is laid out like the [piano roll](../piano-roll/#the-editor). The
-**header**, from left to right: the clip's name, **Sample | Envelope | ADSR** (with the envelope's
-target while you edit one), the [tool palette](#edit-tools), the snap grid chip, the **Warp** chip
+**header**, from left to right: the clip's name, **Sample | Envelope** (with the list of
+**Volume**, **Pan** and **ADSR** while you edit one), the [tool palette](#edit-tools), the snap grid chip, the **Warp** chip
 — its switch and the clip's tempo; click the tempo to set it in the panel — and the button that
 hides or shows the side panel.
 
-The **side panel** has a section rail with **Clip**, **Playback** and **Warp** (in **ADSR**, the
-**Envelope** section instead). It never scrolls, and sits on the left unless
+The **side panel** has a section rail with **Clip**, **Playback** and **Warp** (in **Envelope**,
+the sections for the shape you edit instead). It never scrolls, and sits on the left unless
 [Settings ▸ Layout](../../preferences/layout/) ▸ **Clip editor panel** says **Right**. The **status
 line** under the waveform says what the picked tool does, and shows the file.
 
@@ -121,11 +127,60 @@ tempo.
 
 ## Envelope
 
-<At id="ui:audio-editor" /> **Envelope** draws **Volume** and **Pan** curves across the clip. Click to add a point, drag
+<At id="ui:audio-editor" /> **Envelope** edits the clip's **Volume**, **Pan** and [**ADSR**](#adsr). Pick one in the list beside the tabs, which
+also says how many points Volume and Pan have. While you edit one shape the other is a faint dashed line.
+**Reset** beside the list puts one envelope back to its default, or all of them.
+
+The wave is drawn as it sounds, with Volume and ADSR applied. The untouched sample stays behind it as a
+pale shape, so a quiet part still shows what is there.
+
+Click to add a point, drag
 to move it, right-click to delete it. Drag the line between two points to bend it; double-click
 it to straighten it. Points snap in time to the grid, which here follows the clip as it plays —
-from its start, left to right even when the clip is reversed. You hear the change while you drag,
-the point you hold shows its value, and <Kbd>Esc</Kbd> puts the envelope back.
+from its start, left to right even when the clip is reversed. On a looped clip the points lie over one pass.
+You hear the change while you drag, the point you hold shows its value, and <Kbd>Esc</Kbd> puts the envelope back.
+
+### Several points at once
+
+Drag empty space to frame points. <Kbd>⇧</Kbd>-click adds a point to the selection, <Kbd>⌘</Kbd>-click
+switches it. Then:
+
+- **Move** — drag any selected point. The group keeps its shape and stops as a whole at the clip's
+  edges and at the top and bottom of the range. While you drag, <Kbd>⇧</Kbd> holds one direction, <Kbd>⌘</Kbd>
+  moves finely and <Kbd>⌥</Kbd> leaves the grid. The arrow keys move the points too.
+- **Stretch, scale, tilt** — drag a side of the frame to stretch time, its top or bottom to scale the
+  values, a top corner to tilt. The far side, marked **Anchor**, stays.
+- **Transform**, in the side panel, does the same with **Time**, **Tilt** and **Values** to drag or type.
+  There you also choose the anchor, **Scale in** dB or Linear for a volume, **Reverse time** and
+  **Flip values**.
+- **Points**, in the side panel, has the exact position and value, and the **Line** between points:
+  **Straight**, **Curve** or **Step**. Type a number after a plus to shift every point by it: `+2`, `+−2`.
+
+### A stretch of time
+
+<Kbd>⇧</Kbd>-drag empty space to select time, then drag inside it to move that part up or down. Points are
+added at its edges, so the line outside stays where it was. **Reset range**, in the right-click menu,
+puts only that part back to its default.
+
+### Copy and paste
+
+**Cut**, **Copy**, **Paste** and **Duplicate** act on the selected points or time while the envelope has the
+keyboard. A paste goes to the selected time, to the pointer when you use the right-click menu, or to the
+playhead, and replaces what it covers. **Paste between points** keeps both. You can paste into another
+clip, or into another kind of envelope.
+
+### Shapes and clean up
+
+**Shapes**, in the side panel, draws a **Ramp**, **Sine**, **Triangle**, **Square** or **ADSR**, repeated 1 to 16
+times, into the selected time, the selected points or the whole clip. You see it before **Insert** puts it
+in. **Replace** takes the place of the points there, **Combine** applies the shape on top of them.
+
+**Clean up** thins an envelope with too many points, such as a recorded fader ride: **Smooth** evens out
+jitter, **Simplify** leaves out points the line does not need. The new line and the count before and after
+show at once, and nothing changes until **Apply**.
+
+All of these are also in the [command palette](../../basics/command-palette/), and you can give them keys in
+[Settings ▸ Shortcuts](../../preferences/shortcuts/).
 
 ## Edit tools
 
@@ -144,7 +199,7 @@ With any tool but **Select**, a right-click deletes the point or warp marker und
 
 ## ADSR
 
-<At id="ui:audio-editor" /> **ADSR** shapes the clip's start and end: **Attack** fades it in, **Decay** and **Sustain** set
+<At id="ui:audio-editor" /> **ADSR**, in the **Envelope** tab's list, shapes the clip's start and end: **Attack** fades it in, **Decay** and **Sustain** set
 how it settles, **Release** fades it out. You can also shape it right on the timeline: hover an
 audio clip and drag the handles in its top corners (or the dot that appears). <Kbd>⌥</Kbd>-click
 a handle to type its time (the dot: decay, then sustain after <Kbd>Tab</Kbd>); double-click it to
