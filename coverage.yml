@@ -96,8 +96,8 @@ sections:
       mockup: Nota Clip Editor.html
       status: done
     - page: editing/audio-clips
-      covers: [audio clip editor, warp & tempo detect, gain/fades (ADSR kit), clip props, loops fit project key/tempo on drop, one-shots not warped, export clip audio, edit tools (Draw/Line/Erase/Split)]
-      sources: [src/managed/Nota.App/AudioClipEditorView.cs, src/managed/Nota.App/ClipPropsView.cs, src/managed/Nota.App/ClipAdsrKit.cs, src/managed/Nota.App/ClipAudioExport.cs, src/managed/Nota.App/WaveformView.cs, src/native/nota.engine/modules/media/include/nota/media/Warp.h, src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h]
+      covers: [audio clip editor, warp & tempo detect, gain/fades (ADSR kit), clip props, loops fit project key/tempo on drop, one-shots not warped, export clip audio, edit tools (Draw/Line/Erase/Split), envelope editing (selection, transform, points, shapes, clean up, clipboard, reset), wave as heard]
+      sources: [src/managed/Nota.App/AudioClipEditorView.cs, src/managed/Nota.App/ClipPropsView.cs, src/managed/Nota.App/ClipEnvelopeEditor.cs, src/managed/Nota.App/ClipEnvelopes.cs, src/managed/Nota.App/EnvelopeMenus.cs, src/managed/Nota.App/EnvelopeFields.cs, src/managed/Nota.App/EnvelopePointsSection.cs, src/managed/Nota.App/EnvelopeShapesSection.cs, src/managed/Nota.App/EnvelopeCleanUpSection.cs, src/managed/Nota.App/EnvelopeCommands.cs, src/managed/Nota.App/ClipAdsrKit.cs, src/managed/Nota.App/ClipAudioExport.cs, src/managed/Nota.App/WaveformView.cs, src/native/nota.engine/modules/media/include/nota/media/Warp.h, src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h]
       status: done
     - page: editing/recording
       covers: [arm & record audio/MIDI, inputs, count-in, discard and retry ⌘., Session recording, Session performance → Arrangement (#971), latency, take lanes and comping]
