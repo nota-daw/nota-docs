@@ -60,7 +60,8 @@ holds track actions such as **Freeze** and any controls that no longer fit.
 
 <At id="ui:clip-editor" /> The clip editor has one header row, the notes, a side panel and a status line.
 
-The **header**, from left to right: the clip's name, **Notes | Envelopes**, the
+The **header**, from left to right: the clip's name, **Notes | Envelopes** (not for a Session
+slot, which has no clip envelopes), the
 [tool palette](#edit-tools) with the picked tool's options beside it, the
 [snap grid](../../basics/transport/#the-snap-grid) chip, the [scale](#scale) chip, **Fit**,
 **Hear** ([hearing notes](#hearing-notes)) and the button that hides or shows the side panel.
@@ -193,7 +194,8 @@ starts with **Select**.
 
 <At id="ui:clip-editor" /> For a clip in the Arrangement, the ruler marks where the clip starts and ends. Drag either
 boundary to make the clip longer or shorter right here — on the grid, or freely with <Kbd>⌥</Kbd>;
-<Kbd>Esc</Kbd> cancels.
+<Kbd>Esc</Kbd> cancels. A Session slot has no start, so its ruler marks only the end: drag it
+to set the slot's loop length.
 
 Scroll past either end of the clip to draw notes before or after it; zooming near an edge keeps
 the beat under the pointer in place. With **Auto expand** on in the
