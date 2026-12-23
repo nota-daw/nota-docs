@@ -3,9 +3,10 @@ title: Piano roll
 description: Editing MIDI clips — the edit tools, drawing and moving notes, velocity, controllers, grid and quantize, scale and Fold, clip envelopes and the generator and transform tools.
 sidebar:
   order: 1
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
+  - src/managed/Nota.Application/Midi/MidiRandomize.cs
   - src/managed/Nota.App/MidiClipToolbar.cs
   - src/native/nota.engine/modules/engine/src/model/MidiClip.h
   - src/managed/Nota.App/PianoRollView.cs
@@ -60,7 +61,8 @@ holds track actions such as **Freeze** and any controls that no longer fit.
 
 <At id="ui:clip-editor" /> The clip editor has one header row, the notes, a side panel and a status line.
 
-The **header**, from left to right: the clip's name, **Notes | Envelopes**, the
+The **header**, from left to right: the clip's name, **Notes | Envelopes** (not for a Session
+slot, which has no clip envelopes), the
 [tool palette](#edit-tools) with the picked tool's options beside it, the
 [snap grid](../../basics/transport/#the-snap-grid) chip, the [scale](#scale) chip, **Fit**,
 **Hear** ([hearing notes](#hearing-notes)) and the button that hides or shows the side panel.
@@ -88,7 +90,7 @@ The **side panel** keeps everything else. A narrow rail of icons along its edge 
 When the editor is tall, the sections stack one under another; when it is short — docked under
 the Arrangement — the panel shows the section you click and as many after it as fit. The panel
 never scrolls: a row that doesn't fit moves to **More…** at the section's foot. It sits on the
-left; [Settings ▸ Editing](../../preferences/editing/) ▸ **Side panel** puts it on the right.
+left; [Settings ▸ Layout](../../preferences/layout/) ▸ **Clip editor panel** puts it on the right.
 
 The **status line** under the notes says what the picked tool does where the pointer is, and on
 its right sums up the selection.
@@ -193,7 +195,8 @@ starts with **Select**.
 
 <At id="ui:clip-editor" /> For a clip in the Arrangement, the ruler marks where the clip starts and ends. Drag either
 boundary to make the clip longer or shorter right here — on the grid, or freely with <Kbd>⌥</Kbd>;
-<Kbd>Esc</Kbd> cancels.
+<Kbd>Esc</Kbd> cancels. A Session slot has no start, so its ruler marks only the end: drag it
+to set the slot's loop length.
 
 Scroll past either end of the clip to draw notes before or after it; zooming near an edge keeps
 the beat under the pointer in place. With **Auto expand** on in the
@@ -457,7 +460,7 @@ no step to undo.
 <At id="ui:clip-editor" /> **Envelopes** (next to **Notes**) draws curves across the clip: **Velocity** scales the notes'
 velocity, **Volume** the instrument's output while the clip plays. Click to add a point, drag
 it, right-click it to delete it. Drag the line between two points to bend it; double-click it to
-make it straight again.
+make it straight again. You hear the change while you drag, and <Kbd>Esc</Kbd> puts the envelope back.
 
 ## Generate
 
@@ -488,7 +491,18 @@ swaps them; **Reroll** tries another **Seed**, **Revert** goes back.
 | **Span** | Rewrites note lengths — from staccato through legato to overlapping |
 | **Strum** | Rolls the notes of a chord out in time instead of hitting them together |
 | **Time Warp** | Bends the time axis so a phrase accelerates, drags or breathes |
+| **Randomize** | Varies pitch, octave, velocity and onset and can drop notes |
 | **Velocity Shaper** | Draws a curve through the velocities instead of editing them one by one |
+
+### Randomize
+
+Select notes or leave the selection empty for the whole clip. Open **Generate → Transform → Randomize**
+or search for **Randomize** in the command palette. Try **Chance** 100% and **Note** ±3.
+Listen as you adjust the preview. **Apply** writes editable notes in one undo step.
+
+To repeat a locked **Nota Random** roll, match **Seed** and the held bar number in **Lock bar**.
+**Chance** corresponds to **Roll** and **Drop** works independently. **Timing** can move notes
+earlier or later. **Stay in scale** follows the enabled editor scale. Choose C major to match the device.
 
 ## Pattern
 

@@ -3,7 +3,7 @@ title: "Горячие клавиши"
 description: "Все сочетания клавиш и жесты мыши в Nota, по группам, как на странице Settings ▸ Shortcuts."
 sidebar:
   order: 1
-updated: "0.62.2"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.Application/Input/ShortcutLayout.cs
@@ -123,6 +123,7 @@ import Kbd from '@components/Kbd.astro';
 | ⌥ + drag MIDI clip edge | Stretch or compress an independent, non-looped MIDI clip with the opposite edge fixed |
 | ⌘⌥ + wheel | Resize the track under a header, or scale all tracks elsewhere in Arrangement |
 | ⇧-click · ⌘-click | Select a range of tracks / add or remove one track |
+| Drag inside a selected automation range | Move its values up or down (⇧ fine) |
 
 ## Сетка
 
@@ -189,7 +190,7 @@ import Kbd from '@components/Kbd.astro';
 | Middle-button drag | Pan the Piano Roll in time and pitch. |
 | Drag the upper part of a note | Adjust velocity across the selection. Press Escape to cancel. |
 | Alt/Option + drag a note edge | Stretch from either end of the selection. The opposite note start stays fixed. Hold Shift to bypass snap. |
-| Drag a clip boundary in the Piano Roll ruler | Resize the active Arrangement MIDI clip. Hold Alt or Option to bypass snapping. Press Escape to cancel. |
+| Drag a clip boundary in the Piano Roll ruler | Resize the active Arrangement MIDI clip, or set a Session MIDI clip's length from its end. Hold Alt or Option to bypass snapping. Press Escape to cancel. |
 | Click empty grid | Add a note with the length and velocity of the last note touched · double-click a note to delete it |
 | Double-click and hold, drag | Shape the new note: move it · ⇧ set its length · ⌘ drag up / down for velocity |
 | Drag note edge | Change the note's start or end |
@@ -418,6 +419,7 @@ import Kbd from '@components/Kbd.astro';
 | ⌥ + double-click a browser instrument | Always start a new track with it |
 | Right-click the metronome | Open Click pattern and Options for the metronome and count-in |
 | Drag an audio clip's ADSR handle | Shape attack · decay + sustain · release (top corners and the dot on hover) · ⌥-click types the stage · double-click resets it |
+| ⌥-drag the line of an audio clip's ADSR | Bend the attack, decay or release · double-click the curve to straighten it |
 | ⇧-click track header | Add the track to the selection · again to remove it |
 | Click a group's Link key | Link the group's tracks: arming one arms them all, and clip edits act on the clips at the same place on each |
 | ⌥-click a clip or Arm | In a linked group: select that clip alone, or arm that track alone |

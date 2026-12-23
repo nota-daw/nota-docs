@@ -3,13 +3,14 @@ title: Audio clips and warp
 description: Editing audio clips — the edit tools, trimming, gain, pitch, reverse, warping to the tempo with markers, volume and pan envelopes, splitting, and the clip ADSR.
 sidebar:
   order: 2
-updated: "0.62.2"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Editing.cs
   - src/managed/Nota.App/AudioClipEditorView.cs
   - src/managed/Nota.App/SnapChip.cs
   - src/managed/Nota.App/ClipAdsrKit.cs
+  - src/managed/Nota.App/ClipEnvelopeEditor.cs
   - src/managed/Nota.App/ClipPropsView.cs
   - src/managed/Nota.App/MainWindow.AudioImport.cs
   - src/native/nota.engine/modules/media/include/nota/media/Warp.h
@@ -41,7 +42,7 @@ hides or shows the side panel.
 
 The **side panel** has a section rail with **Clip**, **Playback** and **Warp** (in **ADSR**, the
 **Envelope** section instead). It never scrolls, and sits on the left unless
-[Settings ▸ Editing](../../preferences/editing/) ▸ **Side panel** says **Right**. The **status
+[Settings ▸ Layout](../../preferences/layout/) ▸ **Clip editor panel** says **Right**. The **status
 line** under the waveform says what the picked tool does, and shows the file.
 
 ## Tempo and key when you drop a file
@@ -113,12 +114,18 @@ hit, so a drum loop locks to the grid.
 Turning **Warp** off keeps the markers. Turn it back on and the clip plays as you left it — the
 same goes for undo, a saved project and a clip you split or trim while warp is off.
 
+A clip with **Warp** off keeps its place in time when you change the BPM. Recordings you lined up
+by hand stay lined up, whatever the tempo, but they move against the bars, MIDI and warped clips.
+The same goes for drum hits placed as audio: turn **Warp** on for those that should follow the
+tempo.
+
 ## Envelope
 
 <At id="ui:audio-editor" /> **Envelope** draws **Volume** and **Pan** curves across the clip. Click to add a point, drag
 to move it, right-click to delete it. Drag the line between two points to bend it; double-click
 it to straighten it. Points snap in time to the grid, which here follows the clip as it plays —
-from its start, left to right even when the clip is reversed.
+from its start, left to right even when the clip is reversed. You hear the change while you drag,
+the point you hold shows its value, and <Kbd>Esc</Kbd> puts the envelope back.
 
 ## Edit tools
 
@@ -142,6 +149,10 @@ how it settles, **Release** fades it out. You can also shape it right on the tim
 audio clip and drag the handles in its top corners (or the dot that appears). <Kbd>⌥</Kbd>-click
 a handle to type its time (the dot: decay, then sustain after <Kbd>Tab</Kbd>); double-click it to
 reset that stage.
+
+To bend a stage, <Kbd>⌥</Kbd>-drag its line, here or on the timeline, or set **Curve** beside its slider
+in the side panel: above zero the stage gets to its end level sooner, below zero later. Double-click
+a bent line to straighten it.
 
 Splitting an audio clip also writes a 4 ms fade at the cut — **Release** on the left piece,
 **Attack** on the right — so the cut does not click. Drag those handles to make it longer or

@@ -1,9 +1,9 @@
 ---
 title: "Appearance"
-description: "Settings ▸ Appearance — вид (New или Classic) и отрисовка клипов, цветовая тема (Dark, Light или Follow system, темы Studio, Ember и ваши собственные), акцентный цвет, вид волн, сторона заголовков треков, масштаб интерфейса и размер текста."
+description: "Settings ▸ Appearance — вид (New или Classic) и отрисовка клипов, цветовая тема (Dark, Light или Follow system, темы Studio, Ember и ваши собственные), акцентный цвет, вид волн, масштаб интерфейса и размер текста."
 sidebar:
   order: 10
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -27,7 +27,8 @@ import At from '@components/At.astro';
 <Shot id="preferences/appearance" alt="Settings ▸ Appearance" />
 
 Язык интерфейса — на отдельной странице [Language](../language/); переключатели редактирования,
-которые раньше были здесь, — на [Editing](../editing/), управление через MCP — на
+которые раньше были здесь, — на [Editing](../editing/), сторона заголовков треков — на
+[Layout](../layout/), управление через MCP — на
 [AI control (MCP)](../mcp/).
 
 | Настройка | Что делает |
@@ -38,7 +39,6 @@ import At from '@components/At.astro';
 | **Accent** | Цвет того, что звучит или выбрано: образец из ряда или **Custom** — свой цвет. См. [Акцентный цвет](#акцентный-цвет) |
 | **Waveform** | Как рисуются аудиоклипы в Arrangement: **Smooth** (по умолчанию), **Solid** или **Bars**. См. [Волна](#волна) |
 | **Detail panel tabs** | Вкладки **Devices**, **Pattern** и **Clip** можно показывать значками (**Icons**, по умолчанию) или текстом (**Text**). Выбор сразу применяется ко всем трём вкладкам. |
-| **Track headers** | **Left** или **Right** — с какой стороны Arrangement стоит список треков. **Right** начинает таймлайн у левого края, рядом с браузером. Тот же переключатель — **View ▸ Track headers on the right** |
 | **Text size** | **Smaller**, **Default**, **Larger** или **Largest** — весь текст на шаг меньше или крупнее, раскладка не меняется. Длинные подписи на крупных размерах могут сокращаться многоточием |
 | **Menu bar** | Windows и Linux. **Hidden** (по умолчанию) — всё меню спрятано под кнопкой **☰** в начале полосы транспорта, открывает его и <Kbd>Alt</Kbd> или <Kbd>F10</Kbd>. **Shown** — привычная строка File, Edit, View… под заголовком окна, а кнопка ☰ уходит. Тот же переключатель — **View ▸ Show menu bar**. На macOS этой настройки нет: меню там в системной строке |
 | **Interface scale** | **75 %**, **100 %**, **125 %**, **150 %** или **200 %** — размер всего интерфейса. См. [Масштаб интерфейса](#масштаб-интерфейса) |
