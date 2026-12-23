@@ -3,7 +3,7 @@ title: "AI control over MCP"
 description: "Let an AI assistant such as Claude work in your open project through Nota's built-in MCP server — tracks, notes, devices, Session, mixing, export and more."
 sidebar:
   order: 3
-updated: "0.62.3"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Mcp.cs
@@ -86,7 +86,8 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
 - **Tracks and mixer** — add and remove tracks, volume, pan, mute, solo, groups, sends and returns,
   meters.
 - **Notes and clips** — MIDI clips, notes and their controller curves (sustain pedal, wheels, any
-  CC), automation lanes and points — MIDI controller lanes included.
+  CC), automation lanes and points — MIDI controller lanes included; which lanes you've taken
+  over by hand, and handing them back to playback.
 - **Devices** — instruments, effects and MIDI effects by kind, their parameters, presets (factory and
   your own), racks and their chains, zones and macros, Drum Rack pads, Nota Rhythm patterns.
 - **Plug-ins** — list, add, open the editor, read and write parameters and state.

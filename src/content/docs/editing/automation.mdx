@@ -14,6 +14,9 @@ sources:
   - src/native/nota.engine/modules/engine/src/core/TempoMap.h
   - src/managed/Nota.App/ArrangementView.TempoMapping.cs
   - src/native/nota.engine/modules/engine/src/automation/EngineAutomation.cpp
+  - src/managed/Nota.App/Automation/AutomationContextMenu.cs
+  - src/managed/Nota.App/Automation/AutomationHeaderKey.cs
+  - src/managed/Nota.App/Automation/AutomationMarkers.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -30,12 +33,32 @@ on the master chain — and the song's **tempo**. Sends can't be automated: they
 
 ## Showing the lanes
 
-<At id="ui:transport.automation" /> Click the **automation** button in the transport bar (<Kbd>⌘ ⇧ A</Kbd>). Each track's lane shows
-one parameter, picked with the pill at the start of the lane — click it and choose from the
-list. Parameters that already carry automation are marked with a dot and listed first.
+<At id="ui:transport.automation" /> Click the **automation** button in the transport bar (<Kbd>⌘ ⇧ A</Kbd>) to show every track's
+lane over its clips. Each lane shows one parameter, picked with the pill at the start of the
+lane — click it and choose from the list. Parameters that already carry automation are marked
+with a dot and listed first.
 
-While automation mode is on, touching any knob or fader of a track — on a device, a plug-in or
-the mixer — switches that track's lane to it.
+To work on one track only, use the **automation key** in its header (the small curve before
+**M** and **S**). It appears on every track, group and return that has automation; click it to
+show or hide that track's lane while the other rows keep their clips editable. The transport
+button still means every track: turning it on or off resets the single tracks. Which tracks
+show their lane is saved with the project.
+
+While a track shows its lane, touching any of its knobs or faders — on a device, a plug-in or
+the mixer — switches the lane to that parameter.
+
+### From a control
+
+Right-click any knob, fader, slider or switch you can automate — on a device card or in the
+mixer — and the menu starts with:
+
+- **Show automation** — opens the Arrangement on that parameter's lane, on its track alone.
+- **Re-enable automation** — only while you've [taken the lane over](#taking-over-by-hand).
+- **Reset to default** — where the control has a default.
+- **Delete automation** — removes the parameter's lane; <Kbd>⌘ Z</Kbd> brings it back.
+
+The **Controller** submenu for MIDI mapping follows. A control whose parameter has automation
+wears a small orange dot in its top-right corner.
 
 Return tracks have lanes too, in their rows pinned under the tracks: volume, pan and the
 parameters of the devices on the return. They edit exactly like a track's lane. The **Master**
@@ -72,9 +95,15 @@ move a send knob in a track header, the Mixer or the **Sends** card. MIDI contro
 ## Taking over by hand
 
 Automation always plays back. If you move an automated control **while not recording**, your
-hand wins: that lane is overridden and stops pulling the knob back. The button next to the
-automation button lights up while anything is overridden — click it to hand every lane back to
-playback.
+hand wins: that lane is overridden and stops pulling the knob back. You can see it:
+
+- the control's dot turns into a hollow grey ring;
+- the lane draws faded in the Arrangement, and the track's automation key turns orange;
+- <At id="ui:transport.automation" /> **Re-enable automation** lights up in the transport bar (it stays there however narrow
+  the window); its tooltip says how many lanes are overridden.
+
+Click **Re-enable automation** to hand every lane back to playback. To give back just one, choose
+**Re-enable automation** in that control's right-click menu, or in the lane's pill menu.
 
 ## MIDI controllers
 
