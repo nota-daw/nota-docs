@@ -28,7 +28,8 @@ AppBuilder.Configure<App>().UseSkia().UseHeadless(new() { UseHeadlessDrawing = f
 
 var scenes = new Scenes(job.Out, job.Theme == "light" ? AppTheme.Light : AppTheme.Dark);
 int failed = 0;
-foreach (var shot in job.Shots)
+// A device scene resets the engine, which would empty the demo song the other scenes share: those run last.
+foreach (var shot in job.Shots.OrderBy(s => s.Scene == "device"))
 {
     try
     {
