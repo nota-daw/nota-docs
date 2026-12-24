@@ -43,6 +43,7 @@ namespace NotaDocsShots;
 ///             an audio effect to select in Devices), query, down (rows to move), mods (alt | cmd | shift),
 ///             origin (devices: the Devices panel had the focus), crop (true: just the palette card)
 ///   mixer     width, height, group, fold, compact, select, routes
+///             off ("Track:1": this audio effect of a demo track, by chain index, switched off)
 ///             cue ("Track,Track": a pretend 4-output device with Cue on 3/4 and the click to Cue, these
 ///             demo tracks in Cue), mute (a demo track to mute), cueMissing (the device shrinks to 2
 ///             outputs after, so the Cue pair is missing)
@@ -813,6 +814,9 @@ public sealed class Scenes
             }
         }
         var cue = shot.Str("cue") is string cueTracks ? CueOn(cueTracks, shot.Str("mute"), shot.Bool("cueMissing")) : null;
+        var off = shot.Str("off")?.Split(':') is [var offTrack, var offIndex]
+            ? (Devices: _engine.Tracks.FindById(_demo.Track(offTrack))!.Devices, Index: int.Parse(offIndex)) : default;
+        off.Devices?.SetAudioEffectBypassed(off.Index, true);
         var view = new MixerView(_engine, new MidiRoutesPanel(_engine.Tracks, _engine.Midi));
         var foldType = typeof(App).Assembly.GetType("Nota.App.GroupFold");
         var foldProp = typeof(MixerView).GetProperty("Fold", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -834,6 +838,7 @@ public sealed class Scenes
         }
         Save(win, shot.Id);
         win.Close();
+        off.Devices?.SetAudioEffectBypassed(off.Index, false);   // as the group below
         if (_engine.Tracks.FindById(groupId) is { } grouped) _engine.Tracks.Ungroup(grouped);   // the demo song is shared by every shot
         cue?.Invoke();
     }
