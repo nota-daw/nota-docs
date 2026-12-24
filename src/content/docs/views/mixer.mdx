@@ -3,11 +3,12 @@ title: Mixer
 description: The Mixer window — a channel strip per track with inputs, sends, pan, volume, mute, solo, Cue and arm, returns, the master and the Cue strip.
 sidebar:
   order: 4
-updated: "0.62.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/MixerView.cs
   - src/managed/Nota.App/MixerView.Compact.cs
+  - src/managed/Nota.App/MixerView.Devices.cs
   - src/managed/Nota.App/MixerView.Cue.cs
   - src/managed/Nota.App/CueKey.cs
   - src/managed/Nota.App/MixerWindow.cs
@@ -38,8 +39,11 @@ into its own window, for a second screen, and the window's dock button brings it
   **In**) for audio tracks, **MIDI In** / **MIDI To** for instrument tracks; group and return
   strips show what feeds them;
 - **Sends** — one bar per return track, with the amount written inside it;
-- **Pan** and the **volume** fader with its meter. Drag the gain readout or double-click it to
-  type a value; double-click the fader to reset it;
+- **Pan**;
+- **Devices** — the track's MIDI effects, instrument and audio effects, with a switch each (see
+  [below](#devices-on-a-strip));
+- the **volume** fader with its meter. Drag the gain readout or double-click it to type a value;
+  double-click the fader to reset it;
 - **Mute**, **Solo** and **arm** buttons, and the **Cue** key (headphones) while you use
   [Cue](#cue-your-own-mix).
 
@@ -50,8 +54,23 @@ project's pan law with the centre at full level; it can be
 [automated](../../editing/automation/) from the Arrangement's Master row. Its fader is the
 same master volume as the **Master** control in the transport bar and the Master row of the
 Arrangement — move one and the others follow; it is saved with the project. **Show** at the
-bottom switches the **Sends** and **I/O** sections on or off; a section that is shown has its
-chip lit.
+bottom switches the **Sends**, **I/O** and **Devices** sections on or off; a section that is shown
+has its chip lit. When the Mixer gets too short, **Devices** hides first, then **I/O**, then
+**Sends**; click a hidden section's chip to show it anyway.
+
+## Devices on a strip
+
+<At id="ui:mixer" /> Hear what a compressor or a reverb does without leaving the Mixer: click the switch
+beside its name to turn it off, and again to turn it back on. A device that is off is dimmed. The
+switch is the same one as the power button in the [Devices panel](../detail-panel/), so the two always
+agree. The instrument has a name but no switch, and a rack is one row that switches as a whole.
+
+Tracks, groups and returns list their devices in the order the sound passes through them. Three
+rows show at once; scroll inside the list for the rest — the fader stays where it is.
+
+- **Double-click a name** to open the device: a plug-in's window, or the Devices panel with a
+  built-in device selected.
+- **Add device** at the end of the list opens the track's Devices panel.
 
 ## Groups
 
@@ -86,6 +105,7 @@ A compact strip has everything a regular one has, in a narrower shape:
 - the **I/O** on one line (hover for the full routing);
 - the **A** and **B** sends as thin bars;
 - **Pan** as a bar that fills out from the centre — drag it up or down, double-click to centre;
+- the first audio effect with its switch, or an empty slot that opens the Devices panel;
 - a wide level **meter** that is also the volume fader. The triangle on its right edge marks the
   volume on the meter's own scale, so a triangle at 0 sits at the meter's 0 dB. Drag anywhere on
   the meter to change it (hold ⇧ for fine steps); a click without dragging clears the peak hold;
