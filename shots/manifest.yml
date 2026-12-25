@@ -208,7 +208,7 @@ shots:
   - { id: devices/audio-effects/level/card, source: app, scene: device, args: {effect: 18} }
   - { id: devices/audio-effects/shutter/card, source: app, scene: device, args: {effect: 19} }
   - { id: devices/audio-effects/chamber/card, source: app, scene: device, args: {effect: 20} }
-  - { id: devices/audio-effects/prism/card, source: app, scene: device, args: {effect: 21} }
+  - { id: devices/audio-effects/prism/card, source: app, scene: devicecard, args: {effect: 21, preset: "prism/OTT", clip: synth, blocks: 32, live: 12} }
   - { id: devices/audio-effects/lens/card, source: app, scene: device, args: {effect: 22, clip: chords, live: 80} }
   - { id: devices/audio-effects/flanger/card, source: app, scene: device, args: {effect: 23} }
   - { id: devices/audio-effects/phaser/card, source: app, scene: device, args: {effect: 24} }
@@ -306,8 +306,10 @@ shots:
   - { id: devices/audio-effects/shutter/pattern, source: app, scene: device, args: {effect: 19, tab: "Pattern", preset: "shutter/Trance 16ths"} }
   - { id: devices/audio-effects/chamber/algorithm, source: app, scene: device, args: {effect: 20, tab: "Algorithm"} }
   - { id: devices/audio-effects/chamber/eq-mod, source: app, scene: device, args: {effect: 20, tab: "EQ \u00b7 Mod"} }
-  - { id: devices/audio-effects/prism/band-detail, source: app, scene: device, args: {effect: 21, tab: "Band detail"} }
-  - { id: devices/audio-effects/prism/time, source: app, scene: device, args: {effect: 21, tab: "Time"} }
+  - { id: devices/audio-effects/prism/band-detail, source: app, scene: devicecard, args: {effect: 21, preset: "prism/OTT", clip: synth, blocks: 32, live: 12, tab: "Band detail"} }
+  - { id: devices/audio-effects/prism/time, source: app, scene: devicecard, args: {effect: 21, preset: "prism/OTT", clip: synth, blocks: 32, live: 12, tab: "Time"} }
+  - { id: devices/audio-effects/prism/spectrum, source: app, scene: devicecard, args: {effect: 21, preset: "prism/OTT", clip: synth, blocks: 32, live: 12, tab: "Spectrum"} }
+  - { id: devices/audio-effects/prism/mini, source: app, scene: devicecard, args: {effect: 21, preset: "prism/OTT", clip: synth, blocks: 32, live: 12, tab: "S"} }
   - { id: devices/audio-effects/lens/scope, source: app, scene: device, args: {effect: 22, clip: chords, live: 80, tab: "Scope"} }
   - { id: devices/audio-effects/lens/waterfall, source: app, scene: device, args: {effect: 22, clip: chords, live: 110, tab: "Waterfall"} }
   - { id: devices/midi-effects/arp/groove, source: app, scene: device, args: {midi: 0, tab: "Groove", instrument: 0} }
