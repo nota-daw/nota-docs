@@ -273,8 +273,12 @@ public sealed class Scenes
 
         if (shot.Str("preset") is string preset)
         {
-            string warn = factory.ApplyInPlace(track, engine.History, samples, preset, deviceIndex);
-            if (!string.IsNullOrEmpty(warn) && warn.StartsWith("Unknown"))
+            // Use the card's preset action so its header shows the loaded name and modified mark.
+            string name = factory.All().First(p => p.Id == preset).DisplayName;
+            string warn = Nota.Application.Editing.PresetEdit.Apply(track, engine.Mixer, engine.History,
+                PresetSurfaceKind.Effect, deviceIndex, preset, name,
+                () => factory.ApplyInPlace(track, engine.History, samples, preset, deviceIndex));
+            if (!string.IsNullOrEmpty(warn))
                 throw new ArgumentException($"{warn} ({preset})");
         }
         if (shot.Str("set") is string sets)
