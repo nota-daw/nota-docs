@@ -1,0 +1,87 @@
+---
+title: "On-screen controller"
+description: "A MIDI controller on the screen: play the keys and pads, turn a device's knobs beside its display and run the song without hardware."
+sidebar:
+  order: 5
+since: "0.64.1"
+updated: "0.64.1"
+status: draft
+sources:
+  - src/managed/Nota.App/OnScreenController/
+  - src/managed/Nota.Presentation/OnScreenController/
+---
+
+import Kbd from '@components/Kbd.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+The controller is a small MIDI keyboard with knobs, a display and transport keys, drawn on the
+screen. Use it to play a part, shape a sound or run the song when no hardware is connected, or on a
+touch screen.
+
+Show or hide it with the keys button in the toolbar, or with **View ▸ Controller**. It opens under the
+other panels; drag its top edge to size it and double-click the edge for the default height.
+
+## Play the keys
+
+Click a key, or slide across them. On a touch screen each finger plays its own key. The computer
+keyboard plays too: the letters are on the keys (**Key letters** hides them), <Kbd>Z</Kbd> / <Kbd>X</Kbd>
+move the octave and <Kbd>C</Kbd> / <Kbd>V</Kbd> the velocity.
+
+- **Keys** — a piano keyboard.
+- **Scale** — only the notes of the project's key, so nothing is out of key.
+- **Chords** — each cell plays a chord of the project's key.
+
+Keys you hold are orange. Notes the track plays from a clip have a line in the track's colour.
+
+<Aside>
+While the controller is shown, notes typed on the computer keyboard play the controller's track. Hide
+it and they play the armed tracks again.
+</Aside>
+
+## Play the pads
+
+Sixteen pads stand beside the knobs, the lowest note at the bottom left. On a drum rack each pad has
+the name of its sound, and a pad without a sound is dimmed. On any other instrument the pads play the
+notes from C2 up. They share the velocity of the keys.
+
+## Bend, modulate and sustain
+
+- **Pitch** — drag the wheel to bend what you play. Let go and it springs back.
+- **Mod** — stays where you leave it, separately for each track.
+- **Sustain** — holds the notes until you press it again. Going to another track lifts it.
+
+All three are recorded into the clip with the notes. When there is no room for them beside the keys,
+they are in the **Perform** tab, together with the octave, the velocity and **Key letters**.
+
+## Turn a device's knobs
+
+The display draws the device in the track's colour, as [Nota Remote](../nota-remote/) does, and names
+the knob you turn. The eight knobs are the device's current page, the same pages a
+[hardware controller](../controllers/) uses. They work as on the device's card: double-click for the
+default value, ⌥-click to type one, right-click for the menu. One drag is one step of Undo.
+Without a mouse, press <Kbd>Tab</Kbd> to go to a knob or a wheel and turn it with the arrow keys:
+<Kbd>Shift</Kbd> makes the steps fine, <Kbd>Delete</Kbd> brings the default back.
+
+The arrows step through tracks, the devices of a track and the pages of a device. A rack is shown by
+its macros.
+
+**Follow** (the arrow button at the right) ties the controller to Nota's selection: select a track or
+a device and the controller goes there, step on the controller and Nota selects it. Switch it off to
+keep the controller on one track while you work on another.
+
+## Run the song
+
+The transport has the position, the tempo (drag it, or double-click to type), **Stop**, **Play**,
+**Record**, **Loop**, **Metronome**, **Tap**, **Undo** and **Redo**. They are the main window's own
+controls: what you change in one place shows in the other.
+
+## Fit it to your screen
+
+Make the controller as small as you like. What no longer fits moves to a tab, the least needed part
+first; **Stop**, **Play**, **Record** and the track stay in view.
+
+**Open in a window** moves it to its own window, for a second screen. **Dock in the main window** brings
+it back. **View ▸ Controller in its own window** does the same. Nota remembers its place, size and tab.
+
+When the docked controller and the Mixer do not both fit on the screen, the Mixer folds away until
+there is room. Press **Mixer** to have it back; the controller then closes.

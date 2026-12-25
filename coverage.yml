@@ -238,6 +238,10 @@ sections:
       covers: [MIDI inputs, playing instruments, computer-keyboard notes]
       sources: [src/native/nota.engine/modules/io/include/nota/io/midi/IMidiInput.h, src/managed/Nota.App/MainWindow.Input.cs]
       status: done
+    - page: control/onscreen-controller
+      covers: [on-screen MIDI controller — keys, scale, chords, LED display, device knobs, Follow, transport, tabs, own window (#1483)]
+      sources: [src/managed/Nota.App/OnScreenController/, src/managed/Nota.Presentation/OnScreenController/]
+      status: draft
     - page: control/controllers
       covers: [controller profiles, recognition, transport/faders/bank, knobs follow the selected device, device pages, knob modes, controller chip, pickup, Mackie Control, HUI, Settings ▸ MIDI ▸ Controllers, Set up… wizard, pairs as an encoder or two buttons, command buttons, Session from the controller, Controller menu (unbind / bind to), Edit controller pages…, profile file format, controller MCP tools]
       sources: [src/managed/Nota.App/Controllers/, src/managed/Nota.Application/Controllers/, src/managed/Nota.App/PreferencesWindow.Controllers.cs, src/managed/Nota.App/MainWindow.Controllers.cs]
@@ -326,6 +330,9 @@ findings:
 
 # New user-facing changes that arrived before their page was written (nota-docs skill appends here).
 pending:
+  - page: control/onscreen-controller
+    change: "screenshots of the panel, the window and a small size (nota-daw/nota#1483); blocked: shots/app does not build against the Nota.Engine library yet; pads and expression follow in the next pull request"
+    version: "0.64.1"
   - page: editing/automation
     change: "new shots for specs/138: a track's lane shown alone from its header automation key, an overridden (faded) lane with the lit Re-enable automation chip, a control's right-click automation menu; blocked: shots/app still uses IAudioEngine / NotaNote, removed by the Nota.Engine migration (nota-daw/nota specs/129)"
     version: "0.63.1"
