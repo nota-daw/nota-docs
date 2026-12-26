@@ -3,9 +3,10 @@ title: Automation
 description: Drawing and recording automation lanes for volume, pan, tempo and any device parameter; overriding and re-enabling; editing points and ranges.
 sidebar:
   order: 4
-updated: "0.63.1"
+updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/ArrangementView.Automation.cs
   - src/managed/Nota.App/ArrangementView.AutoEditor.cs
   - src/managed/Nota.App/ArrangementView.AutoRangeMove.cs
@@ -27,7 +28,14 @@ import At from '@components/At.astro';
 Automation makes a value move over time — a filter opening up, a fade, a delay swelling into a
 drop. Track volume and pan can be automated, and so can every parameter of a built-in device,
 plug-in parameters, MIDI effects and, on instrument tracks, MIDI controllers. On the master you automate its volume, pan, the devices
-on the master chain — and the song's **tempo**. Sends can't be automated: they have no lane.
+on the master chain — and the song's **tempo**.
+
+To automate a send, open the track's target menu and choose a return after **Pan**,
+for example **Send A · Plate**. If you delete another return, the letter may change
+but the envelope keeps controlling the same destination.
+
+Saved send envelopes in older projects stay inactive to preserve the mix.
+Select the send and choose **Re-enable automation** from its lane menu to hear it.
 
 <Shot id="editing/automation-lanes" alt="Automation mode in the Arrangement: the Lead track's volume lane with a curve across the song" />
 
