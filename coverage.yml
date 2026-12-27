@@ -263,12 +263,16 @@ sections:
   ai:
     - page: ai/models
       covers: [Settings → Downloads → AI Models, install/remove, background download]
-      sources: [src/managed/Nota.App/PreferencesWindow.Models.cs]
+      sources: [src/managed/Nota.App/ModelsPage.cs]
       status: done
     - page: ai/separate-stems
       covers: [Separate Stems on an audio clip → group of stem tracks]
       sources: [src/managed/Nota.App/MainWindow.Stems.cs]
       status: done
+    - page: ai/generate-audio
+      covers: [Generate audio panel (loop, melody, vocal), suggestions, models and terms, fit to grid and key, variations (nota#1527)]
+      sources: [src/managed/Nota.App/Generation/GeneratePanel.cs, src/managed/Nota.App/MainWindow.Generate.cs]
+      status: draft
     - page: ai/mcp
       covers: [AI control over MCP, connecting a client, toolsets, device guides, plug-in parameter profiles, designing a theme (list/get/catalogue/fonts/validate/preview/save/apply/try-on/revert)]
       sources: [src/managed/Nota.Mcp/Tools/, src/managed/Nota.Mcp/McpToolsets.cs, src/managed/Nota.Mcp/DeviceGuides.cs, src/managed/Nota.App/Mcp/ThemeAccess.cs, src/managed/Nota.App/Skins/SkinPreviewRenderer.cs]
@@ -294,7 +298,7 @@ sections:
     - {page: preferences/remote,     sources: [src/managed/Nota.App/PreferencesWindow.Remote.cs], status: done}
     - {page: preferences/mcp,        sources: [src/managed/Nota.App/PreferencesWindow.Mcp.cs], covers: [MCP server switch, port, status, Copy config], status: done}
     - {page: preferences/plugins,    sources: [src/managed/Nota.App/PreferencesWindow.cs], status: done}
-    - {page: preferences/downloads,  sources: [src/managed/Nota.App/PreferencesWindow.Downloads.cs, src/managed/Nota.App/PreferencesWindow.Store.cs, src/managed/Nota.App/PreferencesWindow.Samples.cs, src/managed/Nota.App/PreferencesWindow.Models.cs, src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs, src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs], covers: [Plug-ins, Sample packs, AI models, community Themes from nota-themes-registry (install, Refresh, conflict)], status: done}
+    - {page: preferences/downloads,  sources: [src/managed/Nota.App/PreferencesWindow.Downloads.cs, src/managed/Nota.App/PreferencesWindow.Store.cs, src/managed/Nota.App/PreferencesWindow.Samples.cs, src/managed/Nota.App/ModelsPage.cs, src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs, src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs], covers: [Plug-ins, Sample packs, AI models, community Themes from nota-themes-registry (install, Refresh, conflict)], status: done}
     - {page: preferences/appearance, sources: [src/managed/Nota.App/PreferencesWindow.cs, src/managed/Nota.Application/Appearance.cs, src/managed/Nota.Application/InterfaceScale.cs, src/managed/Nota.App/Theme/NotaUiScale.cs, src/managed/Nota.App/PreferencesWindow.Skins.cs, src/managed/Nota.App/PreferencesWindow.Accent.cs, src/managed/Nota.Application/Looks.cs], covers: [look New/Classic, clips Solid/Tinted, colour theme Dark/Light/Follow system with Studio and Ember themes and user themes, accent, waveforms, interface scale 75–200 %, text size], status: done}
     - {page: preferences/layout,     sources: [src/managed/Nota.App/Features/Preferences/LayoutSection.cs, src/managed/Nota.App/Features/Preferences/LayoutPreview.cs, src/managed/Nota.App/Shell/BodyLayout.cs, src/managed/Nota.Presentation/Preferences/LayoutViewModel.cs], covers: [live window preview, detail panel Bottom / Center (docked Mixer follows), track headers Left / Right, clip editor panel Left / Right], status: draft}
     - {page: preferences/graphics,   sources: [src/managed/Nota.App/PreferencesWindow.Graphics.cs, src/managed/Nota.App/GraphicsStartup.cs, src/managed/Nota.App/GraphicsInUse.cs, src/managed/Nota.Application/Graphics/GraphicsChoice.cs, src/managed/Nota.Application/Graphics/GraphicsStartMarker.cs], covers: [Rendering list (Automatic, per-OS GPU methods, CPU), Windows graphics card and frame presentation, applies after restart, In use, safe graphics mode, fallback after a failed start], status: done}

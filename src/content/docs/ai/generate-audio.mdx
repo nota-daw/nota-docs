@@ -1,0 +1,84 @@
+---
+title: "Generate audio"
+description: "Make loops, melodies and vocals from a description, in time with your project and in its key, with an AI model that runs on your computer."
+sidebar:
+  order: 3
+since: "0.64.0"
+updated: "0.64.0"
+status: draft
+sources:
+  - src/managed/Nota.App/Generation/GeneratePanel.cs
+  - src/managed/Nota.App/MainWindow.Generate.cs
+  - src/managed/Nota.Infrastructure/ModelStore/GeneratorCatalog.cs
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Describe a sound and Nota makes it: a drum loop, a melody or a sung vocal, cut to whole bars and
+lined up with your project's grid. It runs **on your computer** — your descriptions, lyrics and audio
+never leave it.
+
+## Set it up
+
+Click **Generate audio** in the title bar, choose **View ▸ Generate audio**, or find it in the command
+palette. The first time, the panel offers a model to download:
+
+| Model | Good for | Needs | Terms |
+|---|---|---|---|
+| **ACE Music V1 Flash** by [ACE Music](https://acemusic.ai) (default) | loops and melodies | 8 GB of graphics memory, 5.6 GB to download | its own |
+| **ACE-Step 1.5** | the same three kinds; weaker at melodies | 12 GB of graphics memory, 5.3 GB to download | MIT, open source |
+
+ACE Music V1 Flash shows its terms before the download. In short: you can use the results
+commercially, a company earning over $500,000 a year needs its own agreement with the authors,
+the results must not train other AI models, and you must not imitate a real singer without their consent.
+**Read the full terms** opens the whole text.
+
+You can have both models and switch at any time, in the panel or in
+[Settings ▸ Downloads ▸ AI models](../models/). There are programs for Macs with Apple silicon, Windows
+and Linux (x64).
+
+## Make something
+
+<Steps>
+
+1. Pick **Loop**, **Melody** or **Vocal**.
+
+2. Describe it in a few words, or pick from **Suggestions**: genre, sound and details for a loop,
+   instrument and character for a melody, voice and delivery for a vocal. There are 107 genres to
+   search. Up to six words or phrases work best.
+
+3. For a vocal, write the lyrics, with marks like `[Verse]` and `[Chorus]`, and pick the language.
+   **Voice only** keeps just the voice; turn it off to keep the backing music.
+
+4. Choose the length in bars, or **Selection** for the range selected in the Arrangement. Tempo and key
+   come from the project; you can set others. Pick 1, 2 or 4 variations.
+
+5. Press **Generate**. A placeholder shows where the clip will land. You can go on working and
+   playing; **Cancel** leaves the project as it was.
+
+</Steps>
+
+The first variation lands on a track, and one Undo takes it away. The panel lists all of them: play
+one in time with the project, press **Replace** to swap it in, or drag it to a track or a Session slot.
+
+## How it fits your project
+
+- **Length** — each result is cut to exactly the bars you chose, from a downbeat.
+- **Tempo** — Nota listens for the real tempo and lines the clip up with ordinary
+  [warp markers](../../editing/audio-clips/), which you can edit.
+- **Key** — for melodies and vocals Nota checks the notes against the key. It moves the clip only
+  when they clearly don't fit and a shift clearly helps; otherwise it leaves the music alone and says
+  **May not fit** if in doubt. The shift is the clip's own pitch setting.
+
+The files go to the **Generated** folder of your samples, so a project opens on a computer without
+the model too.
+
+<Aside type="tip">
+Results vary a lot between tries. Ask for 4 variations, and use genres and instruments rather than
+long sentences.
+</Aside>
+
+<Aside>
+**Voice only** makes a whole song and cuts the voice out of it, so it also needs the **htdemucs** model
+of [Separate Stems](../separate-stems/). Nota offers it when it is missing.
+</Aside>

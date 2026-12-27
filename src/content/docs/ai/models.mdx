@@ -1,28 +1,30 @@
 ---
 title: "AI models"
-description: "The two optional AI models — htdemucs for Separate Stems and basic-pitch for Convert to MIDI — installed from Settings and run entirely on your computer."
+description: "The optional AI models — for Separate Stems, Convert to MIDI and Generate audio — installed from Settings and run entirely on your computer."
 sidebar:
   order: 1
 since: "0.43.1"
-updated: "0.50.1"
+updated: "0.64.0"
 status: done
 sources:
-  - src/managed/Nota.App/PreferencesWindow.Models.cs
+  - src/managed/Nota.App/ModelsPage.cs
   - src/managed/Nota.Infrastructure/ModelStore/ModelCatalog.cs
 ---
 
 import Shot from '@components/Shot.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-Two features in Nota use AI models. They're optional downloads, and they run **on your computer** —
+Three features in Nota use AI models. They're optional downloads, and they run **on your computer** —
 the audio you give them never leaves it.
 
 | Model | Used by | Size | By |
 |---|---|---|---|
 | **htdemucs** | [Separate Stems](../separate-stems/) — splits a mix into drums, bass, vocals and the rest | about 175 MB | Meta AI (Demucs v4), MIT |
 | **basic-pitch** | [Convert to MIDI](../../editing/midi-tools/) — hears every note, chords included | under 1 MB | Spotify, Apache-2.0 |
+| **ACE Music V1 Flash** | [Generate audio](../generate-audio/) — loops, melodies and vocals | 5.6 GB | [ACE Music](https://acemusic.ai), its own terms |
+| **ACE-Step 1.5** | [Generate audio](../generate-audio/) — the other choice | 5.3 GB | ACE Studio and StepFun, MIT |
 
-Both run on **ONNX Runtime**, which comes with the first model you install and goes with the last one
+htdemucs and basic-pitch run on **ONNX Runtime**, which comes with the first model you install and goes with the last one
 you remove.
 
 ## Installing and removing
@@ -33,10 +35,13 @@ you remove.
 and checks it against the checksum pinned in Nota; **Remove** deletes it (the feature then offers to
 download it again); **Source** opens the model's project page.
 
+Of the two models for Generate audio, **Use this model** picks the one to work with. ACE Music V1 Flash
+shows its terms before the download, and you can read them again here later.
+
 You don't have to come here first — **Separate stems…** and the **Convert** menu offer the download
-the first time you need it. Downloads keep going after you close Settings; their progress moves to
+the first time you need it. **Generate audio** has its own download in its panel. Downloads keep going after you close Settings; their progress moves to
 the main window's status line.
 
 <Aside>
-If ONNX Runtime has no build for your computer, the page says so and the models can't run there.
+If ONNX Runtime has no build for your computer, the page says so and htdemucs and basic-pitch can't run there.
 </Aside>

@@ -3,7 +3,7 @@ title: "AI control over MCP"
 description: "Let an AI assistant such as Claude work in your open project through Nota's built-in MCP server — tracks, notes, devices, Session, mixing, export and more."
 sidebar:
   order: 3
-updated: "0.63.1"
+updated: "0.64.0"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Mcp.cs
@@ -93,7 +93,9 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
 - **Plug-ins** — list, add, open the editor, read and write parameters and state.
 - **Session** — the whole clip launcher: slots, clips, scenes, launching, follow actions, recording.
 - **Samples** — search the library by kind, tempo, key and name, find similar sounds, load samples.
-- **AI features** — Separate Stems and Convert to MIDI on a clip.
+- **AI features** — Separate Stems and Convert to MIDI on a clip, and `generate_audio`, which makes a loop,
+  melody or vocal and places it ([Generate audio](../generate-audio/), with V1 Flash by
+  [ACE Music](https://acemusic.ai) or ACE-Step 1.5).
 - **Export** — the master or stems to WAV, FLAC or MP3 (`format`, `bitrateKbps` for MP3,
   `startBeat` to start the render later in the song).
 - **MIDI** — list inputs and work with MIDI Learn mappings.
@@ -105,7 +107,7 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
   [Installs an agent asks for](#installs-an-agent-asks-for).
 
 <Aside>
-Some things stay yours: an AI can't delete versions or install models, and every install it asks
+Some things stay yours: an AI can't delete versions, install models or accept their terms, and every install it asks
 for waits for your yes.
 </Aside>
 
