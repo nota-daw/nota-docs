@@ -120,7 +120,7 @@ shots:
   - { id: control/controllers-setup-pair, source: app, scene: controllersetup, args: {port: "My Keys 49", step: "Session"} }
   - { id: control/controllers-edit, source: app, scene: controllermapping, args: {port: "Launchkey MK3 49 LKMK3 DAW", learn: "Metronome", scroll: "Jog wheel"} }
   - { id: control/controllers-edit-conflict, source: app, scene: controllermapping, args: {port: "Launchkey MK3 49 LKMK3 DAW", conflict: true, scroll: "Stop"} }
-  - { id: control/midi-map-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 6, height: 640} }
+  - { id: control/midi-map-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 6, mappings: true, height: 640} }
   - { id: preferences/downloads-samples, source: app, scene: prefs, args: {id: "Downloads", tab: "Sample packs"} }
   - { id: preferences/downloads-models, source: app, scene: prefs, args: {id: "Downloads", tab: "AI models"} }
   - { id: library/preview-player, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, expand: "Drums", pick: "Kick 808.wav", height: 640} }

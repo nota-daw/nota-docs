@@ -591,6 +591,7 @@ public sealed class Scenes
         Pump(20);
         if (shot.Str("update") is string stage) FakeUpdate(stage);
         else HideUpdate();
+        var mappings = MappingsScene(shot, mw);
         var undoMeters = MeterScene(shot, tl);
         var popover = PopoverScene(shot, mw, tl);
         var element = shot.Str("element") is string el ? mw.FindControl<Control>(el) ?? throw new ArgumentException($"no control '{el}'") : null;
@@ -599,9 +600,33 @@ public sealed class Scenes
         if (popover is { } open) { open.Popup.IsOpen = false; Pump(5); }
         undoMeters?.Invoke();
         files?.Invoke();   // the Files tab back to one folder, the tree, nothing marked
+        mappings?.Clear();
         // The demo song is shared by every shot: back to standard rows, open the folded cards again.
         if (shot.Int("rows") is not null) Invoke(tl, "SetAllTrackHeights", 64.0);
         if (shot.Str("select") is string sel && shot.Str("fold") is string unfold) Fold(mw, _demo.Track(sel), unfold, false);
+    }
+
+    // `mappings: true` fills the MIDI map (nota#1495) with one source of each type. Returns the service to clear after the shot.
+    private MidiLearnService? MappingsScene(Shot shot, MainWindow mw)
+    {
+        if (!shot.Bool("mappings")) return null;
+        var learn = (MidiLearnService)typeof(MainWindow).GetField("_learn", Private)!.GetValue(mw)!;
+        var bind = typeof(MidiLearnService).GetMethod("Bind", Private)!;
+        int bass = _demo.Track("Bass"), lead = _demo.Track("Lead");
+        void Map(MidiTarget target, string name, MidiSourceKind kind, int number, double lo = 0, double hi = 1, bool invert = false, int scope = 0)
+        {
+            bind.Invoke(learn, [new MidiBinding(target, name), kind, 0, number, scope]);
+            learn.SetMappingRange(learn.Mappings.Count - 1, lo, hi, invert);
+        }
+        Map(MidiTarget.TransportPlay, "Play", MidiSourceKind.Note, 94);
+        Map(MidiTarget.MasterVolume, "Master Volume", MidiSourceKind.Cc, 7, 0, 0.8);
+        Map(MidiTarget.DeviceParam(bass, 0, 0), "Threshold", MidiSourceKind.Cc, 74, 0.2, 0.85);
+        Map(MidiTarget.TrackVolume(bass), "Track Volume", MidiSourceKind.Gamepad, GamepadControls.AxisId(GamepadAxis.RightTrigger), 0, 0.7);
+        Map(MidiTarget.DeviceParam(lead, 0, 6), "Feedback", MidiSourceKind.Phone, 20, 0, 0.6, scope: lead);   // the phone's XY pad
+        Map(MidiTarget.TrackPan(lead), "Track Pan", MidiSourceKind.Cc, 71, 0.25, 0.75, invert: true);
+        Map(MidiTarget.SessionSceneLaunch(0), "Launch", MidiSourceKind.Note, 36);
+        Pump(20);
+        return learn;
     }
 
     // The Files and Projects tabs (spec 092): `places: true` adds a second sample folder

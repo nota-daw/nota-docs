@@ -248,7 +248,7 @@ sections:
       status: done
     - page: control/midi-learn
       covers: [MIDI Learn overlay, MIDI map, remove mappings, Session clip and scene launch buttons]
-      sources: [src/managed/Nota.App/MidiLearn.cs, src/managed/Nota.App/MidiLearnOverlay.cs, src/managed/Nota.App/MidiLearnService.cs, src/managed/Nota.App/MidiMapView.cs, src/managed/Nota.App/SessionView.Grid.cs, src/managed/Nota.Application/Controllers/SessionLaunch.cs]
+      sources: [src/managed/Nota.App/MidiLearn.cs, src/managed/Nota.App/MidiLearnOverlay.cs, src/managed/Nota.App/MidiLearnService.cs, src/managed/Nota.App/MidiMap/MidiMapView.cs, src/managed/Nota.App/SessionView.Grid.cs, src/managed/Nota.Application/Controllers/SessionLaunch.cs]
       status: done
     - page: control/gamepads
       covers: [gamepad notes and mapped controls (macOS)]
