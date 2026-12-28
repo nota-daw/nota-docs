@@ -1,0 +1,193 @@
+---
+title: "Nota Color"
+description: "A spectral color-bass processor combining semitone pitch correction, a tuned bell resonator bank, transient protection, spectral gating, and MIDI note tracking."
+sidebar:
+  order: 27
+since: "0.61.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/color/Color.h
+  - src/native/nota.engine/modules/devices/src/effects/color/Color.cpp
+  - src/native/nota.engine/modules/devices/src/effects/color/ColorDsp.cpp
+  - src/native/nota.engine/modules/devices/src/effects/color/ColorHelpers.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ColorDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.color" /> Nota Color turns noisy, growly, or unpitched audio — especially dubstep and color-bass basses, textures, and foley — into harmonic chords locked to a scale or another track's MIDI notes. It splits the signal into a processing band, gently shifts out-of-scale energy onto neighbouring scale tones, reinforces the target notes with a tuned resonant bell bank, and protects drum and bass attacks so transients stay punchy.
+
+<Shot id="devices/audio-effects/color/card" alt="Nota Color (L): live Dry and Tuned spectrum with draggable Low and High cutoffs, FFT size and latency readout, piano keyboard, and full control deck" />
+
+**Layout:** the **Spectrum** graph fills the top of the card, with draggable **Low** and **High** cutoff lines and **Dry** / **Tuned** overlays. Directly below sit **Mute low**, the **FFT** size selector with the live total latency readout, and **Mute high**. The **L** control deck holds the root/scale selectors, the **MIDI** note-source button, and the 12-note piano keyboard on the left; on the right sit two rows of processing controls (**Amount**, **Resonance**, **Decay**, **Low**, **High**, **Output**, **Mix** on top; **Morph**, **Gate**, **Gate threshold**, **Pre on/off**, **Pre pitch**, **Post pitch** below). The **S / L** switch in the header folds the card to **S**, keeping the spectrum, sideband mutes, FFT/latency row, compact keyboard, **Amount**, **Resonance**, and **Mix**.
+
+<Shot id="devices/audio-effects/color/mini" alt="Nota Color (S): compact layout with live spectrum, FFT readout, mini keyboard, Amount, Resonance, and Mix" />
+
+## Signal flow and DSP architecture
+
+Nota Color runs a single **HQ** engine that combines time-domain IIR filter banks with quarter-hop STFT phase-vocoder processing:
+
+```text
+Input (L/R)
+  └─ LR4 crossover (Low / High)
+       ├─ Low & High bands ──► delay-aligned sidebands ──► Mute low / Mute high ──┐
+       └─ Mid band                                                                │
+            └─ [optional] Pre pitch (STFT ±100 ct)                                │
+                 ├─ Transient & dynamics detectors ──────────────────────┐        │
+                 └─ Input notch bank (Q = 16, DF2T)                      │        │
+                      ├─ dry mid ────────────────────────────────────┐   │        │
+                      └─ out-of-scale (down / up)                    │   │        │
+                           └─ 2× STFT phase vocoders (−1/+1 st)      │   │        │
+                                └─ [optional] Morph shaping ─────────┤   │        │
+                                                                     ▼   ▼        │
+                                                       Reject notch bank (Q=12.5) │
+                                                                     │            │
+                                                       Tuned bell resonator (≤80) │
+                                                                     │            │
+                                                       [optional] Spectral Gate   │
+                                                                     ▼            ▼
+                                                       Mix (Dry + Wet + Sidebands) → Output gain
+```
+
+### Band splitting and sidebands
+
+Two cascaded 2nd-order Butterworth filters (24 dB/oct Linkwitz–Riley-style slope) split the input into **Low** (`< Low`), the processed **Mid** band (`Low–High`), and **High** (`> High`). The unprocessed low and high bands are delay-aligned to the exact STFT latency and summed back with the processed band at **Mix**. Turning on **Mute low** or **Mute high** smoothly removes those sidebands from the wet path over a 10 ms ramp so you can isolate the colored core or silence sub-bass mud.
+
+### Note classification and notch splitting
+
+Every pitch class outside the active note mask is assigned to the nearest in-scale neighbour:
+
+- **Down branch (`down`):** out-of-scale notes with an in-scale neighbour one semitone below are notched out of the mid band and routed to the downward phase vocoder (ratio `242 / 256`, ≈ −97.4 ct).
+- **Up branch (`up`):** remaining out-of-scale notes with an in-scale neighbour one semitone above are routed to the upward phase vocoder (ratio `271 / 256`, ≈ +98.6 ct).
+- **Common band (`common`):** in-scale notes and isolated out-of-scale notes with no adjacent in-scale neighbour pass directly through the **shared** notch bank.
+
+Each note filter uses **two cascaded Direct Form II Transposed (DF2T) biquad sections** (processed in double-precision SIMD) tuned across MIDI notes 36–151 (C2–G11), capped at **80 active notes** within `Low / 1.8` to `High × 1.8` (and below `0.49 × sample rate`). The input-splitting notches use `Q = 16`.
+
+### Phase-vocoder shifting and onset reset
+
+The **down** and **up** branches each run a stereo **STFT phase vocoder** using a periodic `sqrt-Hann` window with 75 % overlap (quarter hop) and cubic time-domain resampling. An **8 ms RMS onset detector** monitors each branch: when energy rises sharply (`rise > 0.001` and `rise > 8 × envelope`, with an 80 ms refractory window), the synthesis phase resets to the analysis phase so attacks do not smear.
+
+When **Morph** is above 0 %, Nota Color runs an additional dry-band STFT analysis and shapes the shifted component magnitudes toward the dry spectrum (per-bin gain capped at `16×`), helping the shifted frequencies blend naturally with the original timbre.
+
+### Rejection notches and tuned bell resonator
+
+After summing the shifted corrections back into the mid band (weighted by a fast/slow envelope correction mask and **Amount**), every out-of-scale pitch class passes through a **reject notch bank** (`Q = 12.5`, two cascaded DF2T sections per note) with automatic makeup gain of `1 + 1.9 × (outCount − 1) dB`.
+
+When **Resonance** is above 0 %, the signal then runs through a **peaking bell resonator bank** tuned to the active in-scale notes:
+
+- **Q:** `(18 + r) × Decay / 0.12`, where `r = Resonance^1.737` (so 50 % resonance produces `r = 0.3`).
+- **Bell gain:** `1 + 5 × r`, softly tapered toward `1.0` at the outer band edges (`Low / 1.8` and `High × 1.8`).
+- **Auto makeup:** `-34 × r^0.661 × 0.7 × (1 + (inCount − 1) / 11) dB`, preventing output spikes when ringing dense chords.
+
+### Transient protection
+
+A dedicated dry side detector (100 Hz – 3 kHz Butterworth bandpass) watches for sharp attacks. When a peak exceeds 10× its smoothed envelope, a 2.5 ms square-root ramp temporarily ducks **Amount** and recovers on an 88 ms release pole, letting drum hits and growl transients cut through untouched before the coloration swells back in.
+
+### Spectral Gate
+
+With **Gate** enabled, a second quarter-hop STFT processes the completed wet band and compares every FFT bin of the **dry** spectrum against **Gate threshold**. Bins below threshold close smoothly (5 ms open, 50 ms close). Because gating runs on the whole wet band, it tightens both the shifted components and the resonator tail, adding **one extra FFT window** of latency. When all 12 notes are active or none are selected, Gate bypasses automatically while preserving Pre pitch and sideband mutes.
+
+### Pre pitch and Post pitch
+
+- **Pre on/off** activates an independent STFT phase-vocoder pitch shifter (**Pre pitch**, ±100 ct) **before** the tuning stage. This lets you shift an entire bass growl into tune before it hits the notches and resonators. Enabling it adds latency (`clamp(pow2(round(0.036 × sr)), 512, 8192)` samples — **2048 samples** / ~46.4 ms at 44.1 kHz).
+- **Post pitch** (±100 ct, 0.05 ct resolution) fine-tunes the notch and resonator target frequencies with **zero extra latency**.
+
+### Dual-rate live spectrum
+
+The **Spectrum** display plots **512 log-spaced bins** from 40 Hz to 20 kHz, showing **Dry** energy behind **Tuned** (processed) energy:
+
+- Below 400 Hz it crossfades (`250–400 Hz`) to a **6th-order Butterworth decimated bass FFT** with a 180 ms window, giving crisp pitch separation for sub-bass fundamentals.
+- Above 250 Hz it blends into a **1024-sample short FFT** for fast transient response across mids and highs.
+
+Drag either vertical dashed cutoff line to adjust **Low** or **High** directly; double-click or <Kbd>Alt</Kbd>-click a line to reset it to default.
+
+## Notes and MIDI tracking
+
+Pick a **Root** (`C`–`B`) and **Scale** (**Major**, **Minor**, **Major pentatonic**, **Minor pentatonic**, or **Custom**), or click individual keys on the 12-note piano keyboard to toggle pitch classes (clicking any key automatically switches **Scale** to **Custom**).
+
+<Shot id="devices/audio-effects/color/midi" alt="Nota Color following an Instrument track's MIDI chord, with the Keys source active and chord notes lit on the keyboard" />
+
+Click the **MIDI** button above the keyboard to route another Instrument track as the **Note source**:
+
+- Nota Color follows that track's Arrangement notes and live MIDI **after its MIDI effects**.
+- When a chord changes, a dual-path processor prepares the new chord at the input offset and crossfades over **one FFT hop** (delayed by one FFT window to align with the audio path), eliminating clicks on rapid chord changes.
+- Active MIDI notes light up on the keyboard and manual clicking is locked until you switch back to **Manual**.
+- When all notes are released, coloration fades out smoothly.
+
+## Controls
+
+### Key & scale
+
+| Control | Range / Options | What it does |
+|---|---|---|
+| **Root** | C – B | Root note for preset scales (hidden while following MIDI) |
+| **Scale** | Major, Minor, Major pentatonic, Minor pentatonic, Custom | Preset pitch-class mask; default is **C Minor** |
+| **MIDI / Track** | Manual or any Instrument track | Switches between manual scale notes and live MIDI note tracking |
+| **Piano keys** | C – B (12 toggles) | Enable or disable individual pitch classes; shows active MIDI notes in MIDI mode |
+
+### Main row
+
+| Control | Range (default) | What it does |
+|---|---|---|
+| **Amount** | 0–100 % (100 %) | Blends between raw mid band and tuned + resonated mid band (ducked during transients) |
+| **Resonance** | 0–100 % (25 %) | Strength and Q of the tuned bell resonator bank on in-scale notes |
+| **Decay** | 20–1000 ms (120 ms) | Scales the resonator Q — longer values create lush, shimmering tails |
+| **Low** | 40 Hz – 2 kHz (150 Hz) | Lower edge of the processed band (4th-order crossover); also draggable on the spectrum |
+| **High** | 1–20 kHz (8 kHz) | Upper edge of the processed band (kept at least `2 × Low`); also draggable on the spectrum |
+| **Output** | −24 to +12 dB (0 dB) | Final output trim |
+| **Mix** | 0–100 % (100 %) | Dry/wet blend between the delay-aligned input and the processed output |
+
+### Spectral & pitch row
+
+| Control | Range (default) | What it does |
+|---|---|---|
+| **Morph** | 0–100 % (0 %) | Shapes shifted component magnitudes toward the dry spectrum for cleaner tonal fusion |
+| **Gate** | Off / On (Off) | Enables the dry-keyed STFT Spectral Gate over the entire wet band (+1 FFT window latency) |
+| **Gate threshold** | −80 to 0 dBFS (−60 dBFS) | Per-bin threshold below which the Spectral Gate closes |
+| **Pre on/off** | Off / On (Off) | Enables the pre-tuning STFT pitch shifter (adds latency) |
+| **Pre pitch** | −100 to +100 ct (0 ct) | Shifts the mid band's pitch before it reaches the tuning stage |
+| **Post pitch** | −100 to +100 ct (0 ct) | Fine-tunes notch and resonator target frequencies (no extra latency) |
+
+### Spectrum footer
+
+| Control | Options / Default | What it does |
+|---|---|---|
+| **Mute low** | Off / On (Off) | Mutes frequencies below **Low** in the wet signal |
+| **FFT size** | **512**, **1024** (default), **2048** | Processing STFT window size — lower values tighten timing, higher values sharpen low-frequency resolution; switchable live with automatic PDC |
+| **Latency readout** | ms | Live total latency including FFT window, **Gate**, and **Pre on/off** |
+| **Mute high** | Off / On (Off) | Mutes frequencies above **High** in the wet signal |
+
+## Latency table (at 44.1 kHz)
+
+| FFT size | Base | With Gate | With Pre on | With Gate + Pre on |
+|---:|---:|---:|---:|---:|
+| **512** | 512 spl (11.6 ms) | 1024 spl (23.2 ms) | 2560 spl (58.0 ms) | 3072 spl (69.7 ms) |
+| **1024** (default) | 1024 spl (23.2 ms) | 2048 spl (46.4 ms) | 3072 spl (69.7 ms) | 4096 spl (92.9 ms) |
+| **2048** | 2048 spl (46.4 ms) | 4096 spl (92.9 ms) | 4096 spl (92.9 ms) | 6144 spl (139.3 ms) |
+
+At higher sample rates the pre-shifter chooses the next power of two near `36 ms` (capped at `8192` samples). Changing **FFT size**, **Gate**, or **Pre on/off** updates host delay compensation automatically.
+
+## Presets
+
+Six factory presets under **Color bass**:
+
+- **Gentle tuning** — full **Amount**, subtle **Resonance** (10 %), parallel **Mix** (50 %) for natural pitch nudging.
+- **Color bass** — heavy **Resonance** (65 %) at 100 % **Mix** for classic melodic dubstep chords.
+- **Short chord** — tight **Decay** with a custom minor-7th pitch mask (C, D#, G, A#).
+- **Tight bass** — controlled **Resonance** (18 %), short **Decay**, **Morph** (12 %), and **Gate** enabled to keep tails clean.
+- **Clear growl** — focused band with **Morph** (23 %) and balanced **Decay** (42 %) so growl formants stay readable.
+- **Spacious resonance** — long **Decay** (88 %) and high **Resonance** (80 %) for glassy, ringing harmonic clouds.
+
+## Tips
+
+- **Classic melodic dubstep:** put Nota Color on a distorted bass growl, pick your track's **Keys** or **Chords** track under **MIDI**, push **Resonance** to 60–80 %, and raise **Low** around 150–250 Hz so the sub-bass fundamental stays pure.
+- **Tighten noisy tails:** enable **Gate** and raise **Gate threshold** until the gaps between notes stay silent while hits ring through cleanly.
+- **Fix an off-key sample before coloring:** turn on **Pre on/off** and nudge **Pre pitch** up to ±100 ct; use **Post pitch** for micro-tuning or A=432 Hz alignment without adding latency.
+- **Solo the color layer:** switch on **Mute low** and **Mute high** on a parallel return track to layer only the harmonized midrange over your original bass.
+
+## Agents
+
+Over MCP, Nota Color is an audio effect with **kind 27**. Route a MIDI note-source track with `set_device_sidechain`. Note that **FFT size** carries the `kParamNoPreset` flag so loading presets preserves your session latency setting.

@@ -3,13 +3,13 @@ title: "MIDI Learn"
 description: "Назначьте любую ручку, фейдер, пэд или кнопку — MIDI-контроллера, геймпада или телефона — почти на любой регулятор Nota и правьте назначения в MIDI map."
 sidebar:
   order: 2
-updated: "0.62.1"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/MidiLearn.cs
   - src/managed/Nota.App/MidiLearnOverlay.cs
   - src/managed/Nota.App/MidiLearnService.cs
-  - src/managed/Nota.App/MidiMapView.cs
+  - src/managed/Nota.App/MidiMap/MidiMapView.cs
   - src/managed/Nota.App/SessionView.Grid.cs
   - src/managed/Nota.Application/Editing/SessionLaunchKey.cs
 ---
@@ -17,6 +17,7 @@ sources:
 import Shot from '@components/Shot.astro';
 import { Steps } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
 
 MIDI Learn связывает физический регулятор с регулятором на экране: крутите ручку на контроллере — и
 двигается фильтр в Nota.
@@ -74,8 +75,20 @@ Session или нет:
 
 <Shot id="control/midi-map-tab" alt="Вкладка MIDI map в браузере" width={300} />
 
-Вкладка браузера **MIDI map** показывает все назначения: регулятор, источник (`CC 74 · ch1`, `Note 36 ·
-ch10`, `Pad · Left stick ↑↓`, `Phone · XY X`), изменяемый **диапазон** выхода, **Invert** и удаление.
-Назначения сохраняются вместе с проектом.
+Вкладка браузера **MIDI map** группирует назначения по тому, чем они управляют: сначала **Transport and
+master**, затем каждый трек со своим цветом, потом **Session** и **User tools**. Назначения удалённого
+трека остаются в конце, в группе **Missing track**, чтобы их можно было убрать.
+
+Строка читается слева направо: что вы двигаете (`CC 74 ch1`, `Note 36 ch10`, `Left stick ↑↓`), затем что
+меняется и на каком устройстве. Значок показывает тип источника: MIDI CC, MIDI-нота, геймпад или телефон.
+
+У всего, кроме переключателей, полоса под строкой задаёт, в каких пределах меняется параметр:
+
+- Тяните любой конец полосы или сам процент вверх и вниз. С <Kbd>Shift</Kbd> шаг мельче.
+- Двойной щелчок по проценту позволяет ввести число, двойной щелчок по концу полосы сбрасывает его.
+- Полоса поднимается к значению, до которого доходит параметр в конце хода регулятора. **Invert**
+  разворачивает её.
+
+Крестик сразу удаляет назначение. Назначения сохраняются вместе с проектом.
 Кнопка Cue трека показана как **Cue** — так же, как **Mute** трека, — а фейдер канала Cue — как
 **Cue level**.

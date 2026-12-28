@@ -3,7 +3,7 @@ title: "Graphismes"
 description: "Réglages ▸ Graphismes : comment Nota dessine ses fenêtres : sur la carte graphique ou le CPU, quelle carte graphique et comment les images atteignent l’écran ; s’applique après un redémarrage."
 sidebar:
   order: 10.5
-updated: "0.62.1"
+updated: "0.63.1"
 since: "0.61.1"
 status: done
 sources:
@@ -33,6 +33,10 @@ au démarrage, ou quand la tête de lecture et les vumètres saccadent.
 | Windows | **Automatique**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (expérimental)**, **CPU** |
 | macOS   | **Automatique**, **Metal**, **OpenGL**, **CPU** |
 | Linux   | **Automatique**, **EGL**, **GLX**, **Vulkan (expérimental)**, **CPU** |
+
+Sous Linux, les modes **Automatique** et **EGL** utilisent directement Wayland si le
+compositeur le prend en charge. Sinon, Nota utilise X11. Les modes **GLX**, **Vulkan**,
+**CPU** et le mode graphique sans échec nécessitent X11 ou XWayland.
 
 - **Automatique** dessine sur la carte graphique de la façon habituelle pour votre système et revient au CPU
   quand celle-ci ne peut pas démarrer.

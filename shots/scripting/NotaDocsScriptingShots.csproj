@@ -10,8 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(NotaRepo)/src/managed/Nota.App/Nota.App.csproj" />
-    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
-    <PackageReference Include="Avalonia.Skia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
     <Compile Include="../app/Program.cs" Link="Program.cs" />
     <Compile Include="../app/Redactor.cs" Link="Redactor.cs" />
   </ItemGroup>

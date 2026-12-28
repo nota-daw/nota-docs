@@ -1,13 +1,15 @@
 ---
 title: "Nota Prism"
-description: "Three-band dynamics — compress above and expand or lift below a threshold in each band, with crossovers, sidechain per band, lookahead, auto makeup and a phase-coherent mix."
+description: "Multiband dynamics — edit High, Mid and Low thresholds, inline ratio and gain knobs and crossovers on one page, with OTT, four non-destructive macros, Stereo Link, Mid/Side, Feedback, band detail, time and spectrum views."
 sidebar:
   order: 21
-updated: "0.50.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/effects/prism/Prism.h
+  - src/native/nota.engine/modules/devices/src/effects/prism/PrismDsp.cpp
   - src/managed/Nota.App/DeviceCards/Bodies/PrismDeviceBody.cs
+  - src/managed/Nota.App/DeviceCards/Bodies/PrismDevicePanels.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -15,62 +17,112 @@ import At from '@components/At.astro';
 
 Nota Prism splits the sound into **Low**, **Mid** and **High** and treats each band's dynamics on its
 own: tame the low end without touching the vocal, lift the quiet details of the highs, glue a bus,
-squash everything upward.
+or squash everything upward with **OTT**.
 
-<Shot id="devices/audio-effects/prism/card" alt="Nota Prism, Bands tab with the spectrum and crossovers" />
+<Shot id="devices/audio-effects/prism/card" alt="Nota Prism, Dynamics tab with the mini spectrum, crossovers and High, Mid and Low rows" />
 
-**Layout:** three tabs in the centre — **Bands** (the spectrum with its crossovers over a row per
-band), **Band detail** (the selected band's transfer curve and its above / below knobs; the band
-chips sit in the tab bar) and **Time** (the detector trace over each band's attack and release) —
-and a right panel that follows the tab: **Gain reduction** (the band count, the meters, Solo, Peak
-hold), the output stage (Auto makeup, the selected band's GR, boost and level, Soft clip) and
-**Detector** (Peak / RMS, Lookahead, the sidechain, Listen). Under it on every tab sit **Amount**,
-**Dry/Wet** and **Output**. The **S / L** switch in the header folds the card to **S**: the spectrum
-over the band count and **Amount**, **Dry/Wet** and **Output**.
+**Layout:** four tabs in the centre — **Dynamics** (a compact spectrum with draggable crossovers and
+crossover knobs over **High**, **Mid** and **Low** rows with per-band bypass switches, solo, inline
+rotary ratio and gain knobs, threshold range plots and live stereo L/R or M/S output bars with
+input markers and gain-change meters), **Band detail** (the selected band's transfer curve and grouped
+Above, Below and Shape/Gain rotary knobs), **Time** (the detector trace over below and above
+attack/release knobs for the selected band) and **Spectrum** (the full spectrum with draggable
+crossovers, crossover knobs and live band-activity tints) — and a right panel that follows the tab:
+**Macros** (**Soft clip**, **Depth**, **Time**, **Upward**, **Downward**), **Stage** (**Auto makeup**,
+the selected band's GR, boost and level, **Depth scale** and **Soft clip** readout), **Detector**
+(**Peak / OTT / RMS**, **Lookahead**, **Link**, **Mid/Side**, **Feedback**, **Listen**, **Low-S**
+and **Sidechain**) and **Gain change** (signed ±36 dB band meters with bypass and solo). Above
+**Input**, **Dry/Wet** and **Output** on every tab sits a horizontal stereo output meter with a dB
+readout. The **S / L** switch in the header folds the card to **S**: the full spectrum over **Bands**
+and **Depth**, **Dry/Wet** and **Output**.
 
-Bands are colour-coded: **Low** olive, **Mid** neutral ink, **High** teal.
+Below processing (upward lift or expansion) is tinted teal; above processing (compression) is tinted
+rose.
 
-## Bands
+## Dynamics
 
-<At id="ui:device.audio-effects.prism" /> The spectrum with the two **crossovers** — drag them. Choose 3 bands, 2 (Low + Mid) or 1 (full band).
-The crossovers are phase-aligned, so the bands add back up flat.
+<At id="ui:device.audio-effects.prism" /> The compact spectrum at the top lets you drag either
+**crossover** or turn its knob without leaving the main view. Choose **3** bands, **2** (Low + Mid)
+or **1** (Mid, full band) on **Spectrum** or in compact (**S**) mode; the crossovers are
+Linkwitz-Riley phase-aligned so the bands sum back up flat. The tab bar also exposes **Peak hold**
+and **Delta** (audition the wet minus dry difference).
+
+In each row (**High**, **Mid**, **Low**):
+
+- Toggle the band **on/off** switch to bypass that band cleanly at unity gain without losing its settings, or click **S** to solo it.
+- Drag a threshold handle sideways to move its threshold — handles stay separated even when touching, and dragging the open middle window between them slides both thresholds together while keeping their gap.
+- Turn the inline **Below** knob (clockwise lifts quiet signals, counter-clockwise expands past 1:1; toggle it on/off beside the knob), the **Above** knob (compresses up to ∞:1) and the **Gain** knob (±24 dB). Dragging vertically inside either range region adjusts the same ratios.
+- Hold **Shift** for fine adjustment, **double-click** to reset, or double-click a readout to type an exact value.
+- Click a band name to jump straight to **Band detail**.
+
+The four **Macros** scale processing without overwriting your per-band settings:
+
+| Macro | What it does |
+|---|---|
+| **Depth** (`Amount`) | Scales both upward and downward slopes — 0 % turns dynamics off |
+| **Time** | Scales every band's attack and release times from 20 % to 500 % |
+| **Upward** | Scales upward lift only (leaves downward expansion available) |
+| **Downward** | Scales above-threshold compression |
 
 ## Band detail
 
-<Shot id="devices/audio-effects/prism/band-detail" alt="Nota Prism, Band detail tab with the transfer curve" />
+<Shot id="devices/audio-effects/prism/band-detail" alt="Nota Prism, Band detail tab with the transfer curve and grouped rotary knobs" />
 
-Each band has two processors — drag their threshold dots on the transfer curve:
+Each band has two processors — drag their threshold dots on the transfer curve or turn the grouped
+rotary knobs:
 
 | Processor | What it does |
 |---|---|
 | **Above** | Compresses what goes over its threshold — ratio 1:1 to ∞:1, soft knee |
-| **Below** | Under a second threshold: expands downward (ratio > 1) or lifts upward (ratio < 1), within ± **Floor** dB |
+| **Below** | Under a second threshold: expands downward (ratio > 1) or lifts upward (ratio < 1), within ± **Floor** / **Max boost** dB |
 
-Each with **Attack** and **Release** (auto release on Above), and a band **Gain**. **Solo** a band to
-hear it alone.
+Both sit beside **Knee** and **Gain** controls. The tab bar holds the band chips, bypass switch and
+**S** solo button. The **Stage** panel adds **Auto makeup**, **Depth scale** (optionally scale
+**Output** gain with `Mix × Depth`), live **GR**, **Boost** and **Level** readouts, and the
+**Soft clip** reduction indicator.
 
 ## Time
 
-<Shot id="devices/audio-effects/prism/time" alt="Nota Prism, Time tab" />
+<Shot id="devices/audio-effects/prism/time" alt="Nota Prism, Time tab with detector trace and Attack/Release knobs" />
 
-Each band's input and detector level over time, so you see what the dynamics react to.
+Shows the selected band's input peaks and detector envelope over time beside separate **Below** and
+**Above** **Attack** / **Release** knobs (with **Auto release** on Above). The **Detector** panel
+collects:
+
+- **Peak / OTT / RMS** — decoupled peak detection, stereo-power **OTT** envelope (10 ms RMS, fast rise and smooth multiplicative fall down to very quiet reverb tails), or RMS.
+- **Lookahead** (0–10 ms) — sliding-window maximum compensated automatically with PDC.
+- **Link** (0–100 %) — blends stereo gain linking from independent dual-mono / M-S to fully linked.
+- **Mid/Side** and **Low-S** — processes Mid and Side instead of L/R, optionally suppressing upward lift on the Low Side to keep sub bass centred.
+- **Feedback** — drives the detector from the compressed band output (bypassed when Lookahead > 0).
+- **Sidechain** and **Listen** — band-splits an external track so each band keys off the matching band of the key; **Listen** auditions the key.
+
+## Spectrum & Compact
+
+<Shot id="devices/audio-effects/prism/spectrum" alt="Nota Prism, Spectrum tab with full spectrum, crossovers and Gain change panel" />
+
+The **Spectrum** tab pairs the full live spectrum (with band-activity tints showing compression in
+rose and lift in teal) with **Bands** (`3 / 2 / 1`), rotary crossover knobs and the **Gain change**
+panel. The compact **S** view keeps the spectrum over **Bands**, **Depth**, **Dry/Wet** and
+**Output**.
+
+<Shot id="devices/audio-effects/prism/mini" alt="Nota Prism in compact S size" />
 
 ## Global and Output
 
 | Control | What it does |
 |---|---|
-| **Amount** | Scales every ratio — 0 % switches the dynamics off |
-| **Detect** | Peak or RMS |
-| **Lookahead** | Reacts before peaks; compensated automatically |
-| **Auto makeup** | Restores the level lost to compression |
-| **Mix** | Parallel blend with the dry signal, phase-coherent |
-| **Output** · soft clip | Output gain, and a soft clipper at −0.3 dBFS |
-
-A sidechain from another track is split into the same bands, so each band keys off the matching band
-of the key; **Listen** lets you hear the key.
+| **Input** | Pre-split input trim (±24 dB) |
+| **Depth** (`Amount`) | Scales every ratio — 0 % switches the dynamics off |
+| **Mix** (**Dry/Wet**) | Parallel blend with the dry signal, phase-coherent |
+| **Output** · **Soft clip** | Output gain (±24 dB) and a 2× oversampled soft clipper at −0.3 dBFS |
+| **Delta** | Auditions the wet minus dry difference on the **Dynamics** tab |
 
 ## Presets
 
-12 factory presets: **Bus Glue**, **Upward Squash**, **Noise Floor Cleanup**, **Single-Band Leveler**,
-**Parallel Crush**, **Low-End Tamer**, **Gentle Master**, **Air Lift**, **Vocal Control**, **De-Esser**,
-**Drum Punch** and **Two-Band Bass**.
+29 factory presets grouped by role:
+
+- **Mix & Bus:** **OTT**, **Bus Glue**, **Upward Squash**, **Noise Floor Cleanup**, **Single-Band Leveler**, **Parallel Crush**, **Gentle OTT**, **Warm Feedback Glue**, **Mud Cleaner**, **Harshness Tamer**, **Mid-Side Width**
+- **Mastering:** **Low-End Tamer**, **Gentle Master**, **Air Lift**, **Mid-Side Master**, **Broadcast Loudness**
+- **Vocals:** **Vocal Control**, **De-Esser**, **Vocal Presence**, **Podcast & Dialogue**
+- **Drums & Bass:** **Drum Punch**, **Drum Bus Glue**, **Two-Band Bass**, **Tight Sub & Bass**, **Cymbal & Overhead Tamer**
+- **Instruments:** **Acoustic Guitar Polish**, **Electric Guitar Chug**, **Synth & Pad Sculpt**, **Piano & Keys Balance**

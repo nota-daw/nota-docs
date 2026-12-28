@@ -4,7 +4,7 @@ description: Ask how to do something in your own words — the answer comes from
 sidebar:
   order: 7
 since: "0.61.0"
-updated: "0.62.2"
+updated: "0.63.1"
 status: done
 sources:
   - src/managed/Nota.App/MainWindow.Assistant.cs
@@ -100,6 +100,11 @@ shows as a step you can expand. Before it removes, overwrites or exports anythin
 **Allow**, **Allow for this request** or **Deny**. One <Kbd>⌘ Z</Kbd> takes the whole request
 back, and Undo while it works stops it. While you record, the Assistant stays in Ask. A model
 without tools can only explain.
+
+When you name a genre, a device or a mixing job ("write a UK garage loop"), Nota gives the model
+its own notes on it, a [skill](../../preferences/downloads/#skills), before the model starts. The
+chat shows which one. Follow-up requests keep it. For anything else the model is told to look
+through the skills first.
 
 ## Chats
 

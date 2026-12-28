@@ -1,4 +1,4 @@
-using Nota.Application;
+using Nota.Engine;
 
 namespace NotaDocsShots;
 
@@ -11,11 +11,11 @@ public sealed class Demo
 {
     private const int Rate = 48000;
     private const double Bpm = 124;
-    private readonly IAudioEngine _engine;
+    private readonly Engine _engine;
     private readonly string _dir;
-    private readonly Dictionary<string, int> _tracks = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Track> _tracks = new(StringComparer.OrdinalIgnoreCase);
 
-    public Demo(IAudioEngine engine, string dir)
+    public Demo(Engine engine, string dir)
     {
         _engine = engine;
         _dir = dir;
@@ -24,7 +24,10 @@ public sealed class Demo
 
     public string Folder => _dir;
 
-    public int Track(string name) => _tracks.TryGetValue(name, out var id) ? id : throw new ArgumentException($"no demo track '{name}'");
+    /// <summary>A demo track's id, as the app's views take it.</summary>
+    public int Track(string name) => Find(name).Id;
+
+    public Track Find(string name) => _tracks.TryGetValue(name, out var track) ? track : throw new ArgumentException($"no demo track '{name}'");
 
     /// <summary>Path of a generated sample ("pad", "kick", "hat", "chords", "voice").</summary>
     public string Sample(string name)
@@ -62,22 +65,22 @@ public sealed class Demo
     /// through the transport view model, which is what a save records.</summary>
     public void Build(Action<string?> save, Action<double> tempo)
     {
-        _engine.SetTimeSignature(4, 4);
+        _engine.Transport.SetTimeSignature(4, 4);
         tempo(120);
 
         // 1 · a beat and a bass line.
-        int drums = Instrument("Drums", 12, 0);
-        int bass = Instrument("Bass", 7, 2);
+        Track drums = Instrument("Drums", 12, 0);
+        Track bass = Instrument("Bass", 7, 2);
         for (int bar = 4; bar < 32; bar += 4) Clip(drums, bar, 4, DrumBar(full: bar >= 16), "Beat");
         for (int bar = 8; bar < 32; bar += 4) Clip(bass, bar, 4, BassLine(), "Bass");
-        _engine.AddBuiltinDevice(bass, 1);      // Compressor
+        bass.Devices.AddAudioEffect(1);      // Compressor
         save("First beat");
 
         // 2 · chords.
-        int keys = Instrument("Keys", 14, 3);
+        Track keys = Instrument("Keys", 14, 3);
         for (int bar = 0; bar < 32; bar += 4) Clip(keys, bar, 4, ChordProgression(), "Chords");
-        _engine.AddBuiltinDevice(keys, 0);      // EQ-8
-        _engine.AddBuiltinDevice(keys, 20);     // Chamber
+        keys.Devices.AddAudioEffect(0);      // EQ-8
+        keys.Devices.AddAudioEffect(20);     // Chamber
         save(null);
 
         // 3 · faster.
@@ -85,38 +88,37 @@ public sealed class Demo
         save(null);
 
         // 4 · hook, texture, a reverb return, a group and the Session scenes.
-        int lead = Instrument("Lead", 6, 6);
-        int texture = _engine.AddAudioTrack();
+        Track lead = Instrument("Lead", 6, 6);
+        Track texture = _engine.Tracks.AddAudio();
         Name(texture, "Texture", 4);
-        int verb = _engine.AddReturnTrack();
+        Track verb = _engine.Tracks.AddReturn() ?? throw new InvalidOperationException("no return track");
         Name(verb, "Reverb", 8);
-        _engine.AddBuiltinDevice(verb, 2);
-        int group = _engine.CreateGroup(new[] { drums, bass });
-        if (group > 0) Name(group, "Rhythm", 0);
-        _engine.AddBuiltinDevice(lead, 3);      // Delay
-        _engine.SetTrackSend(keys, 0, 0.35f);
-        _engine.SetTrackSend(lead, 0, 0.25f);
-        _engine.SetTrackVolume(texture, 0.6f);
-        _engine.SetTrackPan(lead, 0.15f);
+        verb.Devices.AddAudioEffect(2);
+        if (_engine.Tracks.Group(new[] { drums.Id, bass.Id }) is { } group) Name(group, "Rhythm", 0);
+        lead.Devices.AddAudioEffect(3);      // Delay
+        keys.SetSend(0, 0.35f);
+        lead.SetSend(0, 0.25f);
+        texture.SetVolume(0.6f);
+        lead.SetPan(0.15f);
         Clip(lead, 8, 8, Melody(), "Hook");
         Clip(lead, 24, 8, Melody(), "Hook");
         foreach (var at in new[] { 0, 64 })
-            _engine.SetClipName(texture, _engine.AddAudioClip(texture, Sample("pad"), at), "Pad");
+            texture.Clips.SetName(texture.Clips.AddAudio(Sample("pad"), at), "Pad");
 
         // Automation: the hook fades in over its first phrase and dips at the turnaround.
-        int lane = _engine.AddAutomationLane(lead, AutomationTarget.Volume, -1, -1);
+        int lane = lead.Automation.Add(AutomationTarget.Volume);
         if (lane >= 0)
-            _engine.SetAutomationPoints(lead, lane, new[]
+            lead.Automation.SetPoints(lane, new[]
             {
                 new AutomationPoint(32, 0.25f), new AutomationPoint(48, 0.85f, 0.4f),
                 new AutomationPoint(60, 0.85f), new AutomationPoint(64, 0.45f), new AutomationPoint(96, 0.8f, -0.3f),
             });
 
-        while (_engine.SceneCount < 3) _engine.AddScene();
+        while (_engine.Session.SceneCount < 3) _engine.Session.AddScene();
         string[] scenes = { "Intro", "Verse", "Drop" };
         for (int s = 0; s < 3; s++)
         {
-            _engine.SetSceneName(s, scenes[s]);
+            _engine.Session.SetSceneName(s, scenes[s]);
             Slot(keys, s, ChordProgression(), "Chords");
             if (s >= 1) { Slot(drums, s, DrumBar(full: s == 2), s == 2 ? "Full beat" : "Beat"); Slot(bass, s, BassLine(), "Bass"); }
             if (s == 2) Slot(lead, s, Melody().Where(n => n.StartBeat < 16).ToArray(), "Hook");
@@ -124,46 +126,46 @@ public sealed class Demo
         save("Hook and texture");
 
         if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null)
-            for (int i = 0; _engine.TryGetTrackInfo(i, out var ti); i++)
-                Console.WriteLine($"track[{i}] id={ti.Id} type={ti.Type} clips={ti.ClipCount} group={ti.GroupId}");
+            for (int i = 0; _engine.Tracks.TryGetSnapshot(i, out var ti); i++)
+                Console.WriteLine($"track[{i}] id={ti.Id} type={ti.Kind} clips={ti.ClipCount} group={ti.GroupId}");
     }
 
     // ── tracks and clips ────────────────────────────────────────────────────────────────
 
-    private int Instrument(string name, int kind, int color)
+    private Track Instrument(string name, int kind, int color)
     {
-        int t = _engine.AddInstrumentTrack();
-        _engine.SetTrackBuiltinInstrument(t, kind);
+        Track t = _engine.Tracks.AddInstrument();
+        t.Devices.SetInstrument(kind);
         Name(t, name, color);
         return t;
     }
 
-    private void Name(int track, string name, int color)
+    private void Name(Track track, string name, int color)
     {
-        _engine.SetTrackName(track, name);
-        _engine.SetTrackColorIndex(track, color);
+        track.Name = name;
+        track.ColorIndex = color;
         _tracks[name] = track;
     }
 
-    private void Clip(int track, int bar, int bars, NotaNote[] notes, string name)
+    private void Clip(Track track, int bar, int bars, MidiNote[] notes, string name)
     {
-        int c = _engine.AddMidiClip(track, bar * 4, bars * 4);
-        _engine.SetClipNotes(track, c, notes.Where(n => n.StartBeat < bars * 4).ToArray());
-        _engine.SetClipName(track, c, name);
+        int c = track.Clips.AddMidi(bar * 4, bars * 4);
+        track.Clips.SetNotes(c, notes.Where(n => n.StartBeat < bars * 4).ToArray());
+        track.Clips.SetName(c, name);
     }
 
-    private void Slot(int track, int scene, NotaNote[] notes, string name)
+    private void Slot(Track track, int scene, MidiNote[] notes, string name)
     {
-        _engine.AddSessionMidiClip(track, scene, 16);
-        _engine.SetSessionNotes(track, scene, notes);
-        _engine.SetSessionClipName(track, scene, name);
+        _engine.Session.AddMidiClip(track, scene, 16);
+        _engine.Session.SetNotes(track, scene, notes);
+        _engine.Session.SetClipName(track, scene, name);
     }
 
-    private static NotaNote N(int pitch, double start, double len, float vel = 0.8f) => new(pitch, start, len, vel);
+    private static MidiNote N(int pitch, double start, double len, float vel = 0.8f) => new(pitch, start, len, vel);
 
-    private static NotaNote[] DrumBar(bool full)
+    private static MidiNote[] DrumBar(bool full)
     {
-        var l = new List<NotaNote>();
+        var l = new List<MidiNote>();
         for (int b = 0; b < 4; b++)
         {
             double o = b * 4;
@@ -177,16 +179,16 @@ public sealed class Demo
 
     private static readonly int[][] Chords4 = { new[] { 57, 60, 64 }, new[] { 53, 57, 60 }, new[] { 48, 52, 55 }, new[] { 55, 59, 62 } };
 
-    private static NotaNote[] ChordProgression()
+    private static MidiNote[] ChordProgression()
         => Chords4.SelectMany((ch, i) => ch.Select(p => N(p, i * 4, 3.75, 0.7f))).ToArray();
 
-    private static NotaNote[] BassLine()
+    private static MidiNote[] BassLine()
     {
         int[] roots = { 33, 29, 36, 31 };
         return roots.SelectMany((r, i) => new[] { N(r, i * 4, 0.75), N(r, i * 4 + 1.5, 0.5, 0.6f), N(r + 12, i * 4 + 2.5, 0.5, 0.7f), N(r, i * 4 + 3, 0.75) }).ToArray();
     }
 
-    private static NotaNote[] Melody()
+    private static MidiNote[] Melody()
     {
         int[] p = { 69, 72, 76, 74, 72, 69, 67, 69, 72, 74, 76, 79, 76, 74, 72, 71 };
         return p.Select((x, i) => N(x, i * 2, i % 4 == 3 ? 1.75 : 1.0, 0.75f)).ToArray();
