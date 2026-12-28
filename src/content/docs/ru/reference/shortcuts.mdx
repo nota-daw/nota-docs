@@ -3,7 +3,7 @@ title: "Горячие клавиши"
 description: "Все сочетания клавиш и жесты мыши в Nota, по группам, как на странице Settings ▸ Shortcuts."
 sidebar:
   order: 1
-updated: "0.63.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.Application/Input/ShortcutLayout.cs
@@ -54,7 +54,7 @@ import Kbd from '@components/Kbd.astro';
 | <Kbd keys="⌘ ⇧ C" /> | Copy clips to Session / Arrangement |
 | <Kbd keys="⌫" /> · <Kbd keys="⌦" /> | Delete |
 | <Kbd keys="⌘ A" /> | Select all clips |
-| <Kbd keys="0" /> | Activate / deactivate clip |
+| <Kbd keys="0" /> | Activate / deactivate clip or track |
 | <Kbd keys="Esc" /> | Cancel the gesture or clear the selection |
 
 ## Вид
@@ -438,6 +438,9 @@ import Kbd from '@components/Kbd.astro';
 | ⇧-click track header | Add the track to the selection · again to remove it |
 | Click a group's Link key | Link the group's tracks: arming one arms them all, and clip edits act on the clips at the same place on each |
 | ⌥-click a clip or Arm | In a linked group: select that clip alone, or arm that track alone |
+| ⌥-click a track's S | Solo it alone · again: clear the solo |
+| ⇧-click a track's S | Solo safe: the track stays audible while others are soloed |
+| Click a tinted M | The track is silenced by a solo: clear every solo |
 | Right-click track headers | A multi-selection gets its own menu: colour, height, freeze, group, copy, duplicate, delete |
 | Drag a track's bottom edge | Resize the track (header or lane) · snaps to compact / standard / large · a multi-selection resizes together |
 | Drag a track's bottom edge + ⌥ | Resize every track at once |
