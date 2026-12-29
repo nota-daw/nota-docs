@@ -7,6 +7,8 @@ updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/CueKey.cs
+  - src/managed/Nota.App/TrackMix.cs
+  - src/managed/Nota.App/TrackMixKey.cs
   - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
   - src/managed/Nota.App/ArrangementView.cs
   - src/managed/Nota.App/ArrangementView.Tracks.cs
@@ -71,7 +73,7 @@ Double-click a fader to reset it to 0 dB.
 <At id="ui:arrangement" /> Each header has two rows, with the track's meter down its right edge. The first row carries
 the track's name and type, and:
 
-- **M** mute and **S** solo,
+- **M** mute and **S** solo — see [Solo and mute](#solo-and-mute),
 - the **Cue** key (headphones), next to **S**, while you use a Cue output — it puts the track in
   your private [Cue mix](../../views/mixer/#cue-your-own-mix). On an audio track the
   headphones key after the arm is the input **monitor**, not Cue,
@@ -101,6 +103,24 @@ at the bottom.
 A short track keeps only its name and **M** / **S** / **●** on one line; a tall one gives the
 input, the fader and the pan a row each. Drag a track's bottom edge to change its height —
 see [Track sizes](../../views/arrangement/#track-sizes).
+
+## Solo and mute
+
+<At id="ui:arrangement" /> **M** and **S** work the same in the Arrangement, the Mixer and the Session view.
+
+- **S** solos a track: you hear only the tracks that are soloed. Click **S** on more tracks to add them.
+- <Kbd>⌥</Kbd>-click **S** (Alt on Windows and Linux) solos that track alone. Do it again to clear it.
+- While something is soloed, **M** is tinted on every track the solo silences. Click a tinted **M** to
+  clear every solo. Tracks you muted yourself keep a solid **M** and stay muted.
+
+In the Arrangement, the clips of a track you can't hear are dimmed. You can still edit them.
+
+**Solo safe** keeps a track audible while others are soloed. Use it for a guide vocal or a reverb.
+<Kbd>⇧</Kbd>-click **S**, or right-click the header and turn on **Solo safe**; on a selection it applies to
+all of its tracks. **S** then shows a shield. Solo safe on a group keeps everything in it audible. Mute
+still silences the track. The setting is saved with the project.
+
+Return tracks stay audible under a solo.
 
 ## Selecting several tracks
 
