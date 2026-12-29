@@ -221,6 +221,33 @@ chain link before their name; tracks in groups nested inside a linked group are 
 - **Record input** — right-click ▸ **Record input** chooses what an audio track records: a
   hardware input, the master, or another track.
 
+## Deactivating a track
+
+<At id="ui:arrangement" /> Switch off a track you don't need now, and it stops using the
+processor and memory. Right-click its header and choose **Deactivate track**, or click the header
+and press <Kbd>0</Kbd>. It works on several selected tracks at once, and on a group, which takes
+everything in it along. Return tracks and the Master can't be deactivated.
+
+A track that is off:
+
+- plays nothing, sends nothing and records nothing, and adds no delay to the other tracks,
+- gives the memory of its plug-ins back, also of those inside racks,
+- keeps its clips, devices, settings, mute, solo and arm, and is saved that way with the project,
+- is greyed out in the Arrangement, the Mixer and Session, with a power icon beside its name.
+
+To bring it back, click the power icon, choose **Activate track**, press <Kbd>0</Kbd> again, or
+click **Activate** in the device panel. Its plug-ins load again in the background with the settings
+they had, and the header counts those still loading. On a track inside a group that is off, the
+power icon brings the whole group back.
+
+When a project opens, the plug-ins of tracks that are off aren't loaded, so a large project opens
+faster. You can't deactivate a track while recording or freezing.
+
+<Aside type="tip">
+**Mute** only silences a track: its plug-ins stay in memory. [Freezing](#freezing-a-track) keeps
+the track playing and frees the processor. Deactivating is for tracks you don't want to hear now.
+</Aside>
+
 ## Freezing a track
 
 A heavy instrument or effect chain can be rendered to audio to free the CPU:
