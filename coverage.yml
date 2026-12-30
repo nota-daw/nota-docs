@@ -208,6 +208,10 @@ sections:
       covers: [scan paths, Rescan, failed plug-ins]
       sources: [src/managed/Nota.App/PluginScan.cs]
       status: done
+    - page: plugins/clap
+      covers: [CLAP (specs/155-clap-backend), standard folders, CLAP_PATH, editor window, limits]
+      sources: [src/native/nota.engine/modules/pluginscanner/src/backends/clap/ClapScanBackend.cpp, src/native/nota.engine/modules/pluginhost/src/backends/clap/ClapPluginInstance.h, src/native/nota.engine/modules/pluginhost/src/backends/clap/ClapEditor.cpp]
+      status: done
     - page: plugins/lv2
       covers: [LV2 (specs/156), standard folders, LV2_PATH, editor window or parameter sliders, limits]
       sources: [src/native/nota.engine/modules/pluginscanner/src/backends/lv2/Lv2ScanBackend.cpp, src/native/nota.engine/modules/lv2shared/Lv2/Lv2Model.h, src/native/nota.engine/modules/pluginhost/src/backends/lv2/Lv2Editor.cpp]

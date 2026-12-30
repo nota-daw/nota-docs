@@ -15,7 +15,7 @@ sources:
 import { Aside } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
-Nota hosts **VST3**, **VST2**, **CLAP** and [**LV2**](lv2/) plug-ins on macOS, Windows and Linux, and
+Nota hosts **VST3**, **VST2**, [**CLAP**](clap/) and [**LV2**](lv2/) plug-ins on macOS, Windows and Linux, and
 **AU** (Audio Units) on macOS — instruments and effects alike. They sit in a track's chain or inside a rack like Nota's own
 devices.
 
@@ -43,7 +43,7 @@ Not there? Check [Scanning plug-ins](scanning/), or install free open-source plu
 **Open editor** opens the plug-in's own window — on top and focused. While the window is open the
 button reads **Close editor** and closes it; the window also closes when the device is removed. If
 the window can't be opened, the status line says so. While it has focus, the computer keyboard still plays notes and the transport keys still
-work.
+work, except with CLAP plug-ins.
 
 Once you've opened a plug-in's window, its card shows what the plug-in looks like: the picture of the
 window becomes the card's background — the whole small card, the left column of the full one —
@@ -55,7 +55,7 @@ saved with the project, so the cards look the same when you reopen it. A plug-in
 never opened has a plain card.
 
 <Aside>
-The picture is taken on macOS and Windows. On Linux the card stays plain.
+The picture is taken on macOS and Windows. On Linux, and for [CLAP plug-ins](clap/#the-editor-window), the card stays plain.
 </Aside>
 
 ## What Nota takes care of

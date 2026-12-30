@@ -1,6 +1,6 @@
 ---
 title: "Scanning plug-ins"
-description: "Where Nota looks for VST3, VST2, LV2 and AU plug-ins, adding your own folders and rescanning."
+description: "Where Nota looks for VST3, VST2, CLAP, LV2 and AU plug-ins, adding your own folders and rescanning."
 sidebar:
   order: 2
 updated: "0.64.1"
@@ -31,6 +31,8 @@ first scan of a big collection takes a while.
   `C:\Program Files\Common Files\VST2`; on Linux `~/.vst`, `/usr/lib/vst` and `/usr/local/lib/vst`; plus
   the folders in the `VST_PATH` environment variable and any folder you add. Shell plug-ins that hold
   several plug-ins in one file are listed one by one.
+- **CLAP** — the system's standard CLAP folders, plus the ones in the `CLAP_PATH` environment variable and any
+  folder you add. They are listed in [CLAP plug-ins](../clap/#installing-a-clap-plug-in).
 - **LV2** — the system's standard LV2 folders, or the ones in the `LV2_PATH` environment variable, plus any
   folder you add. They are listed in [LV2 plug-ins](../lv2/#installing-an-lv2-plug-in).
 - Nota's own **plugins** folder in its data folder, with a folder for each format inside, such as `VST3`
