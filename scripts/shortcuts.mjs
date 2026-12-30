@@ -66,7 +66,7 @@ const ru = {
   'BROWSER FILES': 'Браузер · файлы', 'PLAY NOTES (COMPUTER KEYBOARD)': 'Игра нотами (клавиатура компьютера)',
   SETTINGS: 'Настройки', HELP: 'Справка', 'COMMAND PALETTE': 'Палитра команд', RACKS: 'Рэки',
   'AUDIO CLIP EDITOR': 'Редактор аудиоклипа', 'BROWSER · PREVIEW': 'Браузер · предпрослушивание',
-  'GAMEPAD (MACOS)': 'Геймпад (macOS)', MOUSE: 'Мышь',
+  'PRESET PANEL': 'Панель пресетов', 'GAMEPAD (MACOS)': 'Геймпад (macOS)', MOUSE: 'Мышь',
 };
 
 const page = (lang) => {

@@ -368,6 +368,18 @@ import Kbd from '@components/Kbd.astro';
 | Drag a device's header | Move it within its chain · onto another chain's row to move it there |
 | Click a device | Select it for ⌘C ⌘X ⌘V ⌘D and Delete |
 
+## Панель пресетов
+
+<At id="none" />
+
+| Клавиши | Действие |
+|---|---|
+| <Kbd keys="↑" /> · <Kbd keys="↓" /> | Load the next or previous preset |
+| <Kbd keys="Return" /> | Load the first match of a search and close |
+| Tab to a star, then ↑ · <Kbd keys="↓" /> | Move between stars without loading · Space adds or removes a favorite |
+| <Kbd keys="Esc" /> | Clear the search, then close |
+| Double-click a preset | Load it and close |
+
 ## Pattern
 
 <At id="none" />
@@ -441,6 +453,7 @@ import Kbd from '@components/Kbd.astro';
 | ⌥-click a track's S | Solo it alone · again: clear the solo |
 | ⇧-click a track's S | Solo safe: the track stays audible while others are soloed |
 | Click a tinted M | The track is silenced by a solo: clear every solo |
+| Click a lane or a clip while playing | Place the edit cursor: Split and Paste go there · Esc removes it |
 | Right-click track headers | A multi-selection gets its own menu: colour, height, freeze, group, copy, duplicate, delete |
 | Drag a track's bottom edge | Resize the track (header or lane) · snaps to compact / standard / large · a multi-selection resizes together |
 | Drag a track's bottom edge + ⌥ | Resize every track at once |
