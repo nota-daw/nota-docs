@@ -1,9 +1,9 @@
 ---
 title: "Plug-ins"
-description: "Settings ▸ Plug-ins — folders Nota scans for VST3 and VST2 plug-ins, Rescan, which plug-ins are offered, and which format wins when you have two."
+description: "Settings ▸ Plug-ins — folders Nota scans for plug-ins, Rescan, which plug-ins are offered, and which format wins when you have two."
 sidebar:
   order: 8
-updated: "0.61.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -17,8 +17,8 @@ import Shot from '@components/Shot.astro';
 <Shot id="preferences/plugins" alt="Settings ▸ Plug-ins" />
 
 - **Plugin scan folders** — extra folders to search for plug-ins, besides the system's standard ones
-  and Nota's own plug-in folders. The **VST3 | VST2** switch picks the format whose folders the list
-  shows: each format has its own list. **Add folder…** and **Remove**. AU plug-ins come from the
+  and Nota's own plug-in folders. The switch above the list (**VST3**, **CLAP**, **LV2**, **VST2**) picks the format whose
+  folders it shows: each format has its own list. **Add folder…** and **Remove**. AU plug-ins come from the
   system registry.
 - **Rescan plugins** — loads every plug-in that isn't in the catalogue yet, counting them as it goes
   (**Scanning plugins · 312 of 1,000 · …**), then reports how many plug-ins Nota knows and how many
@@ -36,7 +36,7 @@ Projects that already use a hidden plug-in still load it, with its state.
 ## Duplicate formats
 
 Many plug-ins install as both VST3 and VST2 (and AU on macOS), so the browser lists them twice.
-**Format priority** ranks the formats — VST3 first by default; **Move up** and **Move down** change
+**Format priority** ranks the formats — by default VST3 first, then CLAP, LV2 and VST2; **Move up** and **Move down** change
 the order.
 
 **Review duplicates** shows what would change: for each plug-in that you have in more than one

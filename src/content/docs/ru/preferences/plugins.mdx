@@ -1,9 +1,9 @@
 ---
 title: "Plug-ins"
-description: "Settings ▸ Plug-ins — папки, в которых Nota ищет плагины VST3 и VST2, Rescan, какие плагины предлагать и какой формат выбирать, когда их два."
+description: "Settings ▸ Plug-ins — папки, в которых Nota ищет плагины, Rescan, какие плагины предлагать и какой формат выбирать, когда их два."
 sidebar:
   order: 8
-updated: "0.61.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -17,8 +17,8 @@ import Shot from '@components/Shot.astro';
 <Shot id="preferences/plugins" alt="Settings ▸ Plug-ins" />
 
 - **Plugin scan folders** — дополнительные папки для поиска плагинов, помимо стандартных системных и
-  собственных папок Nota. Переключатель **VST3 | VST2** выбирает формат, чьи папки показывает список:
-  у каждого формата свой список. **Add folder…** и **Remove**. AU-плагины берутся из системного
+  собственных папок Nota. Переключатель над списком (**VST3**, **CLAP**, **LV2**, **VST2**) выбирает
+  формат, чьи папки показаны: у каждого формата свой список. **Add folder…** и **Remove**. AU-плагины берутся из системного
   реестра.
 - **Rescan plugins** — загружает все плагины, которых ещё нет в каталоге, и считает их по ходу
   (**Scanning plugins · 312 of 1,000 · …**), а в конце сообщает, сколько плагинов знает Nota и сколько
@@ -37,7 +37,7 @@ import Shot from '@components/Shot.astro';
 ## Дубли форматов
 
 Многие плагины ставятся сразу как VST3 и VST2 (и AU на macOS), и браузер показывает их дважды.
-**Format priority** ранжирует форматы — по умолчанию VST3 первым; **Move up** и **Move down** меняют
+**Format priority** ранжирует форматы — по умолчанию первым идёт VST3, затем CLAP, LV2 и VST2; **Move up** и **Move down** меняют
 порядок.
 
 **Review duplicates** показывает, что изменится: для каждого плагина одного производителя, который

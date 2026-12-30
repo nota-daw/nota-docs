@@ -3,7 +3,7 @@ title: "Troubleshooting"
 description: "Fixes for the common problems — Nota won't open, no sound, crackles, a controller or plug-in not showing up, a phone that can't connect."
 sidebar:
   order: 3
-updated: "0.61.1"
+updated: "0.64.1"
 status: done
 sources:
   - README.md
@@ -74,12 +74,14 @@ sample rate alone, so they no longer go silent. On an older version, update.
 ## A plug-in is missing
 
 - **Settings ▸ Plug-ins ▸ Rescan plugins.**
-- Not in a standard folder? **Add folder…** there, for VST3 or VST2. AU plug-ins come from the system registry.
+- Not in a standard folder? Pick its format there and press **Add folder…**. AU plug-ins come from the system registry.
 - A project opened without some plug-ins — if the Nota registry has them, Nota offers to install them
   and reopen the project.
 - Still missing after a rescan? Look it up in `plugin-scan.log` — see
   [The scan log](../../plugins/scanning/#the-scan-log). A plug-in that crashed or hung there is skipped
   until it changes or you press **Rescan plugins** again.
+- A CLAP or LV2 plug-in? See [A CLAP plug-in doesn't appear](../../plugins/clap/#a-clap-plug-in-doesnt-appear)
+  or [An LV2 plug-in doesn't appear](../../plugins/lv2/#an-lv2-plug-in-doesnt-appear).
 
 ## The plug-in scan takes long
 

@@ -1,0 +1,72 @@
+---
+title: "CLAP plug-ins"
+description: "Using CLAP instruments and effects in Nota on Windows, macOS and Linux — where to put them, their editor windows and what isn't supported."
+sidebar:
+  order: 5
+updated: "0.64.1"
+since: "0.64.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/pluginscanner/src/backends/clap/ClapScanBackend.cpp
+  - src/native/nota.engine/modules/pluginhost/src/backends/clap/ClapPluginInstance.h
+  - src/native/nota.engine/modules/pluginhost/src/backends/clap/ClapEditor.cpp
+  - src/native/nota.engine/modules/pluginhost/src/hosting/PluginEditorWindow.cpp
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+**CLAP** is an open plug-in format that many synths and effects offer next to VST3. Nota runs CLAP
+instruments and effects on Windows, macOS and Linux. You add, automate and save them like
+[any other plug-in](../../plugins/).
+
+## Installing a CLAP plug-in
+
+If the plug-in has an installer, it usually puts the plug-in in the right place: just press **Rescan plugins**
+in **Settings ▸ Plug-ins**. To install one by hand:
+
+1. Put the `.clap` file into one of the standard CLAP folders:
+
+   - **Windows** — `%COMMONPROGRAMFILES%\CLAP`, `%LOCALAPPDATA%\Programs\Common\CLAP`
+   - **macOS** — `~/Library/Audio/Plug-Ins/CLAP`, `/Library/Audio/Plug-Ins/CLAP`
+   - **Linux** — `~/.clap`, `/usr/lib/clap`
+
+   To use another folder, open **Settings ▸ Plug-ins**, pick **CLAP** above the folder list and press
+   **Add folder…**.
+2. Press **Rescan plugins**.
+
+The plug-in appears in the browser under **Plug-ins**, marked CLAP. One file can hold several
+plug-ins; each is listed separately.
+
+<Aside>
+Nota also searches the folders in the `CLAP_PATH` environment variable, in addition to the standard ones.
+Separate them with `;` on Windows and `:` on macOS and Linux.
+</Aside>
+
+If you have the same plug-in as VST3 too, see
+[Duplicate formats](../../preferences/plugins/#duplicate-formats) to show just one of them.
+
+## The editor window
+
+**Open editor** opens the plug-in's own window. It differs from other formats in a few ways:
+
+- While the window has focus, the computer keyboard doesn't play notes and the transport keys don't work.
+  Click Nota's window to use them.
+- The card doesn't show a picture of the window.
+- If the plug-in has no window of its own, or it can't be opened, the status line says so. Use the card's
+  full size: it has a knob for every parameter.
+
+## What isn't supported
+
+- **Note-only plug-ins** — an effect needs an audio input and output, and an instrument needs a note
+  input and an audio output. Others aren't listed.
+- **A main input or output with more than two channels** — these plug-ins aren't listed either.
+- **Extra inputs and outputs** — Nota uses only the main ones. This also means no sidechain for CLAP
+  plug-ins.
+- **Per-note expression and modulation** — Nota doesn't send them to CLAP plug-ins.
+
+## A CLAP plug-in doesn't appear
+
+- Check that its `.clap` file is inside one of the folders listed under **CLAP** in
+  **Settings ▸ Plug-ins**.
+- Check that the plug-in was built for your system and processor.
+- Look for it in [the scan log](../scanning/#the-scan-log).
