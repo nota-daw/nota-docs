@@ -3,7 +3,7 @@ title: "Nota Length"
 description: "Задаёт длину каждой ноты — доля такта, миллисекунды или процент от того, сколько её держали, — с поправками по velocity, высоте и случайности, легато и ограничением тактом."
 sidebar:
   order: 4
-updated: "0.50.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/native/nota.engine/modules/devices/src/midi_fx/note_length/MidiNoteLength.h
@@ -43,7 +43,7 @@ Nota Length решает, сколько длятся ноты, как бы их
 
 ## Пресеты
 
-32 заводских пресета: доли (**Staccato**, **Eighths**, **Tenuto 1/4**, **Half Notes**, **Whole Bar**,
+48 заводских пресетов, в том числе: доли (**Staccato**, **Eighths**, **Tenuto 1/4**, **Half Notes**, **Whole Bar**,
 **Dotted Eighth**, **Quarter Triplet**, **32nd Blips**), фиксированное время (**Blip 40ms**, **Fixed
 120ms**, **Fixed 250ms**, **Fixed 500ms**, **One Second**), гейты (**Half Gate**, **Tight Quarter Gate**,
 **Almost Legato**, **Stretch 150%**, …) и другие.
