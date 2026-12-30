@@ -6,6 +6,7 @@ sidebar:
 updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/MixerView.cs
   - src/managed/Nota.App/MixerView.Compact.cs
   - src/managed/Nota.App/MixerDeviceList.cs
@@ -199,8 +200,8 @@ MIDI Learn и запись автоматизации работают так ж
 его слышно.
 
 Те же посылы есть в заголовках треков Arrangement высоты Large — см.
-[Посылы в заголовках треков](../arrangement/#посылы-в-заголовках-треков). Движение посыла не
-попадает в историю отмены, и у посыла нет дорожки автоматизации.
+[Посылы в заголовках треков](../arrangement/#посылы-в-заголовках-треков). Один поворот ручки посыла даёт один шаг отмены.
+Чтобы записать движение, включите запись автоматизации и запустите воспроизведение.
 
 <Aside>
 Такой же микшер есть под сеткой в виде [Session](../session/). Громкость, панорама, mute и solo

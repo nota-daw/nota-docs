@@ -6,6 +6,7 @@ sidebar:
 updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/MixerView.cs
   - src/managed/Nota.App/MixerView.Compact.cs
   - src/managed/Nota.App/MixerDeviceList.cs
@@ -196,8 +197,8 @@ A return track is a shared effect bus. Add one (right-click the empty space belo
 Every track goes to the same reverb, and one fader on the return sets how much of it you hear.
 
 The same sends are in the Arrangement's track headers at the Large height — see
-[Sends in the track headers](../arrangement/#sends-in-the-track-headers). A send move is not an
-undo step, and a send has no automation lane.
+[Sends in the track headers](../arrangement/#sends-in-the-track-headers). One send move is one undo step.
+To record a move, turn on automation recording and start playback.
 
 <Aside>
 The Session view has the same mixer under its grid — see [Session](../session/#the-mixer-under-the-grid).

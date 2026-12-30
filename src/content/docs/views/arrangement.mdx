@@ -6,6 +6,7 @@ sidebar:
 updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/ArrangementView.cs
   - src/managed/Nota.App/ArrangementView.LaneControl.cs
   - src/managed/Nota.App/ArrangementView.ClipDrag.cs
@@ -311,7 +312,8 @@ The level is the same one the Mixer and the track's Sends card show, so moving i
 moves it everywhere. In a narrow header the knobs drop their letter and level — hover one to
 read it.
 
-A send move is not an undo step, and a send has no automation lane.
+One send move is one undo step.
+To record a move, turn on automation recording and start playback.
 
 ## Clip names and groups
 

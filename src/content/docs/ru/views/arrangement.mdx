@@ -6,6 +6,7 @@ sidebar:
 updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/ArrangementView.cs
   - src/managed/Nota.App/ArrangementView.LaneControl.cs
   - src/managed/Nota.App/ArrangementView.ClipDrag.cs
@@ -314,7 +315,8 @@ Layout ▸ Track headers** (**Left** / **Right**). Nota запоминает с�
 сдвинулся везде. В узком заголовке у ручек пропадают буква и уровень — наведите курсор, чтобы
 их прочитать.
 
-Движение посыла не попадает в историю отмены, и у посыла нет дорожки автоматизации.
+Один поворот ручки посыла даёт один шаг отмены.
+Чтобы записать движение, включите запись автоматизации и запустите воспроизведение.
 
 ## Имена клипов и группы
 
