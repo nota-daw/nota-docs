@@ -1,9 +1,9 @@
 ---
 title: "Downloading plug-ins"
-description: "Install free, open-source VST3 plug-ins from the Nota plug-in registry with one click — Surge XT, Dexed, Dragonfly Reverb and many more."
+description: "Install free, open-source VST3, CLAP, LV2 and VST2 plug-ins from the Nota plug-in registry with one click — Surge XT, Dexed, Dragonfly Reverb and many more."
 sidebar:
   order: 3
-updated: "0.50.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.Store.cs
@@ -14,7 +14,7 @@ sources:
 import Shot from '@components/Shot.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-**Settings ▸ Downloads ▸ Plug-ins** lists open-source VST3 plug-ins from the
+**Settings ▸ Downloads ▸ Plug-ins** lists open-source VST3, CLAP, LV2 and VST2 plug-ins from the
 [Nota plug-in registry](https://github.com/nota-daw/nota-plugins-registry) — synths like Surge XT and
 Dexed, effects like Dragonfly Reverb and CHOW Tape Model, sequencers like Stochas, and many more —
 ready to install with one click.
@@ -24,7 +24,10 @@ ready to install with one click.
 ## Finding a plug-in
 
 Filter by **All**, **Instruments**, **Effects** or **Installed** (each with a count) and search by name.
-Each row shows the plug-in's type, author, version and licence, a one-line description, its download
+A second row shows one format at a time: **VST3**, **CLAP**, **LV2** or **VST2**. The two rows work
+together. A plug-in that comes in several formats has a row for each.
+
+Each row shows the plug-in's type and format, author, version and licence, a one-line description, its download
 size, and icons for the systems it runs on (hover for the processors). Plug-ins that can't be
 installed on this computer are listed last with the reason. **Refresh** reloads the registry.
 
@@ -35,6 +38,10 @@ installed on this computer are listed last with the reason. **Refresh** reloads 
 - **Update to …** — appears when a newer version is in the registry.
 - **Remove** — uninstalls it; projects that use it open without it until you install it again.
 - **Source** — opens the plug-in's repository.
+
+Each format goes into its own folder inside Nota's **plugins** folder; its path is under the list.
+When you open a project that misses a plug-in the registry has in the same format, Nota offers to
+install it.
 
 A progress bar with **Cancel** stays at the bottom of the window. Downloads keep going after you
 close Settings — their progress moves to the status line of the main window.
