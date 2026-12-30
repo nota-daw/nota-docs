@@ -1,0 +1,71 @@
+---
+title: "LV2 plug-ins"
+description: "Using LV2 instruments and effects in Nota on Windows, macOS and Linux — where to put them, their editor windows and what isn't supported."
+sidebar:
+  order: 5
+updated: "0.64.1"
+since: "0.64.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/pluginscanner/src/backends/lv2/Lv2ScanBackend.cpp
+  - src/native/nota.engine/modules/lv2shared/Lv2/Lv2Model.h
+  - src/native/nota.engine/modules/pluginhost/src/backends/lv2/Lv2Editor.cpp
+  - src/native/nota.engine/modules/pluginhost/src/hosting/PluginEditorWindow.cpp
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+**LV2** is an open plug-in format, most common on Linux. Nota runs LV2 instruments and effects on
+Windows, macOS and Linux. You add, automate and save them like
+[any other plug-in](../../plugins/).
+
+## Installing an LV2 plug-in
+
+An LV2 plug-in is a folder, usually with a name ending in `.lv2`. Keep the folder whole: Nota
+recognises it by the `manifest.ttl` file inside.
+
+1. Put the folder into one of the standard LV2 folders:
+
+   - **Windows** — `%APPDATA%\LV2`, `%COMMONPROGRAMFILES%\LV2`
+   - **macOS** — `~/Library/Audio/Plug-Ins/LV2`, `/Library/Audio/Plug-Ins/LV2`, `~/.lv2`, `/usr/local/lib/lv2`, `/usr/lib/lv2`
+   - **Linux** — `~/.lv2`, `/usr/local/lib/lv2`, `/usr/lib/lv2`, and your distribution's own folder, such as `/usr/lib64/lv2`
+
+   To use another folder, open **Settings ▸ Plug-ins**, pick **LV2** above the folder list and press
+   **Add folder…**.
+2. Press **Rescan plugins**.
+
+The plug-in appears in the browser under **Plug-ins**, marked LV2. One folder can hold several
+plug-ins; each is listed separately.
+
+<Aside>
+If the `LV2_PATH` environment variable is set, Nota searches the folders it lists instead of the
+standard ones. Separate them with `;` on Windows and `:` on macOS and Linux.
+</Aside>
+
+## The editor window
+
+**Open editor** opens the plug-in's own window if it has an editor made for your system: Win32 on
+Windows, Cocoa on macOS or X11 on Linux. Otherwise, for example with a GTK or Qt editor, the window shows
+a slider for each parameter.
+
+## What isn't supported
+
+- **MIDI-only plug-ins** — an effect needs an audio input and output, and an instrument needs a MIDI
+  input and an audio output. Others aren't listed.
+- **Plug-ins that require a host feature Nota doesn't have** — these aren't listed either.
+- **More than two channels** — Nota uses the first two audio inputs and outputs. This also means no
+  sidechain for LV2 plug-ins.
+- **CV ports** — they aren't connected to anything.
+- **Presets that come with the plug-in** — Nota doesn't list them. A plug-in may still offer them in its
+  own window, and **Save preset** on the card saves your own.
+
+If a plug-in loads files of its own, such as samples, leave them where they are: a project that uses it
+may not find them after a move.
+
+## An LV2 plug-in doesn't appear
+
+- Check that `manifest.ttl` is directly inside the plug-in's folder, and that this folder is somewhere inside
+  one of the folders listed under **LV2** in **Settings ▸ Plug-ins**.
+- Check that the plug-in was built for your system and processor.
+- On Windows, try a folder whose path has only English letters.
+- Look for it in [the scan log](../scanning/#the-scan-log).

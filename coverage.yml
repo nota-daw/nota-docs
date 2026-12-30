@@ -208,6 +208,10 @@ sections:
       covers: [scan paths, Rescan, failed plug-ins]
       sources: [src/managed/Nota.App/PluginScan.cs]
       status: done
+    - page: plugins/lv2
+      covers: [LV2 (specs/156), standard folders, LV2_PATH, editor window or parameter sliders, limits]
+      sources: [src/native/nota.engine/modules/pluginscanner/src/backends/lv2/Lv2ScanBackend.cpp, src/native/nota.engine/modules/lv2shared/Lv2/Lv2Model.h, src/native/nota.engine/modules/pluginhost/src/backends/lv2/Lv2Editor.cpp]
+      status: done
     - page: plugins/get-plugins   # titled "Downloading plug-ins" (the UI calls it Settings ▸ Downloads ▸ Plug-ins)
       covers: [Downloads → Plug-ins store, install/cancel, background downloads]
       sources: [src/managed/Nota.App/PreferencesWindow.Store.cs, src/managed/Nota.App/DownloadJobs.cs, src/managed/Nota.App/MainWindow.Downloads.cs]
@@ -330,6 +334,9 @@ findings:
 
 # New user-facing changes that arrived before their page was written (nota-docs skill appends here).
 pending:
+  - page: preferences/plugins
+    change: "retake preferences/plugins: the format switch with CLAP and LV2, Restore defaults, Detected plug-ins and Format priority (nota-daw/nota#74); blocked: shots/app does not build against the Nota.Engine library yet"
+    version: "0.64.1"
   - page: control/onscreen-controller
     change: "screenshots of the panel, the window and a small size (nota-daw/nota#1483); blocked: shots/app does not build against the Nota.Engine library yet; pads and expression follow in the next pull request"
     version: "0.64.1"
