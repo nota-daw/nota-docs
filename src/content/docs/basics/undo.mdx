@@ -3,9 +3,10 @@ title: Undo and value entry
 description: Undo and redo, and the ways to set a value exactly — dragging, fine steps, typing and resetting.
 sidebar:
   order: 5
-updated: "0.59.2"
+updated: "0.64.1"
 status: done
 sources:
+  - src/managed/Nota.Engine/SendGesture.cs
   - src/managed/Nota.App/PreferencesWindow.cs
   - src/managed/Nota.App/DeviceCardKit.cs
   - src/managed/Nota.App/DeviceCards/DeviceParamControls.cs
@@ -23,9 +24,9 @@ one value to another, undoes in one go. So is switching a device between **A** a
 typing a value, one movement of a MIDI controller knob (it ends when the knob rests for a
 second), one touch on Nota Remote, and each change an AI assistant makes.
 
-Sends are not in it: a send is a live level, so moving one is not a step, whether you move it in
-a track header, the Mixer, the Session mixer or the **Sends** card. Nor are mute, solo and the
-devices inside a rack.
+A send move in a track header, Mixer, Session or the **Sends** card takes one undo step.
+If you recorded the move, Undo restores the earlier envelope and level together.
+Mute, solo and devices inside a rack stay out of the history.
 
 To go back further than undo reaches — to yesterday's mix, say — use
 [version history](../version-history/).

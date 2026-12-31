@@ -3,7 +3,7 @@ title: "Devices"
 description: "How a track's device chain works — instruments, audio effects, MIDI effects and racks; adding, reordering, bypassing, presets, A/B compare — and an index of every built-in device."
 sidebar:
   order: 0
-updated: "0.63.1"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
@@ -15,6 +15,7 @@ sources:
   - src/managed/Nota.Presentation/DeviceSelection.cs
   - src/managed/Nota.App/DeviceCardKit.cs
   - src/managed/Nota.App/Controls/ValueEntry.cs
+  - src/managed/Nota.App/Presets/PresetPanelView.cs
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
@@ -44,8 +45,8 @@ effects process that sound. An audio track has no instrument — only audio effe
 
 <At id="ui:detail.devices" /> Each device is a card with a header — name, preset picker (**‹ Init ⌄ ›**), the **S / L** size switch
 where the device has one, and the on / off (bypass) switch — over its controls. On an **S** card the
-preset picker is a small list button instead, so the name keeps its room: its menu has **Previous
-preset**, **Next preset**, **Init** and the presets, and its tooltip names the one loaded. Knobs, value bars and
+preset picker is a small list button instead, so the name keeps its room: it opens the same
+[preset panel](#presets), and its tooltip names the preset loaded. Knobs, value bars and
 graphs work the same everywhere: drag, <Kbd>⇧</Kbd> for fine steps, double-click to reset; graphs
 are controls too (drag the nodes, curves and handles). A knob turns with an up / down drag; a
 value bar follows a left / right drag, and up / down works on it too.
@@ -166,9 +167,24 @@ saved with the project.
 ## Presets
 
 Every built-in device ships with factory presets — the arrows step through them, the name opens the
-list. In the browser, a device expands into folders of its factory presets (Pads, Bass, Leads…).
+**preset panel**. In the browser, a device expands into folders of its factory presets (Pads, Bass, Leads…).
 **Save preset** stores your own; they appear in the browser's **Presets** tab. A preview in the browser plays an effect preset through a short demo, so you can
 audition before you load it.
+
+In the preset panel:
+
+- **Search** covers every preset of the device. Type a few letters and press <Kbd>Return</Kbd> to
+  load the first match and close the panel.
+- The categories on the left are **All**, **Favorites**, **My presets** and the device's own folders.
+- A click, <Kbd>↑</Kbd> or <Kbd>↓</Kbd> loads a preset and the panel stays open, so you can compare
+  several while the song plays. The computer keyboard then plays notes, so you can hear the preset; click
+  the search or press <Kbd>Tab</Kbd> to type in it again. <Kbd>Esc</Kbd>, a double-click on a preset or a click outside closes it.
+- **Back to …** appears once you have tried a preset. It brings back the sound you had when you
+  opened the panel, with your changes. A device whose sound cannot be restored in full does not show it.
+- The star on a preset adds it to **Favorites**, for all projects. From the keyboard: <Kbd>Tab</Kbd> to a star, <Kbd>↑</Kbd> / <Kbd>↓</Kbd> to another, <Kbd>Space</Kbd> to set it.
+- **My presets** has the presets you saved for this device; **Save as…** adds the current sound.
+
+A device with 16 presets or fewer shows only the list, without search and categories.
 
 The header keeps the name of the preset you loaded. Once you change a sound parameter it reads
 **Name \*** (hover it for "Changed since you loaded …"); set the parameter back, undo, or pick the
@@ -193,7 +209,7 @@ sources can be keyed at once; when they are all taken, the picker greys out the 
 
 ## Plug-ins
 
-VST3 and VST2 (and AU on macOS) plug-ins sit in the chain like built-in devices. Their card shows the
+VST3, VST2, CLAP and LV2 (and AU on macOS) plug-ins sit in the chain like built-in devices. Their card shows the
 parameters; **Open editor** opens the plug-in's own window. See [Plug-ins](../plugins/).
 
 <Aside>

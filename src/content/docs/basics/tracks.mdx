@@ -3,10 +3,12 @@ title: Tracks
 description: Instrument, audio, return and group tracks — adding, selecting, colouring, grouping, routing and freezing them.
 sidebar:
   order: 4
-updated: "0.62.2"
+updated: "0.64.1"
 status: done
 sources:
   - src/managed/Nota.App/CueKey.cs
+  - src/managed/Nota.App/TrackMix.cs
+  - src/managed/Nota.App/TrackMixKey.cs
   - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
   - src/managed/Nota.App/ArrangementView.cs
   - src/managed/Nota.App/ArrangementView.Tracks.cs
@@ -71,7 +73,7 @@ Double-click a fader to reset it to 0 dB.
 <At id="ui:arrangement" /> Each header has two rows, with the track's meter down its right edge. The first row carries
 the track's name and type, and:
 
-- **M** mute and **S** solo,
+- **M** mute and **S** solo — see [Solo and mute](#solo-and-mute),
 - the **Cue** key (headphones), next to **S**, while you use a Cue output — it puts the track in
   your private [Cue mix](../../views/mixer/#cue-your-own-mix). On an audio track the
   headphones key after the arm is the input **monitor**, not Cue,
@@ -101,6 +103,24 @@ at the bottom.
 A short track keeps only its name and **M** / **S** / **●** on one line; a tall one gives the
 input, the fader and the pan a row each. Drag a track's bottom edge to change its height —
 see [Track sizes](../../views/arrangement/#track-sizes).
+
+## Solo and mute
+
+<At id="ui:arrangement" /> **M** and **S** work the same in the Arrangement, the Mixer and the Session view.
+
+- **S** solos a track: you hear only the tracks that are soloed. Click **S** on more tracks to add them.
+- <Kbd>⌥</Kbd>-click **S** (Alt on Windows and Linux) solos that track alone. Do it again to clear it.
+- While something is soloed, **M** is tinted on every track the solo silences. Click a tinted **M** to
+  clear every solo. Tracks you muted yourself keep a solid **M** and stay muted.
+
+In the Arrangement, the clips of a track you can't hear are dimmed. You can still edit them.
+
+**Solo safe** keeps a track audible while others are soloed. Use it for a guide vocal or a reverb.
+<Kbd>⇧</Kbd>-click **S**, or right-click the header and turn on **Solo safe**; on a selection it applies to
+all of its tracks. **S** then shows a shield. Solo safe on a group keeps everything in it audible. Mute
+still silences the track. The setting is saved with the project.
+
+Return tracks stay audible under a solo.
 
 ## Selecting several tracks
 
@@ -200,6 +220,33 @@ chain link before their name; tracks in groups nested inside a linked group are 
   prints those notes into a clip.
 - **Record input** — right-click ▸ **Record input** chooses what an audio track records: a
   hardware input, the master, or another track.
+
+## Deactivating a track
+
+<At id="ui:arrangement" /> Switch off a track you don't need now, and it stops using the
+processor and memory. Right-click its header and choose **Deactivate track**, or click the header
+and press <Kbd>0</Kbd>. It works on several selected tracks at once, and on a group, which takes
+everything in it along. Return tracks and the Master can't be deactivated.
+
+A track that is off:
+
+- plays nothing, sends nothing and records nothing, and adds no delay to the other tracks,
+- gives the memory of its plug-ins back, also of those inside racks,
+- keeps its clips, devices, settings, mute, solo and arm, and is saved that way with the project,
+- is greyed out in the Arrangement, the Mixer and Session, with a power icon beside its name.
+
+To bring it back, click the power icon, choose **Activate track**, press <Kbd>0</Kbd> again, or
+click **Activate** in the device panel. Its plug-ins load again in the background with the settings
+they had, and the header counts those still loading. On a track inside a group that is off, the
+power icon brings the whole group back.
+
+When a project opens, the plug-ins of tracks that are off aren't loaded, so a large project opens
+faster. You can't deactivate a track while recording or freezing.
+
+<Aside type="tip">
+**Mute** only silences a track: its plug-ins stay in memory. [Freezing](#freezing-a-track) keeps
+the track playing and frees the processor. Deactivating is for tracks you don't want to hear now.
+</Aside>
 
 ## Freezing a track
 
