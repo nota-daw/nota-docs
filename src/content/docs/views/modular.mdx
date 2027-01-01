@@ -3,7 +3,7 @@ title: Modular
 description: A track's devices as a signal graph, and CV modulation — patch LFOs, envelopes, MIDI and macros into any parameter.
 sidebar:
   order: 3
-updated: "0.62.1"
+updated: "0.65.1"
 status: done
 sources:
   - src/managed/Nota.App/ModularView.cs
@@ -22,6 +22,8 @@ sources:
   - src/managed/Nota.App/ModularView.GlobalCv.cs
   - src/managed/Nota.App/ModularGlobalGraph.cs
   - src/managed/Nota.App/ModularWindow.cs
+  - src/managed/Nota.App/ModularView.Timeline.cs
+  - src/managed/Nota.App/ArrangementView.ModularTimeline.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -118,6 +120,39 @@ the canvas: the same panel lists that track's parameters under each device's nam
 search covers them all. Or right-click a knob ▸ **Modulate from another track…**, which lists
 the other tracks' modulators by track. **Modulate from a parameter…** works the same way for
 the parameters you exposed as CV outputs.
+
+## The track's timeline
+
+<At id="ui:modular" /> In **Track**, the selected track's timeline sits under the graph: a ruler, the track's clips (to
+read, not to edit) and one lane for every automated parameter. So you can draw an LFO's rate or a
+filter's cutoff while you look at the patch. **Timeline** in Modular's bar shows or hides it, and
+its top edge drags to make it taller. Nota remembers both. **Global** has no timeline.
+
+- **Add a lane**: the plus button lists the track's parameters, the automated ones first. Or
+  right-click a control on a node ▸ **Show automation**.
+- **Edit it** as in the [arrangement](../../editing/automation/): double-click adds a point, drag
+  moves it, <Kbd>⌥</Kbd> + drag bends a segment, <Kbd>⇧</Kbd> + drag selects a range to copy, paste
+  or delete. Snap follows the arrangement's grid. A point you drag shows its value and position.
+- **Zoom** with <Kbd>⌘</Kbd> + scroll and scroll sideways with <Kbd>⇧</Kbd> + scroll. This does not
+  move the arrangement.
+- **All / Node**: **Node** keeps only the lanes of the node selected in the graph. Clicking a lane
+  selects its node and marks its control.
+- The parameter's name opens the list to show another one. The bin deletes the lane. If you moved
+  the control by hand, **Re-enable** gives it back to its lane.
+
+On the CV nodes, these controls take automation:
+
+| Modulator | Automation |
+|---|---|
+| **LFO** | Waveform, Rate (free and synced have a lane each), Phase, Depth |
+| **Envelope Follower** | Attack, Release, Depth |
+| **MIDI → CV** | Source, Smooth, Depth |
+| **ADSR** | Attack, Decay, Sustain, Release, Depth |
+| **Macro** | Its value |
+| **Math** | Operation, Gain, Offset |
+
+Waveform, Source and Operation draw as steps with named levels. The arrangement offers the same
+parameters in a track's lane.
 
 ## Global routing
 
