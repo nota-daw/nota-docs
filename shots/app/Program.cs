@@ -13,6 +13,7 @@ using Avalonia;
 using Avalonia.Headless;
 using Nota.App;
 using Nota.Application;
+using Nota.UI;
 using NotaDocsShots;
 
 if (args.Length < 1) { Console.Error.WriteLine("usage: NotaDocsShots <job.json>"); return 2; }
