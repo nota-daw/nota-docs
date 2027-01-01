@@ -3,7 +3,7 @@ title: "Plug-ins"
 description: "Settings ▸ Plug-ins — folders Nota scans for plug-ins, Rescan, which plug-ins are offered, and which format wins when you have two."
 sidebar:
   order: 8
-updated: "0.64.1"
+updated: "0.65.1"
 status: done
 sources:
   - src/managed/Nota.App/PreferencesWindow.cs
@@ -33,10 +33,17 @@ Every plug-in the scan found is a row: **Enabled**, **Name**, **Vendor**, **Form
 you add devices from — tick it again to bring it back. The choice survives rescans and restarts.
 Projects that already use a hidden plug-in still load it, with its state.
 
+## Formats
+
+**Formats** has a switch for each plug-in format. Turn one off if you don't use it: Nota stops scanning it
+and hides its plug-ins wherever you add devices. Saved projects still load them, and each plug-in keeps its
+own **Enabled** choice. Turn the format on again and its plug-ins come back; Nota then scans that format
+for new ones.
+
 ## Duplicate formats
 
 Many plug-ins install as both VST3 and VST2 (and AU on macOS), so the browser lists them twice.
-**Format priority** ranks the formats — by default VST3 first, then CLAP, LV2 and VST2; **Move up** and **Move down** change
+The order in **Formats** ranks them — by default VST3 first, then CLAP, LV2 and VST2; **Move up** and **Move down** change
 the order.
 
 **Review duplicates** shows what would change: for each plug-in that you have in more than one
