@@ -1,12 +1,13 @@
 ---
 title: "Nota Remote"
-description: "Your phone or tablet as a controller — scan a QR code and play pads, keys, an XY pad with tilt, the mixer, macros and the Session grid over Wi-Fi or USB, with nothing to install."
+description: "Your phone or tablet as a controller — scan a QR code, play and turn a device's knobs at once, or use pads, keys, an XY pad with tilt, the mixer, macros and the Session grid over Wi-Fi or USB, with nothing to install."
 sidebar:
   order: 4
 since: "0.50.1"
-updated: "0.61.1"
+updated: "0.65.1"
 status: done
 sources:
+  - src/web/remote/src/screens/Controller.svelte
   - src/web/remote/src/screens/Keys.svelte
   - src/web/remote/src/screens/Scenes.svelte
   - src/web/remote/src/components/Sheets.svelte
@@ -55,13 +56,17 @@ Every screen shares one header: the track picker, a mini transport and the link 
 position for the **big transport** (play, stop, record, loop, metronome, undo, tap tempo, jump to
 sections).
 
+The tabs are **Controller**, **Scenes** and **Mixer**. The other screens are in the **⋯** menu next to them, above the
+phone's settings; while one of them is open, the **⋯** tab shows its name.
+
 | Screen | What it does |
 |---|---|
+| **Controller** | The device's LED display and eight knobs with keys or pads under them — [play and shape the sound at once](#controller) |
 | **Pads** | A grid of pads — a Drum Rack's pads by name, banks, full velocity, note repeat |
 | **Keys** | A **Keyboard**, a **Scale** grid in the project key, or **Chords**; **Expressive** for MPE synths |
 | **XY** | An XY pad on the track's controls, with **Hold** / **Return** and **Tilt** — the phone's motion drives it |
 | **Mixer** | Faders, mute, solo and arm for every track |
-| **Macros** | The selected device's macros as knobs |
+| **Macros** | The same display and knobs on a whole screen, with track steppers |
 | **Scenes** | The Session grid — launch clips, scenes and groups, stop tracks; press and hold a queued (blinking) one to cancel its launch |
 
 The screens read like Nota's own: orange marks what is playing, held or switched on; **M** lights
@@ -73,7 +78,8 @@ While a [MIDI controller](../controllers/) is connected to Nota, the header also
 are on — the track, the device and the page (on a phone, as the track picker's second line). The
 **Scenes** grid outlines the slot or scene selected in Nota, whether you moved it with the mouse or
 the controller, so you can see where its launch button will land. If the phone follows Nota's
-selection, **Macros** turns to the device the controller is on.
+selection, **Controller** and **Macros** turn to the device the controller is on; switch that off with
+**⋯ ▸ Follow the controller**.
 
 <ShotRow>
   <Shot id="control/nota-remote/pads" alt="Nota Remote on a phone: the Pads screen of a Drum Rack" width={240} />
@@ -86,6 +92,33 @@ On a track whose synth plays [MPE](../midi/#pitch-wheel-aftertouch-and-mpe), **K
 gliding to the next key: slide sideways to bend it (a key's width is its pitch step — a white key on
 the keyboard, a scale step on the grid), and up or down the key to change its timbre. A phone or tablet
 that senses touch force also sends pressure.
+
+## Controller
+
+**Controller** puts the sound and the playing on one screen. Every finger works on its own: hold a chord with one
+hand and turn two knobs with the other.
+
+- **Device** and **Page** at the top step through the track's devices and their knob pages. Tap the device's name to
+  pick one from a list.
+- The **LED display** shows a picture of the page, and the name and value of the knob you turn.
+- Drag a knob up or down to turn it. Each turn is one undo step.
+- **Keys**, **Pads**, **Scale** and **Chords** choose what is under the knobs. A drum track opens on **Pads**, with its
+  Drum Rack's names. **−** and **+** change the octave, or the bank of a drum track's pads.
+- The button with two sliders shows the **Pitch** and **Mod** wheels and **Sustain**. On a phone held sideways and on a
+  tablet they are always there. They record into the take like a keyboard's. The pitch wheel returns to the centre when
+  you let go; the modulation wheel stays.
+- The button beside the steppers hides the list of screens, so the keys get its room. Press it again to bring the
+  list back.
+
+Turn the phone on its side for two octaves of keys. A tablet shows keys and pads together. A track with no instrument, such
+as an audio track, has nothing to play, so its knobs take the keys' room.
+
+<ShotRow>
+  <Shot id="control/nota-remote/controller" alt="Nota Remote's Controller on a phone: device and page, the LED display, eight knobs and a keyboard" width={240} />
+  <Shot id="control/nota-remote/controller-pads" alt="Controller on a drum track: the knobs over the Drum Rack's pads" width={240} />
+</ShotRow>
+
+<Shot id="control/nota-remote/controller-sideways" alt="Controller on a phone held sideways: the display beside the knobs, wheels and two octaves of keys below" width={560} />
 
 ## Scenes
 
@@ -133,7 +166,7 @@ The line under the switch says what the phone is wearing and why — for example
 wears it*.
 
 <ShotRow>
-  <Shot id="control/nota-remote/theme-menu" alt="The phone's ⋯ menu: Theme with Follow Nota and Follow phone, and the theme it wears" width={240} />
+  <Shot id="control/nota-remote/theme-menu" alt="The phone's ⋯ menu: the other screens, then Theme with Follow Nota and Follow phone, and the theme it wears" width={240} />
   <Shot id="control/nota-remote/ember" alt="Nota Remote wearing an Ember theme" width={240} />
 </ShotRow>
 
@@ -151,8 +184,8 @@ what.
 
 ## What phones may do
 
-In [Settings ▸ Remote](../../preferences/remote/): **Play notes only** (pads and keys; mixer, transport
-and mappings are read-only) or **Play and control the project** (also mixer, transport, macros, XY and
+In [Settings ▸ Remote](../../preferences/remote/): **Play notes only** (pads, keys and the wheels; knobs, mixer, transport
+and mappings are read-only) or **Play and control the project** (also mixer, transport, knobs, XY and
 Session).
 
 <Aside type="caution">

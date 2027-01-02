@@ -178,8 +178,21 @@ if (remote.length) {
           await page.getByLabel('Choose the track to play').click();
           await page.getByRole('dialog', { name: 'Play on track' }).getByRole('button', { name: new RegExp(`^${a.track}\\b`) }).click();
         }
-        if (a.screen) await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: a.screen, exact: true }).click();
-        if (a.menu) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+        const tabs = page.getByRole('navigation', { name: 'Screens' });
+        const more = tabs.getByRole('button', { name: /^More screens/ });
+        if (a.screen) {
+          const tab = tabs.getByRole('button', { name: a.screen, exact: true });
+          if (await tab.count()) await tab.click();
+          else {
+            await more.click();
+            await page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: a.screen, exact: true }).click();
+          }
+        }
+        if (a.device) {
+          await page.getByRole('button', { name: 'Choose a device' }).click();
+          await page.getByRole('dialog').getByRole('button', { name: new RegExp(a.device) }).click();
+        }
+        if (a.menu) await more.click();
         if (a.transport) await page.getByRole('button', { name: 'Big transport' }).click();
         await page.waitForTimeout(800);
         // args.scroll: 'end' scrolls the screen's grid to its far corner.
