@@ -4,7 +4,7 @@ description: "A MIDI controller on the screen: play the keys and pads, turn a de
 sidebar:
   order: 5
 since: "0.64.1"
-updated: "0.64.1"
+updated: "0.65.1"
 status: draft
 sources:
   - src/managed/Nota.App/OnScreenController/
@@ -65,9 +65,26 @@ Without a mouse, press <Kbd>Tab</Kbd> to go to a knob or a wheel and turn it wit
 The arrows step through tracks, the devices of a track and the pages of a device. A rack is shown by
 its macros.
 
+The line under the picture shows all eight knobs at once. While a device follows the tempo, its
+**Rate** and **Time** knobs turn the note values in use.
+
 **Follow** (the arrow button at the right) ties the controller to Nota's selection: select a track or
 a device and the controller goes there, step on the controller and Nota selects it. Switch it off to
 keep the controller on one track while you work on another.
+
+### The pad you just played
+
+A Drum Rack opens on its **Pad** page. The display shows the wave of the pad played last, with a
+playhead running through it, and the eight knobs turn that pad: volume, pan, tune, decay and the
+main settings of its sampler. Hit another pad to go to it. A pad you are turning stays for two seconds
+after you let go, so the beat does not take it away. A pad with a synth or its own effects shows the
+sound as it plays.
+
+### The track itself
+
+Before its devices, every track has an entry of its own with **Volume**, **Pan** and the sends on the
+knobs. On an audio track the display shows the wave of the clip that plays, or how long until the next
+one. On a group it shows the sound of the group and the level of each track in it.
 
 ## Run the song
 
