@@ -3,7 +3,7 @@ title: Projects and saving
 description: What a .nota project is, saving and opening, the projects folder, recovery after a crash and quitting with unsaved changes.
 sidebar:
   order: 1
-updated: "0.59.2"
+updated: "0.65.1"
 status: done
 sources:
   - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
@@ -13,6 +13,7 @@ sources:
   - src/managed/Nota.App/MainWindow.MidiImport.cs
   - src/managed/Nota.App/MainWindow.MissingPlugins.cs
   - src/managed/Nota.Infrastructure/Persistence/BundleContent.cs
+  - src/managed/Nota.Infrastructure/Persistence/BundleSamples.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -68,9 +69,20 @@ disappear later.
 ## Missing plug-ins
 
 If a project uses plug-ins that aren't installed on this computer, Nota opens it anyway and
-says what was skipped. When the [Nota plug-in registry](../../plugins/get-plugins/) has them,
-Nota offers to install them and reopen the project, so the devices come back with their saved
-settings.
+says which ones. Each keeps its place and its settings, also when you save, and a track whose
+instrument is missing stays silent. See
+[Opening a project with missing plug-ins](../../plugins/#opening-a-project-with-missing-plug-ins).
+
+## Missing audio files
+
+An audio file inside the project folder can be missing, for example while iCloud or Dropbox is
+still downloading it. Nota opens the project anyway and names the file. Everything that plays it
+(clips, takes, samples in instruments) stays in place but is silent, and you can go on working and
+save: nothing is removed from the project. Put the file back, or wait for the download to finish,
+and open the project again to hear it.
+
+- **Save as…** copies the files that have arrived by then and tells you which are still missing.
+- A Sampler or Nota Grain whose file is missing can't be grouped into a rack until the file is back.
 
 ## Quitting with unsaved changes
 
