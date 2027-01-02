@@ -500,6 +500,7 @@ public sealed class Scenes
         }
         ConnectControllers(shot);
         var view = shot.Str("view") ?? "arrangement";
+        var unpatch = PatchScene(shot, mw.FindControl<ArrangementView>("Timeline")!);
         Invoke(mw, view switch { "session" => "OnShowSession", "modular" => "OnShowModular", _ => "OnShowArrangement" }, null, new RoutedEventArgs());
         if (shot.Str("select") is string name)
         {
@@ -599,11 +600,43 @@ public sealed class Scenes
         else Save(mw, shot.Id, element);
         if (popover is { } open) { open.Popup.IsOpen = false; Pump(5); }
         undoMeters?.Invoke();
+        unpatch?.Invoke();
         files?.Invoke();   // the Files tab back to one folder, the tree, nothing marked
         mappings?.Clear();
         // The demo song is shared by every shot: back to standard rows, open the folded cards again.
         if (shot.Int("rows") is not null) Invoke(tl, "SetAllTrackHeights", 64.0);
         if (shot.Str("select") is string sel && shot.Str("fold") is string unfold) Fold(mw, _demo.Track(sel), unfold, false);
+    }
+
+    // `patch: true` (view: modular, a track selected) puts an LFO on the track, patched to its Chamber's
+    // Dry/wet, with automation on the LFO's rate and depth: what Modular's timeline shows.
+    // Returns what takes it off the shared demo song again.
+    private Action? PatchScene(Shot shot, ArrangementView timeline)
+    {
+        if (!shot.Bool("patch")) return null;
+        var track = _engine.Tracks.FindById(_demo.Track(shot.Str("select")!))!;
+        int lfo = track.Modulation.AddId(ModulatorKind.Lfo);
+        track.Modulation.SetFieldById(lfo, ModulatorFields.TempoSync, 0);   // free: the Hz lane drives it
+        int wet = Enumerable.Range(0, track.Devices.GetAudioEffectParameterCount(1))
+            .First(i => track.Devices.GetAudioEffectParameterName(1, i) is "Dry/Wet" or "Dry/wet" or "Mix");
+        int node = Enumerable.Range(0, track.Modulation.Count).First(i => track.Modulation.GetIdAt(i) == lfo);
+        if (track.Modulation.ConnectTo(node, track.Devices.AudioEffectAt(1)!, wet) < 0) throw new InvalidOperationException("the LFO was not patched");
+        int lanes = track.Automation.Count;
+        void Lane(AutomationTarget target, int device, int parameter, params AutomationPoint[] points)
+            => track.Automation.SetPoints(track.Automation.Add(target, device, parameter), points);
+        Lane(AutomationTarget.ModulatorParameter, lfo, ModulatorFields.RateHz,
+            new(0, 2), new(4, 2, 0.4f), new(12, 15), new(13, 5), new(16, 5, -0.4f), new(22, 18));
+        Lane(AutomationTarget.ModulatorParameter, lfo, ModulatorFields.Depth,
+            new(0, 0.2f), new(8, 0.85f), new(14, 0.85f), new(18, 0.35f), new(24, 0.6f));
+        timeline.Refresh();
+        Pump(30);
+        return () =>
+        {
+            while (track.Automation.Count > lanes) track.Automation.Remove(track.Automation.Count - 1);
+            track.Modulation.RemoveById(lfo);
+            timeline.Refresh();
+            Pump(10);
+        };
     }
 
     // `mappings: true` fills the MIDI map (nota#1495) with one source of each type. Returns the service to clear after the shot.

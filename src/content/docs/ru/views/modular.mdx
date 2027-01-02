@@ -3,7 +3,7 @@ title: Modular
 description: Устройства трека в виде графа сигнала и CV-модуляция — подключайте LFO, огибающие, MIDI и макросы к любому параметру.
 sidebar:
   order: 3
-updated: "0.62.1"
+updated: "0.65.1"
 status: done
 sources:
   - src/managed/Nota.App/ModularView.cs
@@ -22,6 +22,8 @@ sources:
   - src/managed/Nota.App/ModularView.GlobalCv.cs
   - src/managed/Nota.App/ModularGlobalGraph.cs
   - src/managed/Nota.App/ModularWindow.cs
+  - src/managed/Nota.App/ModularView.Timeline.cs
+  - src/managed/Nota.App/ArrangementView.ModularTimeline.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -33,7 +35,7 @@ import At from '@components/At.astro';
 трека** — и позволяет соединять их кабелями **CV-модуляции**. Включается кнопкой **Modular** в
 полосе транспорта.
 
-<Shot id="views/modular" alt="Вид Modular: вкладка Modular в браузере, заголовки треков и трек Keys — Nota Pentad, EQ-8 и Chamber в виде узлов" />
+<Shot id="views/modular" alt="Вид Modular: вкладка Modular в браузере, заголовки треков и трек Keys — Nota Pentad, EQ-8 и Chamber в виде узлов, LFO подключён к Chamber, а внизу таймлайн с дорожками скорости и глубины LFO" />
 
 ## Track и Global
 
@@ -120,6 +122,41 @@ import At from '@components/At.astro';
 по всем. Или правый щелчок по ручке ▸ **Modulate from another track…** — там модуляторы других
 треков, сгруппированные по трекам. **Modulate from a parameter…** работает так же для параметров,
 которые вы вывели как CV-выходы.
+
+## Таймлайн трека
+
+<At id="ui:modular" /> В режиме **Track** под графом стоит таймлайн выбранного трека: линейка, клипы трека (только для
+чтения) и по дорожке на каждый автоматизированный параметр. Можно рисовать скорость LFO или срез
+фильтра и видеть при этом весь патч. Кнопка **Timeline** на панели Modular показывает и прячет его,
+верхний край тянется, чтобы изменить высоту. Nota запоминает и то и другое. В **Global** таймлайна
+нет.
+
+- **Добавить дорожку**: кнопка с плюсом открывает список параметров трека, автоматизированные —
+  первыми. Или правый щелчок по регулятору на узле ▸ **Show automation**.
+- **Редактировать** — как в [аранжировке](../../editing/automation/): двойной щелчок ставит точку,
+  перетаскивание двигает её, <Kbd>⌥</Kbd> + перетаскивание изгибает отрезок, <Kbd>⇧</Kbd> +
+  перетаскивание выделяет диапазон, который можно копировать, вставить или удалить. Привязка идёт
+  по сетке, которую вы здесь видите: с **Auto grid** она становится мельче при приближении. Точка, которую вы тянете, показывает значение и позицию.
+- **Масштаб** — <Kbd>⌘</Kbd> + прокрутка, вбок — <Kbd>⇧</Kbd> + прокрутка. Аранжировка при этом
+  остаётся на месте.
+- **All / Node**: **Node** оставляет только дорожки узла, выбранного в графе. Щелчок по дорожке
+  выбирает её узел и отмечает регулятор.
+- Имя параметра открывает список, чтобы показать другой. Корзина удаляет дорожку. Если вы
+  сдвинули регулятор рукой, **Re-enable** возвращает его дорожке.
+
+На CV-узлах автоматизируются:
+
+| Модулятор | Автоматизация |
+|---|---|
+| **LFO** | Waveform, Rate (у свободной и синхронной скорости своя дорожка), Phase, Depth |
+| **Envelope Follower** | Attack, Release, Depth |
+| **MIDI → CV** | Source, Smooth, Depth |
+| **ADSR** | Attack, Decay, Sustain, Release, Depth |
+| **Macro** | Значение |
+| **Math** | Operation, Gain, Offset |
+
+Waveform, Source и Operation рисуются ступенями с подписанными уровнями. Те же параметры доступны
+и в дорожке трека в аранжировке.
 
 ## Маршрутизация в Global
 

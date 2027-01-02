@@ -3,7 +3,7 @@ title: Automation
 description: Drawing and recording automation lanes for volume, pan, tempo and any device parameter; overriding and re-enabling; editing points and ranges.
 sidebar:
   order: 4
-updated: "0.64.1"
+updated: "0.65.1"
 status: done
 sources:
   - src/managed/Nota.Engine/SendGesture.cs
@@ -60,7 +60,8 @@ the mixer — switches the lane to that parameter.
 Right-click any knob, fader, slider or switch you can automate — on a device card or in the
 mixer — and the menu starts with:
 
-- **Show automation** — opens the Arrangement on that parameter's lane, on its track alone.
+- **Show automation** — opens the Arrangement on that parameter's lane, on its track alone. In
+  Modular, it opens the lane in [the track's timeline](../../views/modular/#the-tracks-timeline).
 - **Re-enable automation** — only while you've [taken the lane over](#taking-over-by-hand).
 - **Reset to default** — where the control has a default.
 - **Delete automation** — removes the parameter's lane; <Kbd>⌘ Z</Kbd> brings it back.
