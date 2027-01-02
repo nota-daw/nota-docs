@@ -7,6 +7,7 @@
 #   scene: main     args: view (arrangement | session | modular), select (demo track: Rhythm, Drums,
 #                         Bass, Keys, Lead, Texture, Reverb), element (x:Name to crop to), width, height,
 #                         rows (every track row at this height, px), global (view: modular — the Global scope)
+#                         patch (view: modular — an LFO patched to the track's Chamber, with automation)
 #                         automation (lanes on), masterLane: "tempo" (a ritardando + jump on the master Tempo lane)
 #                         meterTrack (the time signature track shown), meters ("1:4/4,9:3/4" — bar : meter markers),
 #                         meterEditor (bar: its time signature editor open from + Add), metronome (tab: the
@@ -77,7 +78,7 @@ shots:
   - { id: views/arrangement, source: app, scene: main, args: {view: "arrangement"} }
   - { id: views/session, source: app, scene: main, args: {view: "session"} }
   - { id: views/session-across, source: app, scene: main, args: {view: "session", sessionGrid: "across"} }
-  - { id: views/modular, source: app, scene: main, args: {view: "modular", select: "Keys", tab: 9} }
+  - { id: views/modular, source: app, scene: main, args: {view: "modular", select: "Keys", tab: 9, patch: true} }
   - { id: views/mixer, source: app, scene: mixer, args: {off: "Keys:1"} }
   - { id: views/mixer-midi-routes, source: app, scene: mixer, args: {routes: true, width: 1400} }
   - { id: views/mixer-groups, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", select: "Drums", width: 1600} }
