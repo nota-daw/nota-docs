@@ -71,10 +71,15 @@ The picture is taken on macOS and Windows. On Linux, and for [CLAP plug-ins](cla
 
 ## Opening a project with missing plug-ins
 
-If a project uses plug-ins that aren't on this computer, Nota opens it anyway and says what was
-skipped. If the [Nota plug-in registry](get-plugins/) has them, Nota offers to install them and
-reopen the project, so they come back with their saved settings. Plug-ins are found even when they're
-installed in a different folder than on the computer that saved the project.
+If a project uses plug-ins that aren't on this computer, Nota opens it anyway and says which ones.
+A missing plug-in keeps its place, in a track's chain or inside a rack; in a track's chain its card says
+**Not installed**. A missing instrument is silent. You can save the project: the plug-in's settings stay in it.
+
+To get a plug-in back, install it, [scan](../preferences/plugins/) and press **Try again** on its card. For a
+plug-in inside a rack, open the project again instead. If the
+[Nota plug-in registry](get-plugins/) has it, Nota offers to install it and reopen the project for
+you. Plug-ins are found even when they're installed in a different folder than on the computer that
+saved the project.
 
 <Aside>
 Plug-ins are scanned in a separate process, so a plug-in that crashes during a scan can't take Nota
