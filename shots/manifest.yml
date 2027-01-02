@@ -28,8 +28,8 @@
 #                 names, recognised by their profiles as if plugged in (the knob markers, Settings ▸ MIDI)
 #   scene: start · about · whatsnew · export · unsaved
 # source: remote — the Nota Remote phone page on the app repo's stand-in Nota (src/web/remote/mock),
-#   390 × 844 at 2×, Studio Dark / Studio Light. args: track (name), screen (tab: Pads, Keys, XY,
-#   Mixer, Macros, Scenes), menu (⋯ open), transport (big transport open), theme {dark, light}
+#   390 × 844 at 2×, Studio Dark / Studio Light. args: track (name), screen (Controller, Scenes,
+#   Mixer, or from the ⋯ menu Pads, Keys, XY, CC, Macros), device (its name, on Controller), width, height, menu (⋯ open), transport (big transport open), theme {dark, light}
 #   (Nota theme ids to wear instead), pick ("<dark>,<light>"), phone (the phone's scheme),
 #   prefs (the phone's own settings, e.g. {sessionAxis: across, groupsOpen: [5]}), scroll (end:
 #   the screen's grid scrolled to its far corner).
@@ -127,6 +127,9 @@ shots:
   - { id: library/preview-player, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, expand: "Drums", pick: "Kick 808.wav", height: 640} }
 
   # ── Controllers & Remote — the phone page on the stand-in Nota (source: remote, 390 × 844)
+  - { id: control/nota-remote/controller, source: remote, args: {track: "Bass", screen: "Controller", device: "Nota Volt"} }
+  - { id: control/nota-remote/controller-pads, source: remote, args: {track: "Drums", screen: "Controller"} }
+  - { id: control/nota-remote/controller-sideways, source: remote, args: {track: "Bass", screen: "Controller", device: "Nota Volt", width: 844, height: 390} }
   - { id: control/nota-remote/pads, source: remote, args: {screen: "Pads"} }
   - { id: control/nota-remote/keys, source: remote, args: {track: "Keys", screen: "Keys"} }
   - { id: control/nota-remote/xy, source: remote, args: {track: "Bass", screen: "XY"} }
